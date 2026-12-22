@@ -738,7 +738,7 @@ const BLOCKS = (() => {
 const Land = (() => {
   const W = 46, V = W * Math.sqrt(3) / 2, COLS = 44, ROWS = 42, WIDE = W * (COLS + .5), TALL = V * ROWS + 14;
   /* the letter in the data: name, colour on the working map */
-  const TERRAIN = {p:['Open ground', '#eceadf'], w:['Forest', '#9db08f'], h:['Moor', '#c9b8c4'], g:['Graves', '#b4b7bb'], r:['Rock', '#b8a996'], s:['Sea', '#a9cbdc']};
+  const TERRAIN = {p:['Open ground', '#eceadf'], w:['Forest', '#9db08f'], h:['Moor', '#c9b8c4'], g:['Graves', '#b4b7bb'], r:['Rock', '#b8a996'], s:['Sea', '#a9cbdc'], i:['Island', '#e3cd8b']};
   const REACH = [['Nearby', 400], ['Middle distance', 650], ['Far', 1000], ['Everywhere', 9999]];
   const blank = () => ({terrain:Array(ROWS).fill('p'.repeat(COLS)), lines:[], spots:[]});
   const has = () => !!(BOOK.map && Array.isArray(BOOK.map.terrain));
@@ -751,15 +751,21 @@ const Land = (() => {
     return [Math.max(0, Math.min(COLS - 1, best[0])), Math.max(0, Math.min(ROWS - 1, best[1]))];
   }
   const at = (x, y) => { const [c, r] = hex(x, y); return (map().terrain[r] || '')[c] || 'p'; };
+  /* every hex joined to this one by hexes of the same terrain. Every other row sits half a hex to the right */
+  function joined(rows, c, r) {
+    const k = rows[r][c], done = new Set([r * COLS + c]), go = [[c, r]];
+    while (go.length) { const [x, y] = go.pop(), o = y & 1; for (const [a, b] of [[x - 1, y], [x + 1, y], [x - 1 + o, y - 1], [x + o, y - 1], [x - 1 + o, y + 1], [x + o, y + 1]]) if (a >= 0 && b >= 0 && a < COLS && b < ROWS && rows[b][a] === k && !done.has(b * COLS + a)) { done.add(b * COLS + a); go.push([a, b]); } }
+    return done;
+  }
   /* hexes to a smooth line: corners are cut twice, the ends stay */
   const curve = pts => { let P = pts.map(p => centre(...p)); for (let k = 0; k < 2 && P.length > 2; k++) P = [P[0], ...P.slice(1).flatMap((b, i) => { const a = P[i]; return [[a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]]; }), P[P.length - 1]]; return P; };
   const smooth = new Map(), course = l => { const k = JSON.stringify(l.pts); if (!smooth.has(k)) { if (smooth.size > 200) smooth.clear(); smooth.set(k, curve(l.pts)); } return smooth.get(k); };
-  return {W, V, COLS, ROWS, WIDE, TALL, TERRAIN, REACH, blank, has, map, centre, hex, at, course};
+  return {W, V, COLS, ROWS, WIDE, TALL, TERRAIN, REACH, blank, has, map, centre, hex, at, joined, course};
 })();
 
 /* ---------- the Map tab ---------- */
 const MapTab = {
-  tool:'move', size:0, sel:null, view:null, from:'',
+  tool:'move', size:0, fill:false, ground:'p', sel:null, view:null, from:'',
   set(list) { if (!Land.has()) BOOK.map = Land.blank(); App.edit(list); MapTab.show(); },
   /* every place on the map; the ones too close together at this zoom become one group */
   pins() {
@@ -773,9 +779,9 @@ const MapTab = {
 
   show() {
     const M = Land.map(), T = Object.entries(Land.TERRAIN), b = (t, name, sw = '') => `<button type="button" data-tool="${t}" aria-pressed="${MapTab.tool === t}">${sw}${name}</button>`;
-    $('#maptools').innerHTML = b('move', 'Move') + T.map(([c, [n, col]]) => b(c, n, `<i style="background:${col}"></i>`)).join('') + `<label><span class="vh">Brush size</span><select id="brush">${['1 hex', '3 across', '5 across'].map((n, i) => `<option value="${i}"${i === MapTab.size ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` + b('river', 'River') + b('road', 'Road') + b('spot', 'Landmark') + '<span class="gap"></span><button type="button" data-mapsave>Save picture</button>';
+    $('#maptools').innerHTML = b('move', 'Move') + T.map(([c, [n, col]]) => b(c, n, `<i style="background:${col}"></i>`)).join('') + `<button type="button" data-fill aria-pressed="${MapTab.fill && !!Land.TERRAIN[MapTab.tool]}" title="Fill every joined hex of the same ground">Fill</button><label><span class="vh">Brush size</span><select id="brush"${MapTab.fill ? ' disabled' : ''}>${['1 hex', '3 across', '5 across'].map((n, i) => `<option value="${i}"${i === MapTab.size ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` + b('river', 'River') + b('road', 'Road') + b('spot', 'Landmark') + '<span class="gap"></span><button type="button" data-mapsave>Save picture</button>';
     const x = MapTab.item(), s = MapTab.sel, opt = (L, v) => L.map(([n, k]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
-    const tip = {move:'Drag a place or a landmark to move it. Drag the ground to look around, and scroll or pinch to zoom. Click a group to open it.', river:'Drag across the hexes to draw a river. Start from the end of the chosen one to carry it on.', road:'Drag across the hexes to draw a road. Start from the end of the chosen one to carry it on.', spot:'Click where the landmark stands.'}[MapTab.tool] || 'Drag to paint.';
+    const tip = {move:'Drag a place or a landmark to move it. Drag the ground to look around, and scroll or pinch to zoom. Click a group to open it.', river:'Drag across the hexes to draw a river. Start from the end of the chosen one to carry it on.', road:'Drag across the hexes to draw a road. Start from the end of the chosen one to carry it on.', spot:'Click where the landmark stands.'}[MapTab.tool] || (MapTab.fill ? 'Click to fill every joined hex of the same ground.' : 'Drag to paint.');
     $('#mapitem').innerHTML = !x ? `<p class="hint">${tip}</p>` : s.t === 'place' ? `<b>${esc(x.obj.name)}</b><button type="button" data-mapopen>Open its pages</button>` :
       `<label><span class="vh">Name</span><input id="mapname" value="${esc(x.name)}" placeholder="Name"></label>` + (s.t === 'spots' ? `<label><span class="vh">Shape</span><select id="mapkind">${opt(Object.entries(Skyline.KIND).map(([k, v]) => [v[0], k]), x.kind)}</select></label><label>Seen from <select id="mapreach">${opt(Land.REACH, x.reach)}</select></label><label class="tog"><input type="checkbox" id="mapnamed"${x.named ? ' checked' : ''}> Name on the page</label>` : '') + '<button type="button" data-mapgone>Remove</button>';
     MapTab.look(); MapTab.paint();
@@ -828,7 +834,7 @@ function wireMap() {
     if (e.button > 1) return; const [x, y] = spot(e); C.setPointerCapture(e.pointerId); down.set(e.pointerId, [x, y]); C.focus({preventScroll:true});
     if (down.size === 2) { stop(); const [a, b] = [...down.values()]; pinch = {d:Math.hypot(a[0] - b[0], a[1] - b[1]), x:(a[0] + b[0]) / 2, y:(a[1] + b[1]) / 2}; MapTab.paint(); return; } if (down.size > 1) return;
     const T = MapTab.tool, p = land(x, y), M = Land.map(); act = {x, y, p, T:e.button === 1 ? 'pan' : T, v:MapTab.view};
-    if (Land.TERRAIN[T] && act.T !== 'pan') { MapTab.wet = [...M.terrain]; dab(p, p); MapTab.paint(); }
+    if (Land.TERRAIN[T] && act.T !== 'pan') { MapTab.wet = [...M.terrain]; if (!MapTab.fill) dab(p, p); else if (on(p)) { const all = Land.joined(M.terrain, ...Land.hex(...p)); MapTab.wet = M.terrain.map((s, r) => [...s].map((k, c) => all.has(r * Land.COLS + c) ? T : k).join('')); } MapTab.paint(); }
     else if (T === 'river' || T === 'road') { const l = MapTab.sel && MapTab.sel.t === 'lines' && MapTab.item(), h = Land.hex(...p), near = q => Math.hypot(...Land.centre(...q).map((v, i) => v - Land.centre(...h)[i])) < Land.W * 1.6; let pts = []; act.add = null; if (l && l.kind === T) { if (near(l.pts[l.pts.length - 1])) { act.add = l.id; pts = [...l.pts]; } else if (near(l.pts[0])) { act.add = l.id; pts = [...l.pts].reverse(); } } MapTab.wetline = {kind:T, pts}; trace(p, p); MapTab.paint(); }
     else if (T === 'move' && act.T !== 'pan') act.hit = MapTab.hit(x, y);
   });
@@ -836,7 +842,7 @@ function wireMap() {
     if (!down.has(e.pointerId)) return; const [x, y] = spot(e); down.set(e.pointerId, [x, y]);
     if (pinch && down.size >= 2) { const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; MapTab.view.x += cx - pinch.x; MapTab.view.y += cy - pinch.y; MapTab.zoom(d / (pinch.d || 1), cx, cy); pinch = {d, x:cx, y:cy}; return; }
     if (!act) return; const p = land(x, y); if (Math.hypot(x - act.x, y - act.y) > 4) act.moved = true;
-    if (MapTab.wet) { dab(act.p, p); act.p = p; MapTab.paint(); return; } if (MapTab.wetline) { trace(act.p, p); act.p = p; MapTab.paint(); return; } if (!act.moved) return;
+    if (MapTab.wet && MapTab.fill) return; if (MapTab.wet) { dab(act.p, p); act.p = p; MapTab.paint(); return; } if (MapTab.wetline) { trace(act.p, p); act.p = p; MapTab.paint(); return; } if (!act.moved) return;
     const h = act.hit; if (h && h.t !== 'lines') {
       /* the move is shown on the book itself and handed back before it is saved as one step */
       if (!act.list) { act.list = h.t === 'spots' ? [Land.map().spots.find(s => s.id === h.id)] : h.pin.of.map(e => e.obj); act.was = act.list.map(o => o.xy ? [...o.xy] : [o.x, o.y]); }
@@ -861,7 +867,8 @@ function wireMap() {
   const B = $('#v-map');
   B.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.tool) { MapTab.tool = b.dataset.tool; if (!['move', 'river', 'road'].includes(MapTab.tool)) MapTab.sel = null; MapTab.show(); $(`#maptools [data-tool="${MapTab.tool}"]`).focus(); }
+    if ('fill' in b.dataset) { const on = MapTab.fill && !!Land.TERRAIN[MapTab.tool]; MapTab.fill = !on; if (!Land.TERRAIN[MapTab.tool]) MapTab.tool = MapTab.ground; MapTab.sel = null; MapTab.show(); $('#maptools [data-fill]').focus(); }
+    if (b.dataset.tool) { MapTab.tool = b.dataset.tool; if (Land.TERRAIN[MapTab.tool]) MapTab.ground = MapTab.tool; if (!['move', 'river', 'road'].includes(MapTab.tool)) MapTab.sel = null; MapTab.show(); $(`#maptools [data-tool="${MapTab.tool}"]`).focus(); }
     if ('mapsave' in b.dataset) MapTab.picture(); if ('mapopen' in b.dataset) App.go(MapTab.sel.id);
     if ('mapgone' in b.dataset) { const {t, id} = MapTab.sel, x = MapTab.item(); MapTab.sel = null; MapTab.set([['map.' + t, Land.map()[t].filter(q => q.id !== id)]]); notice(`${x.name || 'It'} is gone from the map.`, [['Undo', () => App.step('undo', 'redo', 1)]]); }
     if (b.dataset.mapzoom) { const z = +b.dataset.mapzoom; if (z) MapTab.zoom(z); else { MapTab.fit(); MapTab.paint(); } }
@@ -941,6 +948,8 @@ const Skyline = (() => {
         h:(u, s, q) => 1.7 * s * (1 + Math.sin(u / (9 * s) + q)) + .5 * s * Math.sin(u / (4.1 * s) + q * 2),
         g:(u, s, q) => { const hill = 1.1 * s * (1 + Math.sin(u / (8 * s) + q)), w = 7 * s, i = Math.floor(u / w), k = rnd(i, q), x = (u / w - i - .5) * w / s, a = Math.abs(x); return hill + (k > .86 ? (a < 2.3 ? 3 + (2.3 - a) * .8 : 0) : k > .3 ? (a < 1.05 ? 2.2 + k + Math.sqrt(Math.max(0, 1.11 - a * a)) : 0) : 0) * s; },
         p:(u, s, q) => .9 * s * (1 + Math.sin(u / 27 + q)) + .3 * s * Math.sin(u / 11 + q * 1.7),
+        /* islands: separate humps with the sea between them */
+        i:(u, s, q) => { const w = 24 * s, n = Math.floor(u / w), x = (u / w - n - .5) * 2 / (.62 + .3 * rnd(n, q)); return Math.max(SHAPE.s(u, s), Math.abs(x) < 1 ? (3 + 3.4 * rnd(n, q + 3)) * s * Math.pow(1 - x * x, .7) + .3 * s * Math.sin(u / (1.3 * s)) : 0); },
         s:(u, s) => (1.35 * s + .1) * (1 - 2 * Math.abs(Math.sin(u / 7.2 * Math.PI))) + .8 * s,
       };
       /* where a river or road crosses the circle of this distance, as places along the strip */
@@ -952,7 +961,7 @@ const Skyline = (() => {
         for (const k in w) { const o = w[k]; if (o.every(v => v)) continue; w[k] = o.map((_, n) => { let v = 0; for (let j = -3; j <= 3; j++) v += o[(n + j + N) % N]; return v / 7; }); }
         const water = LINES.filter(x => x.kind === 'river' && D <= 800).flatMap(x => cross(x, D)).map(x => ({x, w:15 - 10 * t})), roads = LINES.filter(x => x.kind === 'road' && D <= 520).flatMap(x => cross(x, D).map(u => ({id:x.id, x:u, w:2.6 - 1.9 * t})));
         const near = (R, u, m) => R.reduce((z, r) => Math.max(z, Math.min(1, (r.w + m - Math.abs(u - r.x)) / m)), 0);
-        const up = u => { const n = Math.min(N - 1, Math.floor(u / TW * N)); let h = 0; for (const k in w) if (w[k][n]) h += w[k][n] * (SHAPE[k] || SHAPE.p)(u, s, q); const f = water.length ? near(water, u, 5) : 0, sea = w.s ? w.s[n] : 0; if (f) { const z = f * (1 - sea); h = h * (1 - z) + z * (.9 * s + (1 - .45 * t) * Math.sin(u / 6 * 2 * Math.PI)); } const g = roads.length ? near(roads, u, 4) : 0; if (g) h = h * (1 - g) + g * .5 * s; return y - h; };
+        const up = u => { const n = Math.min(N - 1, Math.floor(u / TW * N)); let h = 0; for (const k in w) if (w[k][n]) h += w[k][n] * (SHAPE[k] || SHAPE.p)(u, s, q); const f = water.length ? near(water, u, 5) : 0, sea = Math.min(1, (w.s ? w.s[n] : 0) + (w.i ? w.i[n] : 0)); if (f) { const z = f * (1 - sea); h = h * (1 - z) + z * (.9 * s + (1 - .45 * t) * Math.sin(u / 6 * 2 * Math.PI)); } const g = roads.length ? near(roads, u, 4) : 0; if (g) h = h * (1 - g) + g * .5 * s; return y - h; };
         let P = []; for (let m = 0; m <= 1113; m++) { const u = Math.min(TW, m * .3), v = up(u), a = P[P.length - 1], b = P[P.length - 2]; if (b && Math.abs((a[1] - b[1]) * (u - a[0]) - (v - a[1]) * (a[0] - b[0])) < .004) P.pop(); P.push([u, v]); }
         const line = 'M' + P.map(p => f(p[0]) + ' ' + f(p[1])).join('L'), ground = `<path d="${line}V${f(C + H)}H0Z"/>`;
         /* a road is a pale track up each stretch of ground, wide nearby and thin far off, joined to where it leaves the next line */
