@@ -742,21 +742,21 @@ const Skyline = (() => {
     lighthouse:['Lighthouse', 22, 25.5, 'M-22 0L-18 -2.5L-13 -3.5L-7 -6L-5.5 -19H-6.5V-20.5H-5.3V-23L-3.5 -25.5L-1.7 -23V-20.5H-.5V-19H-1.5L0 -6L4 -4.5L7 -1L22 0', 'M11 -1L12.5 -12M9.5 -8L15 -9M17 -.5L18 -8'],
     wood:['Forest', 26, 18, 'M-26 0L-24 -5L-23 -4.5L-20.5 -11L-18 -5L-17 -6L-14 -14L-11 -7L-10 -8L-7.5 -13L-5 -8L-4 -9L-.5 -18L3 -9L4 -10L7 -15L10 -7L11 -8L14 -13L17 -6L18 -7L20.5 -11L23 -4L24 -4.5L26 0', ''],
     river:['River', 21, 7.5, null, ''],
-    stone:['Standing stone', 10, 15, 'M-10 0C-7 -3 -5 -3.5 -3.5 -3.5L-2.7 -12L0 -15L2.7 -12L3.5 -3.5C5 -3.5 7 -3 10 0', ''],
+    stone:['Stone', 10, 15, 'M-10 0C-7 -3 -5 -3.5 -3.5 -3.5L-2.7 -12L0 -15L2.7 -12L3.5 -3.5C5 -3.5 7 -3 10 0', ''],
   };
   const FAR = [['Near', 250], ['Middle', 700], ['Far', 1500]];
   const H = 26;                                                       // height of the drawing, in points
-  const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], turn = v => ((Math.round(v) % 360) + 360) % 360, toX = deg => ((deg + 22.5) % 360) / 360 * TW, name = m => m.name.replace(/\s*\|\s*/, ' ');
+  const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], turn = v => ((Math.round(v) % 360) + 360) % 360, toX = deg => ((deg + 22.5) % 360) / 360 * TW, name = m => (m.name || m.own).replace(/\s*\|\s*/, ' ');
   /* every landmark a place could show: the regions, then the ones added by hand */
   function list(l, region) {
     const set = Object.fromEntries((l.marks || []).map(m => [m.id, m])), out = [], known = new Set(BOOK.regions.map(r => r.id));
-    const one = (id, own, auto, o) => { const m = set[id] || {}, at = m.at ?? auto; out.push({id, name:m.name || own, own, at, auto, off:m.off ?? !!o.off, km:o.d || 0, kind:KIND[o.kind] ? o.kind : 'stone', extra:!!o.extra}); };
+    const one = (id, own, auto, o) => { const m = set[id] || {}, at = m.at ?? auto; out.push({id, name:o.extra ? m.name || '' : own, own, at, auto, off:m.off ?? !!o.off, km:o.d || 0, kind:KIND[o.kind] ? o.kind : 'stone', extra:!!o.extra}); };
     const ray = (x, y) => { const dx = l.xy ? x - l.xy[0] : 0, dy = l.xy ? y - l.xy[1] : 0; return [l.xy ? turn(Math.atan2(dx, -dy) * 180 / Math.PI) : 0, Math.hypot(dx, dy)]; };
     for (const r of BOOK.regions) if (r.mark) { const [at, d] = ray(r.mark.x, r.mark.y); one(r.id, r.nav || r.short || r.name, at, {d, kind:r.mark.kind, off:r === region || !l.xy}); }
     /* a landmark that runs across the map, such as the river: you look at its nearest point, if that is within reach */
     for (const r of BOOK.landmarks || []) { known.add(r.id); let best = [1e9, 0, 0]; if (l.xy) for (const L of r.lines) for (let i = 1; i < L.length; i++) { const [a, b] = [L[i - 1], L[i]], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((l.xy[0] - a[0]) * ux + (l.xy[1] - a[1]) * uy) / (ux * ux + uy * uy || 1))), x = a[0] + t * ux, y = a[1] + t * uy, d = Math.hypot(x - l.xy[0], y - l.xy[1]); if (d < best[0]) best = [d, x, y]; }
       const [at, d] = ray(best[1], best[2]); one(r.id, r.name, at, {d, kind:r.kind, off:!l.xy || d > r.reach}); }
-    for (const m of l.marks || []) if (!known.has(m.id)) one(m.id, 'New landmark', 0, {d:m.far || 700, kind:m.kind, extra:true});
+    for (const m of l.marks || []) if (!known.has(m.id)) one(m.id, 'Unique landmark', 0, {d:m.far || 700, kind:m.kind, extra:true});
     return out;
   }
   const seen = (l, region) => l.sky === 'none' ? [] : list(l, region).filter(m => !m.off);
@@ -779,31 +779,36 @@ const Skyline = (() => {
   }
   function draw(l, region, art, edit) {
     if (l.sky === 'none') return '';
-    const {M, over} = place(seen(l, region)), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0), C = 9, G = C + H - 1, room = M.some(m => Math.abs(m.lx - m.x) > 12) ? 9 : 3.5, top = C + H + room, f = v => +v.toFixed(2);
+    const all = seen(l, region).map(m => ({...m, x:Math.max(20, Math.min(TW - 20, toX(m.at)))})), {M, over} = place(all.filter(m => m.extra && m.name)), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0), C = 9, G = C + H - 1, room = M.some(m => Math.abs(m.lx - m.x) > 12) ? 9 : 3.5, top = C + H + room, f = v => +v.toFixed(2);
     const svg = (y, h, inner) => `<svg aria-hidden="true" width="${px(TW)}" height="${px(h)}" viewBox="0 0 ${TW} ${h}" style="position:absolute;left:0;top:${px(y)};overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
-    let pic = art;
+    let pic = art, grips = [];
     if (!art) {
-      /* one layer for each, the furthest first: the landmark, then a line of ground right across with white below it, so it hides
-         the landmark's feet and a little of everything behind. Each layer further back starts a little higher, and is smaller and paler */
-      const S = [...M].sort((a, b) => a.km - b.km), n = S.length, step = Math.min(2.1, 9 / Math.max(1, n - 1)), move = (d, s, x, y) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, y + b * s]));
-      const rivers = M.filter(m => m.kind === 'river');
+      /* one layer for each, the furthest first: the landmark, then its ground right across, both filled with one grey and
+         edged in white, so it hides the landmark's feet and a little of everything behind. Each layer further back starts a little higher, and is smaller and paler */
+      const S = [...all].sort((a, b) => a.km - b.km), n = S.length, step = Math.min(2.1, 9 / Math.max(1, n - 1)), move = (d, s, x, y) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, y + b * s]));
+      const rivers = all.filter(m => m.kind === 'river');
+      /* the grey says how far away it is, the same on every page: dark nearby, light on the horizon. Neighbours always differ a little, so no two layers run together */
+      const tones = []; for (const m of S) tones.push(Math.max(Math.round(72 + 133 * Math.pow(Math.min(1, m.km / 1100), .8)), tones.length ? tones[tones.length - 1] + 9 : 0));
       const layer = (m, i) => {
-        const [, w0, h0, d, more] = KIND[m.kind], y = G - 1 - i * step, k = Math.min(Math.max(.55, Math.min(.95, 1.06 - m.km / 2300)), (y - C - .5) / h0), w = w0 * k, x = Math.max(w, Math.min(TW - w, m.x)), v = Math.round(85 + (n > 1 ? i / (n - 1) : 0) * 85), ink = `rgb(${v},${v},${v - 4})`;
+        const [, w0, h0, d, more] = KIND[m.kind], y = G - 2.2 - i * step, k = Math.min(Math.max(.55, Math.min(.95, 1.06 - m.km / 2300)), (y - C - .5) / h0), w = w0 * k, x = Math.max(w, Math.min(TW - w, m.x)), v = tones[i], ink = `rgb(${v},${v},${v - 4})`;
         let q = 0; for (const c of m.id) q = (q * 31 + c.charCodeAt(0)) % 997;
         /* a river is no shape of its own: every line of ground turns wiggly where it crosses, narrower and drifting a little further back, so it flows away from you. The ripples line up, so the lines never touch */
         const t = n > 1 ? i / (n - 1) : 0, water = rivers.map(r => ({x:r.x + (r.x > TW / 2 ? -1 : 1) * 7 * Math.sin(t * 4.2), w:18 - 11 * t, a:1.15 - .35 * t}));
         const land = u => { let g = 1.5 * Math.sin(u / 27 + q) + .8 * Math.sin(u / 11 + q * 1.7), z = 0; for (const r of water) { const e = Math.abs(u - r.x), near = Math.max(0, Math.min(1, (r.w + 12 - e) / 12)); g *= 1 - near * near * (3 - 2 * near); if (e < r.w) z += r.a * Math.min(1, (r.w - e) / 2) * Math.sin(u / 6 * 2 * Math.PI); } return y - g - z; };
         const run = (a, b) => { let o = `M${f(a)} ${f(land(a))}`; for (let u = a; ;) { u += water.some(r => Math.abs(u + 2 - r.x) < r.w + 3) ? .6 : 4; if (u >= b) break; o += `L${f(u)} ${f(land(u))}`; } return o + `L${f(b)} ${f(land(b))}`; };
-        const by = land(x), fig = d ? `<path d="${move(d, k, x, by + 1.6)}" fill="#fff"/>` : '', inside = d && more ? `<path d="${move(more, k, x, by + 1.6)}"/>` : '', line = run(0, TW);
-        return `<g stroke="${ink}">${fig + inside}<path d="${line}V${f(C + H + 2.5)}H0Z" fill="#fff" stroke="none"/><path d="${line}"/></g>`;
+        const by = land(x), line = run(0, TW), shape = d ? `<path d="${move(d, k, x, by + 1.6)}"/>` : '', ground = `<path d="${line}V${f(C + H)}H0Z"/>`;
+        /* sails and masts stand clear of the outline, so they take the grey; lines inside a shape are cut out of it in white */
+        const inside = d && more ? `<path d="${move(more, k, x, by + 1.6)}" fill="none" stroke="${m.kind === 'mill' || m.kind === 'lighthouse' ? ink : '#fff'}" stroke-width=".7"/>` : '';
+        if (edit) grips.push(at(d ? x - w : x - 18, d ? by - h0 * k : y - 3, d ? w * 2 : 36, d ? h0 * k : C + H - y + 3, '', 'cursor:ew-resize;touch-action:none;', `data-land data-mark="${esc(m.id)}" title="${esc(name(m))}. Drag to turn it. Double-click to put it back"`));
+        return `<g fill="${ink}" stroke="none"><g stroke="#fff" stroke-width="1.1">${shape}${ground}</g>${shape}${inside}${ground}</g>`;
       };
       pic = svg(0, C + H, n ? S.map(layer).reverse().join('') : `<path d="M0 ${G}H${TW}"/>`);
     } else pic = `<div style="position:absolute;left:0;top:${px(C)};width:${px(TW)};height:${px(H)}">${art}</div>`;
-    /* from the horizon down to the name; the slanted part is the same height for all of them, so no two lines cross */
-    const y0 = G + 1.5, y1 = top - .5, lines = (y1 - y0 < 2 ? [] : M).map(m => `<path d="M${f(m.x)} ${f(y0)}${Math.abs(m.lx - m.x) < 1 ? '' : `v1L${f(m.lx)} ${f(y1 - 1)}`}V${f(y1)}"/>`).join('');
+    /* only landmarks named by hand carry a name (Alex, 22 Dec: the book teaches the reader the others). From the ground down to the name; the slanted part is the same height for all of them, so no two lines cross */
+    const y0 = C + H + .8, y1 = top - .5, lines = (y1 - y0 < 2 ? [] : M).map(m => `<path d="M${f(m.x)} ${f(y0)}${Math.abs(m.lx - m.x) < 1 ? '' : `v1L${f(m.lx)} ${f(y1 - 1)}`}V${f(y1)}"/>`).join('');
     const label = m => at(m.lx - m.w / 2 - 1, top, m.w + 2, m.lines.length * 9, `<div class="s-mark" data-s="mark" style="white-space:nowrap">${m.lines.map(esc).join('<br>')}</div>`, edit ? 'cursor:ew-resize;touch-action:none;' : '', `data-fr="Landmark"${edit ? ` data-mark="${esc(m.id)}" title="Drag to turn it. Double-click to put it back"` : ''}`);
     const points = POINTS.map((p, i) => { const s = i % 2 ? 'point2' : 'point'; return at(i * TW / 8, 0, TW / 8, C, `<div class="s-${s}" data-s="${s}">${p}</div>`, '', 'data-fr="Compass point"'); }).join('');
-    return `<div data-check="sky"${over ? ' data-over' : ''} style="position:relative;height:${px(rows ? top + rows * 9 - 1 : C + H)}">${lines ? svg(0, top, lines) : ''}<div data-slot="sky"${edit ? ` data-img="sky" title="Add a skyline drawing for this place" tabindex="0" role="button"` : ''}>${pic}</div>${M.map(label).join('')}<div style="position:absolute;left:0;top:0;width:${px(TW)};height:${px(C)}">${points}</div></div>`;
+    return `<div data-check="sky"${over ? ' data-over' : ''} style="position:relative;height:${px(rows ? top + rows * 9 - 1 : C + H)}">${lines ? svg(0, top, lines) : ''}<div data-slot="sky"${edit ? ` data-img="sky" title="Add a skyline drawing for this place" tabindex="0" role="button"` : ''}>${pic}</div>${M.map(label).join('')}${grips.reverse().join('')}<div style="position:absolute;left:0;top:0;width:${px(TW)};height:${px(C)}">${points}</div></div>`;
   }
   return {H, KIND, FAR, list, seen, change, draw, name, turn, point:d => POINTS[Math.round(d / 45) % 8]};
 })();
@@ -2070,7 +2075,7 @@ App.panel = () => {
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
   const skyPanel = () => { const now = ['burial', 'line', 'none'].includes(l.sky) ? l.sky : 'own', M = Skyline.list(l, e.region);
     return picker('Drawing', 'sky', now, [['line', 'Stand-in landmarks'], ['burial', 'Burial District skyline'], ['own', 'My drawing'], ['none', 'No skyline here']]) + (now === 'own' ? pic(`Skyline, 334 x ${Skyline.H}pt`, 'sky', l.sky) : '') + (now === 'none' ? '' :
-      `<ul class="marks">${M.map(m => `<li><input type="checkbox" data-markoff="${esc(m.id)}" aria-label="Show ${esc(Skyline.name(m))}"${m.off ? '' : ' checked'}><input data-markname="${esc(m.id)}" aria-label="Name" value="${esc(m.name)}" placeholder="${esc(m.own)}"><input type="number" data-markat="${esc(m.id)}" aria-label="Direction in degrees" value="${m.at}"><span>${Skyline.point(m.at)}</span>${m.extra ? `<div class="two"><select data-markkind="${esc(m.id)}" aria-label="Stand-in">${Object.entries(Skyline.KIND).map(([k, v]) => `<option value="${k}"${k === m.kind ? ' selected' : ''}>${v[0]}</option>`).join('')}</select><select data-markfar="${esc(m.id)}" aria-label="How far away">${Skyline.FAR.map(([n, v]) => `<option value="${v}"${v === m.km ? ' selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-markadd>Add a landmark</button><button type="button" data-markall="${M.some(m => !m.off) ? 1 : ''}">${M.some(m => !m.off) ? 'Hide all' : 'Show all'}</button>${(l.marks || []).length ? '<button type="button" data-markreset>Reset</button>' : ''}</div><p class="hint">Untick one to hide it. Drag a name on the page to turn it, or type degrees: N is 0, E is 90. A | starts the second line. An added landmark goes when you empty its name.</p>`); };
+      `<ul class="marks">${M.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}" aria-label="Show ${esc(Skyline.name(m))}"${m.off ? '' : ' checked'}>${m.extra ? `<input data-markname="${esc(m.id)}" aria-label="Name" value="${esc(m.name)}" placeholder="Name (optional)">` : `<label for="mk-${esc(m.id)}">${esc(Skyline.name(m))}</label>`}<input type="number" data-markat="${esc(m.id)}" aria-label="Direction in degrees" value="${m.at}"><span>${Skyline.point(m.at)}</span>${m.extra ? `<div class="two"><select data-markkind="${esc(m.id)}" aria-label="Stand-in">${Object.entries(Skyline.KIND).map(([k, v]) => `<option value="${k}"${k === m.kind ? ' selected' : ''}>${v[0]}</option>`).join('')}</select><select data-markfar="${esc(m.id)}" aria-label="How far away">${Skyline.FAR.map(([n, v]) => `<option value="${v}"${v === m.km ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-markgone="${esc(m.id)}">Remove</button></div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-markadd>Add a unique landmark</button><button type="button" data-markall="${M.some(m => !m.off) ? 1 : ''}">${M.some(m => !m.off) ? 'Hide all' : 'Show all'}</button>${(l.marks || []).length ? '<button type="button" data-markreset>Reset</button>' : ''}</div><p class="hint">Untick one to hide it. Drag a landmark on the page to turn it, or type degrees: N is 0, E is 90. Darker is nearer. Only unique landmarks can carry a name on the page. A | starts its second line.</p>`); };
   P.innerHTML = head + ({
     faction:() => sec('place', 'Faction', status() + `<div class="two">${field('Name', 'name', l.name)}${field('Under the title', 'suffix', l.suffix)}</div>` + move(true)) + goals('Goals') +
       sec('ranks', 'Hierarchy', `<div class="f"><span>Levels</span>${seg('levels', l.rankCount, upTo(5))}</div>${l.ranks.slice(0, l.rankCount).map((r, t) => `<div class="f"><span>Level ${t + 1}, how many</span><div class="seg">${upTo(4).map(([n]) => `<button type="button" data-rankn="${t}.${n}" aria-pressed="${r.n === n}">${n}</button>`).join('')}</div></div>`).join('')}`) +
@@ -2111,8 +2116,7 @@ function wirePanel() {
     if (t.dataset.addlist) { const [a, i, j] = t.dataset.addlist.split('.'); if (t.value) { App.edit([[full(`areas.${a}.tabs.${i}.lists.${j}`), [...l.areas[a].tabs[i].lists[j], t.value]]]); App.refresh(); } return; }
     const mk = t.dataset.markoff || t.dataset.markname || t.dataset.markat || t.dataset.markkind || t.dataset.markfar;
     if (mk) { const m = Skyline.list(l, App.ix.byId[App.cur].region).find(x => x.id === mk), v = t.value.trim();
-      if (t.dataset.markname && !v && m.extra) App.edit([[full('marks'), l.marks.filter(x => x.id !== mk)]]);
-      else App.edit([[full('marks'), Skyline.change(l, mk, t.dataset.markkind ? {kind:t.value} : t.dataset.markfar ? {far:+t.value} : t.dataset.markoff ? {off:!t.checked} : t.dataset.markname ? {name:v && v !== m.own ? v : null} : {at:v === '' ? null : Skyline.turn(+v || 0)})]]);
+      App.edit([[full('marks'), Skyline.change(l, mk, t.dataset.markkind ? {kind:t.value} : t.dataset.markfar ? {far:+t.value} : t.dataset.markoff ? {off:!t.checked} : t.dataset.markname ? {name:v || null} : {at:v === '' ? null : Skyline.turn(+v || 0)})]]);
       /* the panel is drawn again once the Tab key has moved on, so the next box keeps the cursor */
       setTimeout(() => { const a = document.activeElement, d = a && a.dataset, k = d && ['markname', 'markat', 'markoff', 'markkind', 'markfar'].find(k => d[k]), sel = k && `[data-${k}="${d[k]}"]`; App.refresh(); const n = sel && $(sel); if (n) { n.focus(); if (n.select && n.type !== 'checkbox') n.select(); } }); return; }
     if (!k || (t.localName !== 'select' && t.type !== 'checkbox')) return;
@@ -2125,7 +2129,8 @@ function wirePanel() {
     const b = e.target.closest('button'); if (!b) return; const l = App.ix.byId[App.cur].obj, r = App.ix.byId[App.cur].region;
     if (b.dataset.pic) { const f = await pickFile('.svg,.png,.jpg,.jpeg,.webp,.gif'); if (f[0]) placeImage(f[0], full(b.dataset.pic)); }
     if (b.dataset.nopic) { App.edit([[full(b.dataset.nopic), b.dataset.nopic === 'sky' ? 'line' : ''], ...(b.dataset.nopic === 'mapArt' ? [[full('ground'), 'plain']] : [])]); App.refresh(); }
-    if ('markadd' in b.dataset) { let n = 1; while ((l.marks || []).some(m => m.id === 'mark-' + n)) n++; App.edit([[full('marks'), [...(l.marks || []), {id:'mark-' + n, name:'New landmark', at:0}]]]); App.refresh(); const i = $(`[data-markname="mark-${n}"]`); if (i) { i.focus(); i.select(); } }
+    if ('markadd' in b.dataset) { let n = 1; while ((l.marks || []).some(m => m.id === 'mark-' + n)) n++; App.edit([[full('marks'), [...(l.marks || []), {id:'mark-' + n, at:0}]]]); App.refresh(); const i = $(`[data-markname="mark-${n}"]`); if (i) { i.focus(); i.select(); } }
+    if (b.dataset.markgone) { App.edit([[full('marks'), l.marks.filter(x => x.id !== b.dataset.markgone)]]); App.refresh(); }
     if ('markall' in b.dataset) { const M = Skyline.list(l, r); App.edit([[full('marks'), M.reduce((a, m) => Skyline.change({marks:a}, m.id, {off:!!b.dataset.markall}), l.marks || [])]]); App.refresh(); }
     if ('markreset' in b.dataset) { App.edit([[full('marks'), []]]); App.refresh(); notice('Every landmark is back where the map puts it, and the added ones are gone.', [['Undo', () => App.step('undo', 'redo', 1)]]); }
     if ('town' in b.dataset) { App.edit([[full('seed'), l.seed + 1]]); App.pages(); }
