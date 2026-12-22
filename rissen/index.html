@@ -733,7 +733,6 @@ const BLOCKS = (() => {
    place.marks holds only what was changed by hand: [{id, name, at, off}], where an id that is no region is a landmark of its own. */
 const Skyline = (() => {
   /* stand-ins until Alex's drawings are in: the outline from its left foot to its right one, half its width, its height, then the lines inside it */
-  const wave = (y, w) => { let d = `M${-w} ${y}`; for (let x = -w; x < w; x += 6) d += `C${x + 1.5} ${y - 1.3} ${x + 2} ${y - 1.3} ${x + 3} ${y}C${x + 4} ${y + 1.3} ${x + 4.5} ${y + 1.3} ${x + 6} ${y}`; return d; };
   const KIND = {
     peak:['Mountain', 24, 27, 'M-24 0L-19 -4L-16 -3.5L-11 -12L-9 -11L-5 -20L-3.5 -19L-1.5 -27L.5 -21L1.5 -22.5L3 -16.5L5 -18L7 -12L9 -13L14 -5L17 -6L24 0', 'M-1.5 -27L-2.8 -20L-.8 -16L-2 -12'],
     city:['City', 22, 25, 'M-22 0L-20 -5H-17V-9H-13V-12L-11 -15L-9 -12V-10H-6V-17H-4.8V-16H-3.4V-17H-2.2V-16H-1V-20L1 -25L3 -20V-13H6L8 -16L10 -13V-9H13V-14L15 -17L17 -14V-6H20L22 0', ''],
@@ -742,7 +741,7 @@ const Skyline = (() => {
     isles:['Isles', 24, 12.5, 'M-24 0C-21 -3 -17 -4 -13 -1H-11C-8 -5 -6 -6 -4.5 -6V-11H-2.5V-6.3H-1V-12.5H1.5V-6.3H3V-10.5H5V-6C8 -5.5 10 -3 12 -1H14C17 -4 21 -3 24 0', ''],
     lighthouse:['Lighthouse', 22, 25.5, 'M-22 0L-18 -2.5L-13 -3.5L-7 -6L-5.5 -19H-6.5V-20.5H-5.3V-23L-3.5 -25.5L-1.7 -23V-20.5H-.5V-19H-1.5L0 -6L4 -4.5L7 -1L22 0', 'M11 -1L12.5 -12M9.5 -8L15 -9M17 -.5L18 -8'],
     wood:['Forest', 26, 18, 'M-26 0L-24 -5L-23 -4.5L-20.5 -11L-18 -5L-17 -6L-14 -14L-11 -7L-10 -8L-7.5 -13L-5 -8L-4 -9L-.5 -18L3 -9L4 -10L7 -15L10 -7L11 -8L14 -13L17 -6L18 -7L20.5 -11L23 -4L24 -4.5L26 0', ''],
-    river:['River', 21, 7.5, null, wave(-3.2, 9) + wave(-1.2, 15) + wave(.8, 12) + 'M-19 0V-6M-17.5 0L-16.5 -7.5M-20.5 0L-21.5 -4.5M18.5 0V-5.5M17.2 0L16.6 -7M20 0L21 -4'],
+    river:['River', 21, 7.5, null, ''],
     stone:['Standing stone', 10, 15, 'M-10 0C-7 -3 -5 -3.5 -3.5 -3.5L-2.7 -12L0 -15L2.7 -12L3.5 -3.5C5 -3.5 7 -3 10 0', ''],
   };
   const FAR = [['Near', 250], ['Middle', 700], ['Far', 1500]];
@@ -787,17 +786,21 @@ const Skyline = (() => {
       /* one layer for each, the furthest first: the landmark, then a line of ground right across with white below it, so it hides
          the landmark's feet and a little of everything behind. Each layer further back starts a little higher, and is smaller and paler */
       const S = [...M].sort((a, b) => a.km - b.km), n = S.length, step = Math.min(2.1, 9 / Math.max(1, n - 1)), move = (d, s, x, y) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, y + b * s]));
+      const rivers = M.filter(m => m.kind === 'river');
       const layer = (m, i) => {
         const [, w0, h0, d, more] = KIND[m.kind], y = G - 1 - i * step, k = Math.min(Math.max(.55, Math.min(.95, 1.06 - m.km / 2300)), (y - C - .5) / h0), w = w0 * k, x = Math.max(w, Math.min(TW - w, m.x)), v = Math.round(85 + (n > 1 ? i / (n - 1) : 0) * 85), ink = `rgb(${v},${v},${v - 4})`;
         let q = 0; for (const c of m.id) q = (q * 31 + c.charCodeAt(0)) % 997;
-        const land = u => y - 1.5 * Math.sin(u / 27 + q) - .8 * Math.sin(u / 11 + q * 1.7), run = (a, b) => { let o = `M${f(a)} ${f(land(a))}`; for (let u = a + 4; u < b; u += 4) o += `L${f(u)} ${f(land(u))}`; return o + `L${f(b)} ${f(land(b))}`; };
-        const by = land(x), fig = d ? `<path d="${move(d, k, x, by + 1.6)}" fill="#fff"/>` : '', inside = more ? `<path d="${move(more, k, x, d ? by + 1.6 : by)}"/>` : '', line = d ? run(0, TW) : run(0, x - w) + run(x + w, TW);
-        return `<g stroke="${ink}">${d ? fig + inside : ''}<path d="${run(0, TW)}V${f(C + H + 2.5)}H0Z" fill="#fff" stroke="none"/><path d="${line}"/>${d ? '' : inside}</g>`;
+        /* a river is no shape of its own: every line of ground turns wiggly where it crosses, narrower and drifting a little further back, so it flows away from you. The ripples line up, so the lines never touch */
+        const t = n > 1 ? i / (n - 1) : 0, water = rivers.map(r => ({x:r.x + (r.x > TW / 2 ? -1 : 1) * 7 * Math.sin(t * 4.2), w:18 - 11 * t, a:1.15 - .35 * t}));
+        const land = u => { let g = 1.5 * Math.sin(u / 27 + q) + .8 * Math.sin(u / 11 + q * 1.7), z = 0; for (const r of water) { const e = Math.abs(u - r.x), near = Math.max(0, Math.min(1, (r.w + 12 - e) / 12)); g *= 1 - near * near * (3 - 2 * near); if (e < r.w) z += r.a * Math.min(1, (r.w - e) / 2) * Math.sin(u / 6 * 2 * Math.PI); } return y - g - z; };
+        const run = (a, b) => { let o = `M${f(a)} ${f(land(a))}`; for (let u = a; ;) { u += water.some(r => Math.abs(u + 2 - r.x) < r.w + 3) ? .6 : 4; if (u >= b) break; o += `L${f(u)} ${f(land(u))}`; } return o + `L${f(b)} ${f(land(b))}`; };
+        const by = land(x), fig = d ? `<path d="${move(d, k, x, by + 1.6)}" fill="#fff"/>` : '', inside = d && more ? `<path d="${move(more, k, x, by + 1.6)}"/>` : '', line = run(0, TW);
+        return `<g stroke="${ink}">${fig + inside}<path d="${line}V${f(C + H + 2.5)}H0Z" fill="#fff" stroke="none"/><path d="${line}"/></g>`;
       };
       pic = svg(0, C + H, n ? S.map(layer).reverse().join('') : `<path d="M0 ${G}H${TW}"/>`);
     } else pic = `<div style="position:absolute;left:0;top:${px(C)};width:${px(TW)};height:${px(H)}">${art}</div>`;
     /* from the horizon down to the name; the slanted part is the same height for all of them, so no two lines cross */
-    const y0 = G + 1.5, y1 = top - .5, lines = M.map(m => `<path d="M${f(m.x)} ${f(y0)}${Math.abs(m.lx - m.x) < 1 ? '' : `v1L${f(m.lx)} ${f(y1 - 1)}`}V${f(y1)}"/>`).join('');
+    const y0 = G + 1.5, y1 = top - .5, lines = (y1 - y0 < 2 ? [] : M).map(m => `<path d="M${f(m.x)} ${f(y0)}${Math.abs(m.lx - m.x) < 1 ? '' : `v1L${f(m.lx)} ${f(y1 - 1)}`}V${f(y1)}"/>`).join('');
     const label = m => at(m.lx - m.w / 2 - 1, top, m.w + 2, m.lines.length * 9, `<div class="s-mark" data-s="mark" style="white-space:nowrap">${m.lines.map(esc).join('<br>')}</div>`, edit ? 'cursor:ew-resize;touch-action:none;' : '', `data-fr="Landmark"${edit ? ` data-mark="${esc(m.id)}" title="Drag to turn it. Double-click to put it back"` : ''}`);
     const points = POINTS.map((p, i) => { const s = i % 2 ? 'point2' : 'point'; return at(i * TW / 8, 0, TW / 8, C, `<div class="s-${s}" data-s="${s}">${p}</div>`, '', 'data-fr="Compass point"'); }).join('');
     return `<div data-check="sky"${over ? ' data-over' : ''} style="position:relative;height:${px(rows ? top + rows * 9 - 1 : C + H)}">${lines ? svg(0, top, lines) : ''}<div data-slot="sky"${edit ? ` data-img="sky" title="Add a skyline drawing for this place" tabindex="0" role="button"` : ''}>${pic}</div>${M.map(label).join('')}<div style="position:absolute;left:0;top:0;width:${px(TW)};height:${px(C)}">${points}</div></div>`;
