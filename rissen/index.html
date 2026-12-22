@@ -46,13 +46,14 @@ dialog{border:1px solid var(--ink);padding:0;width:min(38rem,94vw);max-height:90
 @media(max-width:68rem){body{grid-template-columns:minmax(0,1fr)}#menu{display:block}#side{position:fixed;inset:0 auto 0 0;width:17rem;background:#fff;z-index:15;transform:translateX(-100%);visibility:hidden}body.list-open #side{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgba(29,29,27,.35)}#bar{flex-wrap:wrap}.gap{display:none}}
 [data-settings]{display:none}[data-track]{touch-action:none}#pages{touch-action:pan-x pan-y}
 /* a phone. The same test as Phone.q in phone.js */
+#two{display:none}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){
 html,body{height:100dvh;overflow:hidden}body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);padding-bottom:calc(3.1rem + env(safe-area-inset-bottom));font-size:16px}
 #bar{grid-row:1;flex-wrap:nowrap;gap:.35rem;padding:.4rem .5rem}#bar button{padding:.45rem .55rem;font-size:14px;min-height:40px}#bar .tog{display:none}#bookset{display:none}#bar #status{flex:1;min-width:0;padding:0;font-size:12.5px;line-height:1.25;text-align:center;white-space:normal}
 .tabs{position:fixed;z-index:14;inset:auto 0 0;margin:0;gap:0;background:#fff;border-top:1px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}#bar .tabs button{flex:1;min-height:3rem;border-bottom:0;border-top:3px solid transparent}#bar .tabs [aria-selected=true]{border-color:var(--ink)}[data-settings]{display:block}
 #v-pages,#v-map,#v-lists,#v-check{grid-row:3;min-height:0}#v-pages{display:block;position:relative}#stagebox{height:100%}#pages{padding:8px}.spread{margin-bottom:12px}
 #panel{display:none;position:absolute;inset:0;border:0;background:#fff;z-index:5}body.panel-open #panel{display:block}#panel summary{padding:.8rem 0}
-#zoombox{right:10px;bottom:10px}#zoombox button{width:2.75rem;height:2.75rem}#zoombox select{width:7.2rem;font-size:14px}.writing #zoombox{display:none}
+#zoombox{right:10px;bottom:10px}#zoombox button{width:2.75rem;height:2.75rem}#zoombox select{width:7.2rem;font-size:14px}#zoombox #two{display:block;width:auto;padding:0 .7rem;font-size:14px}#zoombox #two[aria-pressed=true]{background:var(--ink);color:#fff}.writing #zoombox{display:none}
 #side{width:min(21rem,88vw)}#side summary{padding:.7rem .5rem}#list button{min-height:44px;align-items:center}
 input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg button,.row button,.pic button,.names button,.chips button{min-height:40px}.seg.wrap{grid-template-columns:repeat(5,1fr)}
 #v-lists{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#listnav{display:flex;border-right:0;border-bottom:1px solid var(--rule);padding:.4rem;gap:.3rem}#listnav button{flex:none;width:auto!important;min-height:44px}#listnav .new{margin:0}#items li{grid-template-columns:minmax(0,1fr) auto}#items small{display:none}#items button{min-height:44px}
@@ -76,7 +77,7 @@ input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg b
 </header>
 <section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><div id="wnames"></div></section>
 <aside id="side" aria-label="Contents"><label><span class="vh">Find anything by name</span><input id="filter" type="search" placeholder="Find"></label><div id="list"></div><p id="total"></p></aside>
-<main id="v-pages"><div id="stagebox"><div id="pages"></div><div id="zoombox" role="group" aria-label="Zoom the pages"><button id="zout" type="button" aria-label="Zoom out">−</button><select id="zoom" aria-label="Zoom"><option value="fit">Fit width</option><option data-now hidden value=""></option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select><button id="zin" type="button" aria-label="Zoom in">+</button></div></div><aside id="panel" aria-label="Settings"></aside></main>
+<main id="v-pages"><div id="stagebox"><div id="pages"></div><div id="zoombox" role="group" aria-label="Zoom the pages"><button id="two" type="button" aria-pressed="false">Spread</button><button id="zout" type="button" aria-label="Zoom out">−</button><select id="zoom" aria-label="Zoom"><option value="fit">Fit width</option><option data-now hidden value=""></option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select><button id="zin" type="button" aria-label="Zoom in">+</button></div></div><aside id="panel" aria-label="Settings"></aside></main>
 <main id="v-map" hidden><div id="maptools" role="toolbar" aria-label="Map tools"></div><div id="mapitem"></div><div id="mapbox"><canvas id="mapcanvas" tabindex="0" aria-label="Map of Rissen. Arrow keys move what is chosen"></canvas><div id="mapzoom" role="group" aria-label="Zoom the map"><button type="button" data-mapzoom=".67" aria-label="Zoom out">−</button><button type="button" data-mapzoom="0">Fit</button><button type="button" data-mapzoom="1.5" aria-label="Zoom in">+</button></div></div><div id="mapsky"></div></main>
 <main id="v-lists" hidden><nav id="listnav" aria-label="Lists"></nav><div id="listbody"></div></main>
 <main id="v-check" hidden><div id="checklist"></div></main>
@@ -2125,10 +2126,10 @@ const App = {
     const o = App.ix.byId[App.cur].obj, p = App.path(App.cur), ids = [], list = rows.map(([name, ...d]) => { const id = Book.newId(`${o.id} ${name}`, ids); ids.push(id); return {id, name:name.trim(), desc:d.join(' ').trim(), art:''}; });
     const at = o.items.length; App.edit([[p + '.items', [...o.items, ...list]]]); App.openR.add(App.cur); App.redraw(); App.focus(`items.${at}.${filled(list[0].name) ? 'desc' : 'name'}`);
   },
-  scale() { const one = Phone.on, w = $('#pages').clientWidth - (one ? 16 : 48), z = App.zoom === 'fit' ? Math.min(1.25, w / ((one ? 1 : 2) * PW * U)) : +App.zoom / 100 * (96 / 72) / U; return Math.max(.2, z); },
+  scale() { const one = Phone.single, w = $('#pages').clientWidth - (Phone.on ? 16 : 48), z = App.zoom === 'fit' ? Math.min(1.25, w / ((one ? 1 : 2) * PW * U)) : +App.zoom / 100 * (96 / 72) / U; return Math.max(.1, z); },
   pages() {
     const e = App.ix.byId[App.cur], N = e.pages, box = $('#pages'), top = box.scrollTop, spreads = [];
-    let row = []; for (let i = 0; i < N; i++) { const left = (e.page + i) % 2 === 0; if ((left || Phone.on) && row.length) { spreads.push(row); row = []; } row.push(i); } if (row.length) spreads.push(row);
+    let row = []; for (let i = 0; i < N; i++) { const left = (e.page + i) % 2 === 0; if ((left || Phone.single) && row.length) { spreads.push(row); row = []; } row.push(i); } if (row.length) spreads.push(row);
     box.innerHTML = !N ? `<div class="empty"><p>There is nothing in ${e.region.name} yet.</p><button type="button" class="main" data-new="${e.id}">New ${e.region.one}</button></div>` : spreads.map(s => `<div class="spread${s.length === 1 ? ' one' : ''}"><div class="sheet">${s.map(i => Page(App.ix, e, i, {edit:App.prompts})).join('')}</div><p class="warn" data-for="${s.map(i => e.page + i).join(',')}" role="status"></p></div>`).join('');
     if (Phone.on) $$('#pages [data-k]').forEach(f => f.removeAttribute('contenteditable'));
     App.fit(); App.after(); box.scrollTop = top; Writer.redrawn();
@@ -2480,7 +2481,7 @@ async function start() {
   $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) App.go(b.dataset.id); });
-  $('#undo').onclick = () => App.step('undo', 'redo', 1); $('#redo').onclick = () => App.step('redo', 'undo', 2); $('#zoom').onchange = e => App.zoomTo(e.target.value === 'fit' ? 'fit' : +e.target.value); $('#zin').onclick = () => App.zoomStep(1); $('#zout').onclick = () => App.zoomStep(-1);
+  $('#undo').onclick = () => App.step('undo', 'redo', 1); $('#redo').onclick = () => App.step('redo', 'undo', 2); $('#zoom').onchange = e => App.zoomTo(e.target.value === 'fit' ? 'fit' : +e.target.value); $('#zin').onclick = () => App.zoomStep(1); $('#zout').onclick = () => App.zoomStep(-1); $('#two').onclick = () => Phone.spread(!Phone.two);
   /* a trackpad pinch reaches the page as Ctrl + wheel; Safari has its own gesture events */
   addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey) || App.view !== 'pages' || $('#dialog').open) return; e.preventDefault(); const over = e.target.closest && e.target.closest('#pages'), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); App.zoomTo(App.percent() * Math.exp(-Math.max(-60, Math.min(60, d)) * .006), over ? e.clientX : undefined, over ? e.clientY : undefined); }, {passive:false});
   let g0 = 0; addEventListener('gesturestart', e => { if (App.view !== 'pages') return; e.preventDefault(); g0 = App.percent(); }); addEventListener('gesturechange', e => { if (App.view !== 'pages' || !g0) return; e.preventDefault(); App.zoomTo(g0 * e.scale, e.clientX, e.clientY); });
@@ -2595,7 +2596,15 @@ function wireLists() {
 }
 
 /* ---------- on a phone: one page at a time, and a writing box at the top of the screen ---------- */
-const Phone = {q:matchMedia('(max-width:52rem),(pointer:coarse) and (max-height:32rem)'), get on() { return Phone.q.matches; }};
+const Phone = {q:matchMedia('(max-width:52rem),(pointer:coarse) and (max-height:32rem)'), get on() { return Phone.q.matches; }, two:false,
+  /* facing pages side by side, if asked for; remembered on this phone */
+  get single() { return Phone.on && !Phone.two; },
+  spread(two) {
+    const P = $('#pages'), mid = () => P.getBoundingClientRect().top + P.clientHeight / 2, all = $$('#pages .pg'), gap = p => { const r = p.getBoundingClientRect(); return Math.max(r.top - mid(), 0, mid() - r.bottom); }, was = all.length ? all.reduce((a, p) => gap(p) < gap(a) ? p : a) : null, n = all.indexOf(was), r = was && was.getBoundingClientRect(), at = was && Math.max(0, Math.min(1, (mid() - r.top) / r.height));
+    Phone.two = two; $('#two').setAttribute('aria-pressed', two); App.zoom = 'fit'; App.pages();
+    if (was) { const q = $$('#pages .pg')[n].getBoundingClientRect(); P.scrollLeft = 0; P.scrollTop += q.top + at * q.height - mid(); }
+    try { localStorage.setItem('rissen-spread', two ? 1 : ''); localStorage.setItem('rissen-zoom', 'fit'); } catch (e) {}
+  }};
 
 /* page text is far too small to type into on a phone, so a tap brings the line up here at a readable size. It sits at the top because the keyboard covers the bottom */
 const Writer = {
@@ -2623,6 +2632,7 @@ const Writer = {
 };
 
 function wirePhone() {
+  try { Phone.two = !!localStorage.getItem('rissen-spread'); } catch (e) {} $('#two').setAttribute('aria-pressed', Phone.two);
   const P = $('#pages'), t = $('#wtext');
   t.addEventListener('input', () => { if (!multi(Writer.k) && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); Writer.type(t.value); Writer.grow(); Writer.names(); });
   t.addEventListener('keydown', e => { if (e.key === 'Escape') Writer.close(); if (e.key === 'Enter' && !e.isComposing && !multi(Writer.k)) { e.preventDefault(); Writer.step(e.shiftKey ? -1 : 1); } });
