@@ -738,6 +738,7 @@ const Skyline = (() => {
     isles:'M-17 0L-9 -5L-4 -5.5V-11H-2V-6H1V-12H3V-5.5L9 -4L17 0', lighthouse:'M-12 0L-3 -4L-2 -17H-3V-18.5H-1.8V-21L0 -23.5L1.8 -21V-18.5H3V-17H2L3 -4L12 0',
     wood:'M-17 0L-13 -10L-10 -3L-7 -15L-3 -4L1 -18L5 -4L8 -13L11 -3L14 -9L17 0', stone:'M-4 0L-3 -12L0 -15L3 -12L4 0',
   };
+  const H = 26;                                                       // height of the drawing, in points
   const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], turn = v => ((Math.round(v) % 360) + 360) % 360, toX = deg => ((deg + 22.5) % 360) / 360 * TW, name = m => m.name.replace(/\s*\|\s*/, ' ');
   /* every landmark a place could show: the regions, then the ones added by hand */
   function list(l, region) {
@@ -755,7 +756,7 @@ const Skyline = (() => {
   /* names go as near as they can to the middle of their landmark without touching: overlapping neighbours settle around their average */
   function place(marks) {
     /* on one line each where that keeps every name near its landmark, otherwise on two */
-    const one = settle(marks, m => [name(m)]); return !one.over && one.M.every(m => Math.abs(m.lx - m.x) < 26) ? one : settle(marks, m => navLines(m.name));
+    const one = settle(marks, m => [name(m)]); return !one.over && one.M.every(m => Math.abs(m.lx - m.x) <= 12) ? one : settle(marks, m => navLines(m.name));
   }
   function settle(marks, split) {
     const M = marks.map(m => { const lines = split(m), x = toX(m.at); return {...m, x, lines, w:Math.max(...lines.map(wide)) + 1}; }).sort((a, b) => a.x - b.x || a.km - b.km), sum = M.reduce((s, m) => s + m.w, 0), gap = Math.max(0, Math.min(6, (TW - sum) / Math.max(1, M.length - 1)));
@@ -767,25 +768,24 @@ const Skyline = (() => {
   }
   function draw(l, region, art, edit) {
     if (l.sky === 'none') return '';
-    const {M, over} = place(seen(l, region)), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0), top = rows ? rows * 9 + (art ? 5 : 9) : 0, H = 32, f = v => +v.toFixed(2);
+    const {M, over} = place(seen(l, region)), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0), C = 9, G = C + H - 1, room = M.some(m => Math.abs(m.lx - m.x) > 12) ? 9 : 3.5, top = C + H + room, f = v => +v.toFixed(2);
     const svg = (y, h, inner) => `<svg aria-hidden="true" width="${px(TW)}" height="${px(h)}" viewBox="0 0 ${TW} ${h}" style="position:absolute;left:0;top:${px(y)};overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
-    let tops = {}, pic = art;
+    let pic = art;
     if (!art) {
       /* stand-ins, nearer ones larger, until the drawing is in */
-      const S = M.map(m => { const s = Math.max(.62, Math.min(1.1, 1.25 - m.km / 1700)), xs = [...KIND[m.kind].matchAll(/[ML](-?[\d.]+)/g)].map(q => +q[1]), hi = Math.max(...[...KIND[m.kind].matchAll(/(?:[ML]-?[\d.]+ |V)-([\d.]+)/g)].map(q => +q[1])), w = Math.max(...xs) * s, x = Math.max(w, Math.min(TW - w, m.x)); tops[m.id] = hi * s; return {...m, s, x, w}; }).sort((a, b) => b.km - a.km);
+      const S = M.map(m => { const s = Math.max(.58, Math.min(.92, 1.08 - m.km / 1900)), xs = [...KIND[m.kind].matchAll(/[ML](-?[\d.]+)/g)].map(q => +q[1]), w = Math.max(...xs) * s, x = Math.max(w, Math.min(TW - w, m.x)); return {...m, s, x, w}; }).sort((a, b) => b.km - a.km);
       const cut = []; for (const [a, b] of S.map(m => [m.x - m.w, m.x + m.w]).sort((a, b) => a[0] - b[0])) { const p = cut[cut.length - 1]; if (p && a <= p[1]) p[1] = Math.max(p[1], b); else cut.push([a, b]); }
-      let x = 0, d = ''; for (const [a, b] of [...cut, [TW, TW]]) { if (a - x > .3) d += `M${f(x)} 31H${f(a)}`; x = b; }
-      const size = (d, s, x) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, 31 + b * s]));
-      pic = svg(top, H, (d ? `<path d="${d}"/>` : '') + S.map((m, i) => (i ? `<path d="M${f(m.x - m.w)} 30.5V31.5H${f(m.x + m.w)}V30.5Z" fill="#fff" stroke="none"/>` : '') + `<path d="${size(KIND[m.kind], m.s, m.x)}" fill="#fff"/>`).join(''));
-    } else pic = `<div style="position:absolute;left:0;top:${px(top)};width:${px(TW)};height:${px(H)}">${art}</div>`;
-    /* the slanted part is the same height for all of them, so no two lines cross */
-    const y0 = rows * 9 + 1.5, end = m => Math.max(y0 + 4, tops[m.id] !== undefined ? top + 29 - tops[m.id] : top - .5), drop = Math.max(2, Math.min(11, ...M.map(m => end(m) - y0 - 2)));
-    const lines = M.map(m => `<path d="${Math.abs(m.lx - m.x) < 1 ? `M${f(m.x)} ${f(y0)}` : `M${f(m.lx)} ${f(y0)}V${f(y0 + 1)}L${f(m.x)} ${f(y0 + 1 + drop)}`}V${f(end(m))}"/>`).join('');
-    const label = m => at(m.lx - m.w / 2 - 1, (rows - m.lines.length) * 9, m.w + 2, m.lines.length * 9, `<div class="s-mark" data-s="mark" style="white-space:nowrap">${m.lines.map(esc).join('<br>')}</div>`, edit ? 'cursor:ew-resize;touch-action:none;' : '', `data-fr="Landmark"${edit ? ` data-mark="${esc(m.id)}" title="Drag to turn it. Double-click to put it back"` : ''}`);
-    const points = POINTS.map((p, i) => { const s = i % 2 ? 'point2' : 'point'; return at(i * TW / 8, 0, TW / 8, 11, `<div class="s-${s}" data-s="${s}">${p}</div>`, '', 'data-fr="Compass point"'); }).join('');
-    return `<div data-check="sky"${over ? ' data-over' : ''} style="position:relative;height:${px(top + H + 10)}">${lines ? svg(0, top + H, lines) : ''}<div data-slot="sky"${edit ? ` data-img="sky" title="Add a skyline drawing for this place" tabindex="0" role="button"` : ''}>${pic}</div>${M.map(label).join('')}<div style="position:absolute;left:0;top:${px(top + H)};width:${px(TW)};height:${px(11)}">${points}</div></div>`;
+      let x = 0, d = ''; for (const [a, b] of [...cut, [TW, TW]]) { if (a - x > .3) d += `M${f(x)} ${G}H${f(a)}`; x = b; }
+      const size = (d, s, x) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, G + b * s]));
+      pic = svg(0, C + H, (d ? `<path d="${d}"/>` : '') + S.map((m, i) => (i ? `<path d="M${f(m.x - m.w)} ${G - .5}V${G + .5}H${f(m.x + m.w)}V${G - .5}Z" fill="#fff" stroke="none"/>` : '') + `<path d="${size(KIND[m.kind], m.s, m.x)}" fill="#fff"/>`).join(''));
+    } else pic = `<div style="position:absolute;left:0;top:${px(C)};width:${px(TW)};height:${px(H)}">${art}</div>`;
+    /* from the horizon down to the name; the slanted part is the same height for all of them, so no two lines cross */
+    const y0 = G + 1.5, y1 = top - .5, lines = M.map(m => `<path d="M${f(m.x)} ${f(y0)}${Math.abs(m.lx - m.x) < 1 ? '' : `v1L${f(m.lx)} ${f(y1 - 1)}`}V${f(y1)}"/>`).join('');
+    const label = m => at(m.lx - m.w / 2 - 1, top, m.w + 2, m.lines.length * 9, `<div class="s-mark" data-s="mark" style="white-space:nowrap">${m.lines.map(esc).join('<br>')}</div>`, edit ? 'cursor:ew-resize;touch-action:none;' : '', `data-fr="Landmark"${edit ? ` data-mark="${esc(m.id)}" title="Drag to turn it. Double-click to put it back"` : ''}`);
+    const points = POINTS.map((p, i) => { const s = i % 2 ? 'point2' : 'point'; return at(i * TW / 8, 0, TW / 8, C, `<div class="s-${s}" data-s="${s}">${p}</div>`, '', 'data-fr="Compass point"'); }).join('');
+    return `<div data-check="sky"${over ? ' data-over' : ''} style="position:relative;height:${px(rows ? top + rows * 9 - 1 : C + H)}">${lines ? svg(0, top, lines) : ''}<div data-slot="sky"${edit ? ` data-img="sky" title="Add a skyline drawing for this place" tabindex="0" role="button"` : ''}>${pic}</div>${M.map(label).join('')}<div style="position:absolute;left:0;top:0;width:${px(TW)};height:${px(C)}">${points}</div></div>`;
   }
-  return {list, seen, change, draw, name, turn, point:d => POINTS[Math.round(d / 45) % 8]};
+  return {H, list, seen, change, draw, name, turn, point:d => POINTS[Math.round(d / 45) % 8]};
 })();
 
 /* ---------- V20 pages ----------
@@ -810,7 +810,7 @@ const STY = {
   lochead:sty('Column Head', 'ML', 8.5, 11.25, .18, {caps:true, color:NAVTEXT}), loc:sty('Table Text', 'ML', 8.5, 11.25), locnum:sty('Table Number', 'ML', 8.5, 11.25, 0, {align:'right'}),
   col:sty('Column Head d20', 'ML', 8.5, 10, .18, {caps:true, color:NAVTEXT}), cry:sty('Cry', 'MI', 8.5, 11.25, .01, {align:'center', color:CRY}),
   edge:sty('Map Exit', 'ML', 8.5, 10, .02, {color:NAVTEXT}), edgenum:sty('Map Exit Number', 'CR', 9, 10, 0, {color:SOFT}),
-  mark:sty('Landmark', 'ML', 8.5, 9, 0, {align:'center', color:NAVTEXT}), point:sty('Compass Point', 'MS', 9.5, 11, 0, {align:'center', color:NAVTEXT}), point2:sty('Compass Point Small', 'ML', 8.5, 11, 0, {align:'center', color:SOFT}),
+  mark:sty('Landmark', 'ML', 8.5, 9, 0, {align:'center', color:NAVTEXT}), point:sty('Compass Point', 'MS', 9.5, 9, 0, {align:'center', color:NAVTEXT}), point2:sty('Compass Point Small', 'ML', 8.5, 9, 0, {align:'center', color:SOFT}),
   place:sty('Place Type', 'BB', 12.5, 13.5, .14, {caps:true}), pdesc:sty('Place Text', 'ML', 8.5, 11, .01), paddr:sty('Place Address', 'MI', 8.5, 11, .01, {color:NAVTEXT, run:true}),
   powner:sty('Place Owner', 'MS', 8.5, 11, .01), rank:sty('Rank', 'BB', 12.5, 13.5, .14, {caps:true, align:'center'}), rname:sty('Rank Name', 'MS', 8.5, 11, .01, {align:'center'}), rnote:sty('Rank Text', 'ML', 8.5, 11, .01, {align:'center'}), hexlab:sty('Hex Label', 'ML', 8.5, 9.5, 0, {align:'center', color:NAVTEXT}), hexnum:sty('Hex Number', 'CR', 8.5, 10, 0, {align:'center', color:SOFT}),
 };
@@ -928,7 +928,7 @@ function Page(ix, entry, n, o = {}) {
     return it && `<div style="display:flex;flex-direction:column;gap:${px(5)}">${it}</div>`;
   }
   /* a drawing of Alex's own, or the stand-in, under the names of what can be seen */
-  const sky = () => Skyline.draw(L, R, L.sky === 'burial' ? `<svg aria-hidden="true" width="${px(TW)}" height="${px(32)}" viewBox="0 -.5 334 32" style="display:block;overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"><path d="${BURIAL_SKY}"/></svg>` : IMAGES.has(L.sky) ? picture(L.sky, TW, 32, 'contain') : '', edit);
+  const sky = () => Skyline.draw(L, R, L.sky === 'burial' ? `<svg aria-hidden="true" width="${px(TW)}" height="${px(Skyline.H)}" viewBox="0 0 334 32" preserveAspectRatio="none" style="display:block;overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"><path d="${BURIAL_SKY}"/></svg>` : IMAGES.has(L.sky) ? picture(L.sky, TW, Skyline.H, 'contain') : '', edit);
   const p2 = () => column(NAV_BOTTOM + 14, 538, [senses(), sky(), ...areaTables(0)]);
 
   /* ---------- map: the ten places as buildings in the town, or on open ground, or over a drawn map ---------- */
@@ -2049,7 +2049,7 @@ App.panel = () => {
   const white = `<label class="c"><input type="checkbox" data-p="titleWhite"${l.titleWhite ? ' checked' : ''}> White title over the art</label>`, notes = () => sec('notes', 'Working notes' + (filled(l.notes) ? '' : ' (none)'), field('Never printed', 'notes', l.notes, {area:16}));
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
   const skyPanel = () => { const now = ['burial', 'line', 'none'].includes(l.sky) ? l.sky : 'own', M = Skyline.list(l, e.region);
-    return picker('Drawing', 'sky', now, [['line', 'Stand-in landmarks'], ['burial', 'Burial District skyline'], ['own', 'My drawing'], ['none', 'No skyline here']]) + (now === 'own' ? pic('Skyline, 334 x 32pt', 'sky', l.sky) : '') + (now === 'none' ? '' :
+    return picker('Drawing', 'sky', now, [['line', 'Stand-in landmarks'], ['burial', 'Burial District skyline'], ['own', 'My drawing'], ['none', 'No skyline here']]) + (now === 'own' ? pic(`Skyline, 334 x ${Skyline.H}pt`, 'sky', l.sky) : '') + (now === 'none' ? '' :
       `<ul class="marks">${M.map(m => `<li><input type="checkbox" data-markoff="${esc(m.id)}" aria-label="Show ${esc(Skyline.name(m))}"${m.off ? '' : ' checked'}><input data-markname="${esc(m.id)}" aria-label="Name" value="${esc(m.name)}" placeholder="${esc(m.own)}"><input type="number" data-markat="${esc(m.id)}" aria-label="Direction in degrees" value="${m.at}"><span>${Skyline.point(m.at)}</span></li>`).join('')}</ul><div class="row"><button type="button" data-markadd>Add a landmark</button><button type="button" data-markall="${M.some(m => !m.off) ? 1 : ''}">${M.some(m => !m.off) ? 'Hide all' : 'Show all'}</button>${(l.marks || []).length ? '<button type="button" data-markreset>Reset</button>' : ''}</div><p class="hint">Untick one to hide it. Drag a name on the page to turn it, or type degrees: N is 0, E is 90. A | starts the second line. An added landmark goes when you empty its name.</p>`); };
   P.innerHTML = head + ({
     faction:() => sec('place', 'Faction', status() + `<div class="two">${field('Name', 'name', l.name)}${field('Under the title', 'suffix', l.suffix)}</div>` + move(true)) + goals('Goals') +
