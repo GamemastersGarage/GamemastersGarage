@@ -941,9 +941,11 @@ const Skyline = (() => {
       const rnd = (i, q) => { const v = Math.sin(i * 127.1 + q * 311.7) * 43758.5453; return v - Math.floor(v); };
       /* one row of points: a pointed shape in every cell, some taller, none quite in the middle */
       const teeth = (u, w, lo, hi, q) => { const i = Math.floor(u / w), f = u / w - i, top = .38 + .24 * rnd(i, q + 1), h = lo + (hi - lo) * rnd(i, q); return h * (f < top ? f / top : (1 - f) / (1 - top)); };
+      const pine = (u, w, h, q) => { const i = Math.floor(u / w), a = Math.abs(u / w - i - .5 - .12 * (rnd(i, q + 1) - .5)) * 2, t = a * 3, k = Math.floor(t), f = t - k; return a >= 1 ? 0 : h * (.86 + .26 * rnd(i, q)) * (1 - (k + (f < .5 ? f * 1.7 : .85 + (f - .5) * .3)) / 3); };
       /* the outline of each terrain, in points above the line of ground, s its size at that distance */
       const SHAPE = {
-        w:(u, s, q) => 1.2 * s + Math.max(teeth(u, 5.6 * s, 3 * s, 6.6 * s, q), teeth(u + 3 * s, 7.4 * s, 2.6 * s, 5.4 * s, q + 5)),
+        /* pines: upright, evenly spaced and nearly one height, with stepped branches */
+        w:(u, s, q) => 1.6 * s + pine(u, 5.4 * s, 6.8 * s, q),
         r:(u, s, q) => .5 * s + Math.max(teeth(u, 21 * s, 2.6 * s, 7.6 * s, q), teeth(u + 8 * s, 14 * s, 1.4 * s, 5 * s, q + 5)),
         h:(u, s, q) => 1.7 * s * (1 + Math.sin(u / (9 * s) + q)) + .5 * s * Math.sin(u / (4.1 * s) + q * 2),
         g:(u, s, q) => { const hill = 1.1 * s * (1 + Math.sin(u / (8 * s) + q)), w = 7 * s, i = Math.floor(u / w), k = rnd(i, q), x = (u / w - i - .5) * w / s, a = Math.abs(x); return hill + (k > .86 ? (a < 2.3 ? 3 + (2.3 - a) * .8 : 0) : k > .3 ? (a < 1.05 ? 2.2 + k + Math.sqrt(Math.max(0, 1.11 - a * a)) : 0) : 0) * s; },
@@ -962,7 +964,7 @@ const Skyline = (() => {
         const water = LINES.filter(x => x.kind === 'river' && D <= 800).flatMap(x => cross(x, D)).map(x => ({x, w:15 - 10 * t})), roads = LINES.filter(x => x.kind === 'road' && D <= 520).flatMap(x => cross(x, D).map(u => ({id:x.id, x:u, w:2.6 - 1.9 * t})));
         const near = (R, u, m) => R.reduce((z, r) => Math.max(z, Math.min(1, (r.w + m - Math.abs(u - r.x)) / m)), 0);
         const up = u => { const n = Math.min(N - 1, Math.floor(u / TW * N)); let h = 0; for (const k in w) if (w[k][n]) h += w[k][n] * (SHAPE[k] || SHAPE.p)(u, s, q); const f = water.length ? near(water, u, 5) : 0, sea = Math.min(1, (w.s ? w.s[n] : 0) + (w.i ? w.i[n] : 0)); if (f) { const z = f * (1 - sea); h = h * (1 - z) + z * (.9 * s + (1 - .45 * t) * Math.sin(u / 6 * 2 * Math.PI)); } const g = roads.length ? near(roads, u, 4) : 0; if (g) h = h * (1 - g) + g * .5 * s; return y - h; };
-        let P = []; for (let m = 0; m <= 1113; m++) { const u = Math.min(TW, m * .3), v = up(u), a = P[P.length - 1], b = P[P.length - 2]; if (b && Math.abs((a[1] - b[1]) * (u - a[0]) - (v - a[1]) * (a[0] - b[0])) < .004) P.pop(); P.push([u, v]); }
+        const fine = w.w && i < 3 ? .15 : .3; let P = []; for (let m = 0; m < TW / fine + 1; m++) { const u = Math.min(TW, m * fine), v = up(u), a = P[P.length - 1], b = P[P.length - 2]; if (b && Math.abs((a[1] - b[1]) * (u - a[0]) - (v - a[1]) * (a[0] - b[0])) < .004) P.pop(); P.push([u, v]); }
         const line = 'M' + P.map(p => f(p[0]) + ' ' + f(p[1])).join('L'), ground = `<path d="${line}V${f(C + H)}H0Z"/>`;
         /* a road is a pale track up each stretch of ground, wide nearby and thin far off, joined to where it leaves the next line */
         const track = roads.map(r => { const a = (before[r.id] || []).reduce((z, u) => Math.abs(u - r.x) < Math.abs((z ?? 1e9) - r.x) ? u : z, null), x0 = a !== null && Math.abs(a - r.x) < 30 ? a : r.x, y1 = up(r.x) - .1, y0 = Math.min(C + H, y + step + 1.2); return `<path d="M${f(r.x - r.w / 2)} ${f(y1)}H${f(r.x + r.w / 2)}L${f(x0 + r.w * .75)} ${f(y0)}H${f(x0 - r.w * .75)}Z" fill="#fff"/>`; }).join('');
