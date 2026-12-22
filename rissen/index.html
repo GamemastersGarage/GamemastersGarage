@@ -742,20 +742,23 @@ const Skyline = (() => {
     lighthouse:['Lighthouse', 22, 25.5, 'M-22 0L-18 -2.5L-13 -3.5L-7 -6L-5.5 -19H-6.5V-20.5H-5.3V-23L-3.5 -25.5L-1.7 -23V-20.5H-.5V-19H-1.5L0 -6L4 -4.5L7 -1L22 0', 'M11 -1L12.5 -12M9.5 -8L15 -9M17 -.5L18 -8'],
     wood:['Forest', 26, 18, 'M-26 0L-24 -5L-23 -4.5L-20.5 -11L-18 -5L-17 -6L-14 -14L-11 -7L-10 -8L-7.5 -13L-5 -8L-4 -9L-.5 -18L3 -9L4 -10L7 -15L10 -7L11 -8L14 -13L17 -6L18 -7L20.5 -11L23 -4L24 -4.5L26 0', ''],
     river:['River', 21, 7.5, null, ''],
+    sea:['Sea', 40, 7.5, null, ''],
     stone:['Stone', 10, 15, 'M-10 0C-7 -3 -5 -3.5 -3.5 -3.5L-2.7 -12L0 -15L2.7 -12L3.5 -3.5C5 -3.5 7 -3 10 0', ''],
   };
   const FAR = [['Near', 250], ['Middle', 700], ['Far', 1500]];
   const H = 26;                                                       // height of the drawing, in points
   const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], turn = v => ((Math.round(v) % 360) + 360) % 360, toX = deg => ((deg + 22.5) % 360) / 360 * TW, name = m => (m.name || m.own).replace(/\s*\|\s*/, ' ');
+  const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
   /* every landmark a place could show: the regions, then the ones added by hand */
   function list(l, region) {
     const set = Object.fromEntries((l.marks || []).map(m => [m.id, m])), out = [], known = new Set(BOOK.regions.map(r => r.id));
-    const one = (id, own, auto, o) => { const m = set[id] || {}, at = m.at ?? auto; out.push({id, name:o.extra ? m.name || '' : own, own, at, auto, off:m.off ?? !!o.off, km:o.d || 0, kind:KIND[o.kind] ? o.kind : 'stone', extra:!!o.extra}); };
+    const one = (id, own, auto, o) => { const m = set[id] || {}, at = m.at ?? auto; out.push({id, name:o.extra ? m.name || '' : own, own, at, auto, off:m.off ?? !!o.off, km:o.d || 0, kind:KIND[o.kind] ? o.kind : 'stone', extra:!!o.extra, area:o.area}); };
     const ray = (x, y) => { const dx = l.xy ? x - l.xy[0] : 0, dy = l.xy ? y - l.xy[1] : 0; return [l.xy ? turn(Math.atan2(dx, -dy) * 180 / Math.PI) : 0, Math.hypot(dx, dy)]; };
     for (const r of BOOK.regions) if (r.mark) { const [at, d] = ray(r.mark.x, r.mark.y); one(r.id, r.nav || r.short || r.name, at, {d, kind:r.mark.kind, off:r === region || !l.xy}); }
-    /* a landmark that runs across the map, such as the river: you look at its nearest point, if that is within reach */
-    for (const r of BOOK.landmarks || []) { known.add(r.id); let best = [1e9, 0, 0]; if (l.xy) for (const L of r.lines) for (let i = 1; i < L.length; i++) { const [a, b] = [L[i - 1], L[i]], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((l.xy[0] - a[0]) * ux + (l.xy[1] - a[1]) * uy) / (ux * ux + uy * uy || 1))), x = a[0] + t * ux, y = a[1] + t * uy, d = Math.hypot(x - l.xy[0], y - l.xy[1]); if (d < best[0]) best = [d, x, y]; }
-      const [at, d] = ray(best[1], best[2]); one(r.id, r.name, at, {d, kind:r.kind, off:!l.xy || d > r.reach}); }
+    /* a landmark that runs across the map, such as the river (lines) or the sea (an area): you look at its nearest point, if that is within reach. Where every region was hidden by hand, such as deep underground, these stay hidden too */
+    const shut = BOOK.regions.every(r => r === region || (set[r.id] || {}).off);
+    for (const r of BOOK.landmarks || []) { known.add(r.id); let best = [1e9, 0, 0]; if (l.xy) for (const L of r.area ? [[...r.area, r.area[0]]] : r.lines) for (let i = 1; i < L.length; i++) { const [a, b] = [L[i - 1], L[i]], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((l.xy[0] - a[0]) * ux + (l.xy[1] - a[1]) * uy) / (ux * ux + uy * uy || 1))), x = a[0] + t * ux, y = a[1] + t * uy, d = Math.hypot(x - l.xy[0], y - l.xy[1]); if (d < best[0]) best = [d, x, y]; }
+      const [at, d] = ray(best[1], best[2]); one(r.id, r.name, at, {d:l.xy && r.area && inside(r.area, l.xy[0], l.xy[1]) ? 0 : d, kind:r.kind, off:!l.xy || d > r.reach || shut, area:r.area}); }
     for (const m of l.marks || []) if (!known.has(m.id)) one(m.id, 'Unique landmark', 0, {d:m.far || 700, kind:m.kind, extra:true});
     return out;
   }
@@ -786,16 +789,22 @@ const Skyline = (() => {
       /* one layer for each, the furthest first: the landmark, then its ground right across, both filled with one grey and
          edged in white, so it hides the landmark's feet and a little of everything behind. Each layer further back starts a little higher, and is smaller and paler */
       const S = [...all].sort((a, b) => a.km - b.km), n = S.length, step = Math.min(2.1, 9 / Math.max(1, n - 1)), move = (d, s, x, y) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, y + b * s]));
-      const rivers = all.filter(m => m.kind === 'river');
+      const rivers = all.filter(m => m.kind === 'river'), seas = all.filter(m => m.kind === 'sea');
+      /* how much of a layer is sea at each point along it, 0 to 1: looks out that far on the map in every direction. A sea added by hand has no map, so it is a stretch of its own */
+      const N = 278, sea = m => { const o = Array(N).fill(0); for (const s of seas) for (let i = 0; i < N; i++) { const u = i / N * TW; if (o[i]) continue;
+        if (!s.area) { o[i] = +(Math.abs(u - s.x) < 40); continue; } const a = (u / TW * 360 - 22.5 - s.at + s.auto) * Math.PI / 180, r = Math.max(m.km, m === s ? s.km + 80 : 0); o[i] = +inside(s.area, l.xy[0] + r * Math.sin(a), l.xy[1] - r * Math.cos(a)); }
+        return o.map((_, i) => { let t = 0; for (let j = -4; j <= 4; j++) t += o[(i + j + N) % N]; return t / 9; }); };
       /* the grey says how far away it is, the same on every page: dark nearby, light on the horizon. Neighbours always differ a little, so no two layers run together */
       const tones = []; for (const m of S) tones.push(Math.max(Math.round(72 + 133 * Math.pow(Math.min(1, m.km / 1100), .8)), tones.length ? tones[tones.length - 1] + 9 : 0));
       const layer = (m, i) => {
         const [, w0, h0, d, more] = KIND[m.kind], y = G - 2.2 - i * step, k = Math.min(Math.max(.55, Math.min(.95, 1.06 - m.km / 2300)), (y - C - .5) / h0), w = w0 * k, x = Math.max(w, Math.min(TW - w, m.x)), v = tones[i], ink = `rgb(${v},${v},${v - 4})`;
         let q = 0; for (const c of m.id) q = (q * 31 + c.charCodeAt(0)) % 997;
-        /* a river is no shape of its own: every line of ground turns wiggly where it crosses, narrower and drifting a little further back, so it flows away from you. The ripples line up, so the lines never touch */
+        /* a river is no shape of its own: every line of ground turns wiggly where it crosses, narrower and drifting a little further back, so it flows away from you. The ripples line up, so the lines never touch.
+           The sea is the same idea with pointed crests and round troughs. Every step along a line is a multiple of .6pt, so each crest (every 7.2pt) stays sharp */
         const t = n > 1 ? i / (n - 1) : 0, water = rivers.map(r => ({x:r.x + (r.x > TW / 2 ? -1 : 1) * 7 * Math.sin(t * 4.2), w:18 - 11 * t, a:1.15 - .35 * t}));
-        const land = u => { let g = 1.5 * Math.sin(u / 27 + q) + .8 * Math.sin(u / 11 + q * 1.7), z = 0; for (const r of water) { const e = Math.abs(u - r.x), near = Math.max(0, Math.min(1, (r.w + 12 - e) / 12)); g *= 1 - near * near * (3 - 2 * near); if (e < r.w) z += r.a * Math.min(1, (r.w - e) / 2) * Math.sin(u / 6 * 2 * Math.PI); } return y - g - z; };
-        const run = (a, b) => { let o = `M${f(a)} ${f(land(a))}`; for (let u = a; ;) { u += water.some(r => Math.abs(u + 2 - r.x) < r.w + 3) ? .6 : 4; if (u >= b) break; o += `L${f(u)} ${f(land(u))}`; } return o + `L${f(b)} ${f(land(b))}`; };
+        const wash = seas.length ? sea(m) : null, wet = u => wash ? wash[Math.min(N - 1, Math.round(u / TW * N))] : 0;
+        const land = u => { let g = 1.5 * Math.sin(u / 27 + q) + .8 * Math.sin(u / 11 + q * 1.7), z = 0; for (const r of water) { const e = Math.abs(u - r.x), near = Math.max(0, Math.min(1, (r.w + 12 - e) / 12)); g *= 1 - near * near * (3 - 2 * near); if (e < r.w) z += r.a * Math.min(1, (r.w - e) / 2) * Math.sin(u / 6 * 2 * Math.PI); } const s = wet(u); if (s) { g *= 1 - s; z = z * (1 - s) + s * (1.5 - .5 * t) * (1 - 2 * Math.abs(Math.sin(u / 7.2 * Math.PI))); } return y - g - z; };
+        const run = (a, b) => { let o = `M${f(a)} ${f(land(a))}`; for (let u = a; ;) { u += water.some(r => Math.abs(u + 2 - r.x) < r.w + 3) || wet(u) || wet(Math.min(TW, u + 4.2)) ? .6 : 4.2; if (u >= b) break; o += `L${f(u)} ${f(land(u))}`; } return o + `L${f(b)} ${f(land(b))}`; };
         const by = land(x), line = run(0, TW), shape = d ? `<path d="${move(d, k, x, by + 1.6)}"/>` : '', ground = `<path d="${line}V${f(C + H)}H0Z"/>`;
         /* sails and masts stand clear of the outline, so they take the grey; lines inside a shape are cut out of it in white */
         const inside = d && more ? `<path d="${move(more, k, x, by + 1.6)}" fill="none" stroke="${m.kind === 'mill' || m.kind === 'lighthouse' ? ink : '#fff'}" stroke-width=".7"/>` : '';
