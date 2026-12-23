@@ -1081,9 +1081,17 @@ const Skyline = (() => {
     for (const g of G) { let x = g.l; for (const q of g.items) { q.lx = x + q.w / 2; x += q.w + gap; } }
     return {M, over:sum + 3 * (M.length - 1) > TW};
   }
+  /* a line runs straight down where the landmark is above its name, and otherwise turns two square corners. Lines that would share the same
+     stretch each get a level of their own, the one going furthest out nearest the ground, so none of them cross. Gives how many levels */
+  function lanes(M) {
+    for (const m of M) { m.bend = Math.abs(m.lx - m.x) <= wide(m.lines[0]) / 2 - 1.5 ? 0 : m.lx < m.x ? -1 : 1; m.lane = 0; }
+    for (let i = 1; i < M.length; i++) if (M[i].bend < 0 && M[i - 1].bend < 0 && M[i - 1].x > M[i].lx - 1.5) M[i].lane = M[i - 1].lane + 1;
+    for (let i = M.length - 2; i >= 0; i--) if (M[i].bend > 0 && M[i + 1].bend > 0 && M[i + 1].x < M[i].lx + 1.5) M[i].lane = M[i + 1].lane + 1;
+    return M.reduce((n, m) => m.bend ? Math.max(n, m.lane + 1) : n, 0);
+  }
   function draw(l, region, art, edit) {
     if (l.sky === 'none') return '';
-    const H = high(), big = named() ? 1 : 1.35, size = m => Math.max(.55, Math.min(.95, 1.06 - m.km / 2300)) * big, all = seen(l).map(m => { const w = art ? 0 : shape(m.kind)[1] * size(m); return {...m, x:Math.max(w, Math.min(TW - w, toX(m.at)))}; }), {M, over} = place(named() ? all.filter(m => m.name) : []), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0), C = 9, G = C + H - 1, tied = BOOK.skyLines !== false, room = tied ? M.some(m => Math.abs(m.lx - m.x) > 12) ? 9 : 3.5 : 2, top = C + H + room, f = v => +v.toFixed(2);
+    const H = high(), big = named() ? 1 : 1.35, size = m => Math.max(.55, Math.min(.95, 1.06 - m.km / 2300)) * big, all = seen(l).map(m => { const w = art ? 0 : shape(m.kind)[1] * size(m); return {...m, x:Math.max(w, Math.min(TW - w, toX(m.at)))}; }), {M, over} = place(named() ? all.filter(m => m.name) : []), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0), C = 9, G = C + H - 1, tied = BOOK.skyLines !== false, deep = tied ? lanes(M) : 0, room = tied ? deep ? 3.5 + deep * 2.4 : 3.5 : 2, top = C + H + room, f = v => +v.toFixed(2);
     const svg = (y, h, inner) => `<svg aria-hidden="true" width="${px(TW)}" height="${px(h)}" viewBox="0 0 ${TW} ${h}" style="position:absolute;left:0;top:${px(y)};overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
     let pic = art, grips = [];
     if (!art) {
@@ -1122,8 +1130,8 @@ const Skyline = (() => {
       const S = [...all].sort((a, b) => a.km - b.km).map(stand), out = R.flatMap((r, i) => [r.svg, ...S.filter(s => s.i === i).map(s => s.svg)]);
       pic = svg(0, C + H, R.length ? out.reverse().join('') : S.map(s => s.svg).reverse().join('') + `<path d="M0 ${G + .3}H${TW}"/>`);
     } else pic = `<div style="position:absolute;left:0;top:${px(C)};width:${px(TW)};height:${px(H)}">${art}</div>`;
-    /* from the ground down to the name; the slanted part is the same height for all of them, so no two lines cross */
-    const y0 = C + H + .8, y1 = top - .5, lines = (!tied || y1 - y0 < 2 ? [] : M).map(m => `<path d="M${f(m.x)} ${f(y0)}${Math.abs(m.lx - m.x) < 1 ? '' : `v1L${f(m.lx)} ${f(y1 - 1)}`}V${f(y1)}"/>`).join('');
+    /* from the ground down to the name */
+    const y0 = C + H + .8, y1 = top - .5, lines = (!tied || y1 - y0 < 2 ? [] : M).map(m => `<path d="M${f(m.x)} ${f(y0)}${m.bend ? `V${f(y0 + 1.5 + m.lane * 2.4)}H${f(m.lx)}` : ''}V${f(y1)}"/>`).join('');
     const label = m => at(m.lx - m.w / 2 - 1, top, m.w + 2, m.lines.length * 9, `<div class="s-mark" data-s="mark" style="white-space:nowrap">${m.lines.map(esc).join('<br>')}</div>`, edit ? 'cursor:ew-resize;touch-action:none;' : '', `data-fr="Landmark"${edit ? ` data-mark="${esc(m.id)}" title="Drag to turn it. Double-click to put it back"` : ''}`);
     const points = POINTS.map((p, i) => { const s = i % 2 ? 'point2' : 'point'; return at(i * TW / 8, 0, TW / 8, C, `<div class="s-${s}" data-s="${s}">${p}</div>`, '', 'data-fr="Compass point"'); }).join('');
     return `<div data-check="sky"${over ? ' data-over' : ''} style="position:relative;height:${px(rows ? top + rows * 9 - 1 : C + H)}">${lines ? svg(0, top, lines) : ''}<div data-slot="sky"${edit ? ` data-img="sky" title="Add a skyline drawing for this place" tabindex="0" role="button"` : ''}>${pic}</div>${M.map(label).join('')}${grips.reverse().join('')}<div style="position:absolute;left:0;top:0;width:${px(TW)};height:${px(C)}">${points}</div></div>`;
