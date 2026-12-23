@@ -1272,7 +1272,7 @@ function Page(ix, entry, n, o = {}) {
   }
   /* a drawing of Alex's own, or the stand-in, under the names of what can be seen */
   const sky = () => Skyline.draw(L, R, L.sky === 'burial' ? `<svg aria-hidden="true" width="${px(TW)}" height="${px(Skyline.high())}" viewBox="0 0 334 32" preserveAspectRatio="none" style="display:block;overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"><path d="${BURIAL_SKY}"/></svg>` : IMAGES.has(L.sky) ? picture(L.sky, TW, Skyline.high(), 'contain') : '', edit);
-  const p2 = () => column(NAV_BOTTOM + 14, 538, [senses(), sky(), ...areaTables(0)]);
+  const p2 = () => column(NAV_BOTTOM + 14, 538, [senses(), ...areaTables(0), sky()]);
 
   /* ---------- map: the ten places as buildings in the town, or on open ground, or over a drawn map ---------- */
   function exits() {
