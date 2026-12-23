@@ -1408,6 +1408,23 @@ function drawGround(pg, L) {
   svg.innerHTML = out;
 }
 
+/* ---------- a generator's tables start level and share their row heights across facing pages, as far as both pages have the room ---------- */
+function alignTables(pgs) {
+  for (const P of pgs) { P.querySelectorAll('.lift').forEach(x => x.remove()); P.querySelectorAll('[data-tr]').forEach(r => { r.style.minHeight = r.style.boxSizing = ''; }); }
+  for (const A of pgs) {
+    const B = +A.dataset.page % 2 ? null : pgs.find(p => +p.dataset.page === +A.dataset.page + 1), C = B && [A, B].map(p => p.querySelector('[data-check="column"]')); if (!C || !C[0] || !C[1]) continue;
+    const k = A.getBoundingClientRect().width / PW, top = (el, i) => (el.getBoundingClientRect().top - [A, B][i].getBoundingClientRect().top) / k, high = el => el.getBoundingClientRect().height / k;
+    const fits = () => C.every(c => [...c.children].reduce((s, x) => s + high(x), 0) <= high(c) + .5), T = C.map(c => [...c.querySelectorAll('[data-tb]')]);
+    for (let t = 0; t < Math.min(T[0].length, T[1].length); t++) {
+      const [a, b] = [T[0][t], T[1][t]], gap = top(a, 0) - top(b, 1);
+      if (Math.abs(gap) > .05) { const low = gap > 0 ? b : a, prev = low.previousElementSibling, lift = document.createElement('div'); lift.className = 'lift'; lift.style.height = px(Math.abs(gap)); (prev && prev.dataset.fr && /^Table title/.test(prev.dataset.fr) ? prev : low).before(lift); if (!fits()) { lift.remove(); break; } }
+      const [x, y] = [a, b].map(q => [...q.children]), n = Math.min(x.length, y.length), set = []; for (let i = 0; i < n; i++) { const h = [high(x[i]), high(y[i])]; if (Math.abs(h[0] - h[1]) > .05) set.push([h[0] < h[1] ? x[i] : y[i], Math.max(...h)]); }
+      for (const [r, h] of set) { r.style.boxSizing = 'border-box'; r.style.minHeight = px(h); }
+      if (!fits()) { for (const [r] of set) r.style.minHeight = r.style.boxSizing = ''; break; }
+    }
+  }
+}
+
 /* ---------- does the page hold its words? returns plain sentences ---------- */
 function checkPage(pg) {
   const out = [], no = pg.dataset.page, k = PW / pg.getBoundingClientRect().width;
@@ -1511,7 +1528,7 @@ const Collect = (() => {
   async function set(ix, e) {                                       // every page of one place or region, as it prints
     const pgs = stage(Array.from({length:e.pages}, (_, i) => Page(ix, e, i, {edit:false})).join(''));
     await Promise.all([...host.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
-    pgs.forEach(p => drawGround(p, e.obj)); return pgs;
+    pgs.forEach(p => drawGround(p, e.obj)); if (e.kind === 'gen') alignTables(pgs); return pgs;
   }
   const clear = () => { if (host) host.innerHTML = ''; };
   return {page, set, clear, ascent, face, words};
@@ -2292,7 +2309,7 @@ const App = {
   percent:() => App.scale() * U / (96 / 72) * 100,
   zoomStep(d) { const L = [25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400], p = App.percent(); App.zoomTo(d > 0 ? L.find(v => v > p + 1) || 400 : [...L].reverse().find(v => v < p - 1) || 25); },
   zoomLabel() { const o = $('#zoom option[data-now]'), v = String(App.zoom), have = [...$('#zoom').options].some(x => x !== o && x.value === v); o.hidden = have; o.value = have ? '' : v; o.textContent = have ? '' : Math.round(App.zoom) + '%'; $('#zoom').value = v; },
-  after() { if (!App.ix.byId[App.cur].pages) return; const l = App.ix.byId[App.cur].obj; $$('#pages .pg').forEach(p => drawGround(p, l)); App.warnings(); },
+  after() { if (!App.ix.byId[App.cur].pages) return; const l = App.ix.byId[App.cur].obj; $$('#pages .pg').forEach(p => drawGround(p, l)); if (App.ix.byId[App.cur].kind === 'gen') alignTables($$('#pages .pg')); App.warnings(); },
   warnings() { const by = {}; $$('#pages .pg').forEach(p => by[p.dataset.page] = checkPage(p)); $$('#pages .warn').forEach(w => { const t = w.dataset.for.split(',').flatMap(n => by[n] || []); w.innerHTML = t.map(x => `<span>${esc(x)}</span>`).join(''); }); },
 };
 function caretEnd(el) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
