@@ -190,6 +190,8 @@ const Book = {
   tabAt(l, k) { const m = /^areas\.(\d)\.tabs\.(\d)\.rows\.(\d+)\.(\d)$/.exec(k); if (!m) return null; return Book.tabs(l).find(t => t.a === +m[1] && t.t === +m[2] && +m[3] < t.n) || null; },
   listsFor(l, k) { const t = Book.tabAt(l, k); return t ? t.tab.lists[+k.split('.')[6]].map(id => BOOK.lists.find(x => x.id === id)).filter(Boolean) : []; },
   /* bring a saved or imported book up to the shape this version expects, without losing anything it holds */
+  /* the feeling scales sit on one of five steps: 0 at the left, .25, .5, .75, 1 at the right */
+  step:v => Math.round(Math.max(0, Math.min(1, +v)) * 4) / 4,
   normalize(b) {
     if (!b || !Array.isArray(b.regions)) throw new Error('This file does not hold a Rissen book.');
     const S = clone(SEED);
@@ -219,7 +221,7 @@ const Book = {
       for (const l of r.locs) {
         for (const k of ['code', 'nav', 'title', 'oneLine', 'footArt']) l[k] = str(l[k]);
         shared(l); l.id = str(l.id) || slug(l.name); l.sky = str(l.sky) || 'line'; if (l.marks && !Array.isArray(l.marks)) delete l.marks; delete l.placesTitle; delete l.criesTitle;
-        l.scales = [0, 1].map(i => Math.max(0, Math.min(1, isFinite(l.scales && l.scales[i]) ? +l.scales[i] : .5)));
+        l.scales = [0, 1].map(i => Book.step(isFinite(l.scales && l.scales[i]) ? l.scales[i] : .5));
         l.senses = row(l.senses, 5); l.cries = row(l.cries, 3);
         if (!l.areas) {                                               /* a book from V01: two d6 tables on the second page, a d20 on the fourth */
           const T = l.tables || [], h = l.happening || {};
@@ -1831,7 +1833,7 @@ const MD = (() => {
     const list = Object.keys(secs).filter(k => k.startsWith('item ')).map(k => ({id:k.slice(5).trim(), set:{name:heads[k], desc:secs[k].replace(/\s*\n\s*/g, ' ')}}));
     if (meta.kind === 'entries') return [{id:meta.id, set:meta.title != null ? {title:meta.title} : {}}, ...list];
     for (const [k, p] of [['name', 'name'], ['title', 'title'], ['suffix', 'suffix'], ['code', 'code'], ['contents_bar_name', 'nav'], ['status', 'status'], ['one_line', 'oneLine']]) if (meta[k] != null) set[p] = meta[k];
-    for (const [k, p] of [['feeling_pleasant_to_grim', 'scales.0'], ['feeling_busy_to_empty', 'scales.1']]) if (meta[k] !== undefined && isFinite(+meta[k])) set[p] = +meta[k];
+    for (const [k, p] of [['feeling_pleasant_to_grim', 'scales.0'], ['feeling_busy_to_empty', 'scales.1']]) if (meta[k] !== undefined && isFinite(+meta[k])) set[p] = Book.step(meta[k]);
     for (const [k, p] of [['tagline', 'tagline'], ['description', 'desc'], ['notes', 'notes']]) if (secs[k] != null) set[p] = secs[k];
     const fill = (s, n, from, w, at) => { const r = rows(secs[s]); if (r) for (let i = 0; i < n; i++) if (r[i + 1]) for (let j = 0; j < w; j++) set[at(i, j)] = r[i + 1][j + from] ?? ''; return r; };
     const Q = fill('quests', 6, 0, 2, (i, j) => `quests.${i}.${j}`); if (Q && Q.length > 1) set.questCount = Math.min(6, Q.length - 1); fill('senses', 5, 1, 1, i => `senses.${i}`); fill('places', 10, 1, 5, (i, j) => `places.${i}.${j}`); fill('cries', 3, 1, 1, i => `cries.${i}`); fill('rooms', 10, 1, 3, (i, j) => `places.${i}.${[0, 3, 4][j]}`);
@@ -1923,7 +1925,7 @@ const Sheet = (() => {
       const d = head.indexOf('Description'); if (d >= 0 && g('One line') !== undefined) for (let i = 0; i < 5; i++) put(id, `senses.${i}`, at(d + 1 + i) ?? '');
       const qn = +g('Quest types') || 5; if (g('Quest types')) put(id, 'questCount', Math.max(1, Math.min(6, Math.round(qn)))); for (let i = 0; i < Math.min(6, qn); i++) { if (g(`Quest ${i + 1} verb`) !== undefined) put(id, `quests.${i}.0`, g(`Quest ${i + 1} verb`)); if (g(`Quest ${i + 1} object`) !== undefined) put(id, `quests.${i}.1`, g(`Quest ${i + 1} object`)); }
       for (let i = 0; i < 3; i++) if (g(`Cry ${i + 1}`) !== undefined) put(id, `cries.${i}`, g(`Cry ${i + 1}`));
-      ['Pleasant to grim', 'Busy to empty'].forEach((h, i) => { const v = g(h); if (v !== undefined && v !== '' && isFinite(+v)) put(id, `scales.${i}`, Math.max(0, Math.min(1, +v))); });
+      ['Pleasant to grim', 'Busy to empty'].forEach((h, i) => { const v = g(h); if (v !== undefined && v !== '' && isFinite(+v)) put(id, `scales.${i}`, Book.step(v)); });
       for (const dd of DIRS) { const v = g('Exit ' + dd); if (v !== undefined && (v === '' || names[v.trim().toLowerCase()])) put(id, `exits.${dd}`, v ? names[v.trim().toLowerCase()] : ''); }
     };
     each('Places', common); each('Factions', common);
@@ -2365,7 +2367,7 @@ function wirePages() {
     }
   });
   P.addEventListener('click', e => { const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); App.go(go.dataset.go); return; } const im = e.target.closest('[data-img],[data-bookimg]'); if (im && !e.target.closest('[data-k]')) pickImage(im); });
-  let drag = null; const set = e => { const r = drag.el.getBoundingClientRect(), v = Math.max(0, Math.min(1, ((e.clientX - r.left) / r.width * 98 - 4) / 90)), d = Math.round(v * 100) / 100; App.edit([[App.path(App.cur) + '.scales.' + drag.i, d]], {typing:true}); const dot = $(`#pages [data-scale="${drag.i}"]`), t = $(`#pages [data-track="${drag.i}"]`); dot.style.left = parseFloat(t.style.left) + (4 + 90 * d - 2) * U + 'px'; App.panelSync('scales'); };
+  let drag = null; const set = e => { const r = drag.el.getBoundingClientRect(), d = Book.step(((e.clientX - r.left) / r.width * 98 - 4) / 90); App.edit([[App.path(App.cur) + '.scales.' + drag.i, d]], {typing:true}); const dot = $(`#pages [data-scale="${drag.i}"]`), t = $(`#pages [data-track="${drag.i}"]`); dot.style.left = parseFloat(t.style.left) + (4 + 90 * d - 2) * U + 'px'; App.panelSync('scales'); };
   P.addEventListener('pointerdown', e => { const t = e.target.closest('[data-track]'); if (!t) return; drag = {el:t, i:t.dataset.track}; t.setPointerCapture(e.pointerId); set(e); });
   P.addEventListener('pointermove', e => { if (drag) set(e); }); for (const k of ['pointerup', 'pointercancel']) P.addEventListener(k, () => drag = null);
   /* map labels can be dragged by their ring, inside the frame */
