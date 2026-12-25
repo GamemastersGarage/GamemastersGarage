@@ -2799,7 +2799,32 @@ const Writer = {
   close() { if (!Writer.k) return; Writer.leave(); Writer.k = ''; $('#writer').hidden = true; document.body.classList.remove('writing'); $$('#pages .now').forEach(x => x.classList.remove('now')); $('#wtext').blur(); },
 };
 
+/* two quick taps zoom in on that spot, or back out to the whole width. A single tap waits a moment to see whether a second one is coming,
+   so the first of the two never opens the writing box or the picture chooser */
+const DoubleTap = {
+  WAIT:280, wait:0, last:null, replay:false,
+  tap(e) {
+    if (DoubleTap.replay || !Phone.on || e.pointerType === 'mouse' || e.target.closest('[data-go],[data-new],[data-shift],[data-track],[data-mark]')) return;
+    const was = DoubleTap.last, x = e.clientX, y = e.clientY, two = was && e.timeStamp - was.at < DoubleTap.WAIT + 40 && Math.hypot(x - was.x, y - was.y) < 40;
+    /* Safari opens its keyboard only during the tap itself, so there a line opens at once and a second tap closes it again */
+    const now = 'ongesturestart' in window && !e.target.closest('[data-img],[data-bookimg]');
+    if (two) { clearTimeout(DoubleTap.wait); DoubleTap.last = null; e.preventDefault(); e.stopPropagation(); if (now) Writer.close(); return DoubleTap.zoom(x, y); }
+    if (was && was.go) { clearTimeout(DoubleTap.wait); was.go(); }
+    DoubleTap.last = {x, y, at:e.timeStamp}; if (now) return;
+    e.preventDefault(); e.stopPropagation(); const t = e.target;
+    const go = DoubleTap.last.go = () => { DoubleTap.last = null; if (!t.isConnected) return; DoubleTap.replay = true; try { t.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, clientX:x, clientY:y})); } finally { DoubleTap.replay = false; } };
+    DoubleTap.wait = setTimeout(go, DoubleTap.WAIT);
+  },
+  /* from the whole width to one page in the spread view, or to twice the size of a single page */
+  zoom(x, y) {
+    const P = $('#pages'), was = App.zoom, from = App.percent(); App.zoom = 'fit'; const fit = App.percent(); App.zoom = was; const out = from > fit * 1.05, to = out ? fit : fit * 2, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 180;
+    const step = t => { const f = ms ? Math.min(1, (t - t0) / ms) : 1, k = 1 - (1 - f) ** 3; if (f < 1) { App.zoomTo(from * (to / from) ** k, x, y); return requestAnimationFrame(step); } App.zoomTo(out ? 'fit' : to, x, y); if (out) P.scrollLeft = 0; };
+    requestAnimationFrame(step);
+  },
+};
+
 function wirePhone() {
+  $('#pages').addEventListener('click', DoubleTap.tap, true);
   try { Phone.two = !!localStorage.getItem('rissen-spread'); } catch (e) {} $('#two').setAttribute('aria-pressed', Phone.two);
   const P = $('#pages'), t = $('#wtext');
   t.addEventListener('input', () => { if (!multi(Writer.k) && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); Writer.type(t.value); Writer.grow(); Writer.names(); });
