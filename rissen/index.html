@@ -64,6 +64,7 @@ input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg b
 #notice{flex-direction:column;align-items:stretch;gap:.6rem;width:94vw;bottom:calc(3.8rem + env(safe-area-inset-bottom))}dialog{max-height:88dvh}}
 #icfind{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:2px;font-size:1rem}#icons h3{margin:1rem 0 .3rem}.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.7rem,1fr));gap:.3rem}.icgrid button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .2rem;border:1px solid transparent;background:none;min-width:0}.icgrid button:hover,.icgrid button:focus-visible{border-color:var(--ink)}.icgrid svg,.icgrid img{width:2rem;height:2rem;object-fit:contain}.icgrid svg:not(.own){fill:currentColor}.icgrid span{font-size:.75rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}#icons+.row{position:sticky;bottom:0;background:#fff;padding:.7rem 0 0}#icall{min-height:14rem;align-content:start}
 .changes{list-style:none;padding:0;margin:.3rem 0}.changes li{padding:.35rem 0;border-bottom:1px solid var(--rule)}.changes p{margin:.15rem 0 0;overflow-wrap:anywhere}.changes del{opacity:.65}.changes ins{text-decoration:none;font-weight:600}dialog h3{margin:1.1rem 0 .1rem}dialog h3+.hint{margin:0}.both fieldset{border:1px solid var(--rule);padding:.5rem .7rem;margin:.5rem 0}.both label{display:flex;gap:.5rem;padding:.35rem 0;align-items:baseline;overflow-wrap:anywhere}
+.ed [data-quest] [data-img]{cursor:grab}.held,.held *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}.sorting [data-quest]{transition:transform .14s}.sorting .lifted{transition:none;position:relative;z-index:3;cursor:grabbing;opacity:.8}.sorting *{cursor:grabbing!important}@media(prefers-reduced-motion:reduce){.sorting [data-quest]{transition:none}}
 </style>
 </head>
 <body data-view="pages">
@@ -1253,7 +1254,7 @@ function Page(ix, entry, n, o = {}) {
   function quests() {
     /* one to six across the page; six need closer letters to fit at the same size */
     const Q = L.quests.slice(0, L.questCount), six = L.questCount === 6 ? '6' : '', shown = edit ? Q.length : Q.filter(q => filled(q[0]) || filled(q[1])).length;
-    const it = Q.map((q, i) => (edit || filled(q[0]) || filled(q[1])) ? `<div style="display:flex;flex-direction:column;align-items:center"><div data-slot="icon" ${slot(`quests.${i}.2`, 'Add an icon for this quest type')}>${IMAGES.has(q[2]) ? picture(q[2], 22, 22, 'contain') : ring(22)}</div>` +
+    const it = Q.map((q, i) => (edit || filled(q[0]) || filled(q[1])) ? `<div${edit ? ` data-quest="${i}"` : ''} style="display:flex;flex-direction:column;align-items:center"><div data-slot="icon" ${slot(`quests.${i}.2`, 'Choose an icon, or drag to change the order')}>${IMAGES.has(q[2]) ? picture(q[2], 22, 22, 'contain') : ring(22)}</div>` +
       `<div data-fr="Quest type ${i + 1}" style="margin-top:${px(7.7)};min-width:${px(edit ? 44 : 10)}">${F(`quests.${i}.0`, 'qverb' + six, 'Verb', 'white-space:nowrap')}${F(`quests.${i}.1`, 'qtype' + six, 'Object', `white-space:nowrap;margin-top:${px(1)}`)}</div></div>` : '').join('');
     return it && `<div data-check="row" style="display:flex;justify-content:${shown > 3 ? 'space-between' : 'space-evenly'};align-items:flex-start">${it}</div>`;
   }
@@ -2719,7 +2720,7 @@ async function start() {
   if (!BOOK) BOOK = Book.normalize(clone(SEED));
   await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem('rissen-last') || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
   try { const z = localStorage.getItem('rissen-zoom'); if (+z) App.zoom = +z; } catch (e) {}
-  await fontsReady(); wirePages(); wirePanel(); wirePicker(); wireGrips(); wireLists(); wireMap(); wirePhone(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
+  await fontsReady(); wirePages(); wirePanel(); wirePicker(); wireGrips(); wireLists(); wireMap(); wirePhone(); wireReorder(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
   $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) App.go(b.dataset.id); });
@@ -2979,6 +2980,49 @@ function wirePhone() {
   Phone.q.addEventListener('change', () => { Writer.close(); App.settings(false); App.refresh(); });
   /* a tap beside the open contents closes them */
   document.addEventListener('click', e => { if (document.body.classList.contains('list-open') && e.target.isConnected && !e.target.closest('#side,#menu')) { e.preventDefault(); e.stopPropagation(); document.body.classList.remove('list-open'); } }, true);
+}
+
+/* ---------- quest types and goals change places by dragging: the icon and its words move together ----------
+   With a mouse, drag the icon. On a touch screen, hold anywhere on one for a moment, then move it. With a keyboard, Alt and an arrow on the icon. */
+const Reorder = {
+  HOLD:280, d:null, ended:0,
+  move(from, to) {
+    const p = App.path(App.cur) + '.quests', Q = clone(Book.get(BOOK, p)), n = App.ix.byId[App.cur].obj.questCount; if (to < 0 || to >= n || to === from) return false;
+    Q.splice(to, 0, Q.splice(from, 1)[0]); App.edit([[p, Q]]); App.refresh(); return true;
+  },
+  down(e) {
+    if (Reorder.d) return Reorder.stop(); if (e.button || !e.isPrimary) return; const c = e.target.closest('#pages [data-quest]'); if (!c) return; const touch = e.pointerType === 'touch'; if (!touch && !e.target.closest('[data-img]')) return;
+    const all = [...c.parentElement.querySelectorAll('[data-quest]')]; if (all.length < 2) return;
+    const d = Reorder.d = {c, all, from:all.indexOf(c), to:all.indexOf(c), x:e.clientX, y:e.clientY, id:e.pointerId, touch, up:false};
+    if (touch) { c.classList.add('held'); d.wait = setTimeout(() => Reorder.lift(), Reorder.HOLD); }
+  },
+  lift() {
+    const d = Reorder.d; if (!d || !d.c.isConnected) return Reorder.stop(); d.up = true; const R = d.all.map(q => q.getBoundingClientRect()); d.at = R.map(r => r.left + r.width / 2); d.k = R[d.from].width / d.c.offsetWidth || 1;
+    d.c.parentElement.classList.add('sorting'); d.c.classList.add('lifted'); if (document.activeElement && document.activeElement.closest('#pages')) document.activeElement.blur(); Writer.close(); if (d.touch && navigator.vibrate) navigator.vibrate(12); Reorder.show(d.x, d.y);
+  },
+  /* the one held follows the finger; the others step aside to where they would land */
+  show(x, y) {
+    const d = Reorder.d, mid = d.at[d.from] + x - d.x; d.to = d.at.reduce((b, a, i) => Math.abs(a - mid) < Math.abs(d.at[b] - mid) ? i : b, 0);
+    d.all.forEach((q, i) => { if (i === d.from) { q.style.transform = `translate(${(x - d.x) / d.k}px,${Math.max(-12, Math.min(12, y - d.y)) / d.k - 4}px)`; return; } const j = i > d.from && i <= d.to ? i - 1 : i < d.from && i >= d.to ? i + 1 : i; q.style.transform = j === i ? '' : `translateX(${(d.at[j] - d.at[i]) / d.k}px)`; });
+  },
+  over(e) {
+    const d = Reorder.d; if (!d || e.pointerId !== d.id) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+    if (!d.up) { if (d.touch) { if (far > 9) Reorder.stop(); return; } if (far < 5) return; Reorder.lift(); if (!Reorder.d) return; }
+    e.preventDefault(); Reorder.show(e.clientX, e.clientY);
+  },
+  drop(e) { const d = Reorder.d; if (!d || e.pointerId !== d.id) return; const go = d.up && d.c.isConnected && d.to !== d.from; if (d.up) Reorder.ended = performance.now(); Reorder.stop(); if (go) Reorder.move(d.from, d.to); },
+  stop() { const d = Reorder.d; if (!d) return; clearTimeout(d.wait); Reorder.d = null; d.c.classList.remove('held', 'lifted'); d.c.parentElement && d.c.parentElement.classList.remove('sorting'); d.all.forEach(q => { q.style.transform = ''; }); },
+};
+function wireReorder() {
+  const P = $('#pages'); P.addEventListener('pointerdown', Reorder.down); addEventListener('pointermove', Reorder.over); addEventListener('pointerup', Reorder.drop); addEventListener('pointercancel', Reorder.stop); addEventListener('blur', Reorder.stop);
+  P.addEventListener('touchmove', e => { if (Reorder.d && Reorder.d.up && e.cancelable) e.preventDefault(); }, {passive:false}); P.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('[data-quest]')) e.preventDefault(); });
+  P.addEventListener('contextmenu', e => { if (Reorder.d && Reorder.d.touch) e.preventDefault(); });
+  /* letting go is not a tap on what lies underneath */
+  addEventListener('click', e => { if (Reorder.ended && performance.now() - Reorder.ended < 350) { e.preventDefault(); e.stopImmediatePropagation(); } Reorder.ended = 0; }, true);
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && Reorder.d) return Reorder.stop(); if (!e.altKey || !/^Arrow(Left|Right)$/.test(e.key) || !e.target.closest) return; const c = e.target.closest('#pages [data-quest]'); if (!c || !e.target.closest('[data-img]')) return;
+    e.preventDefault(); const i = +c.dataset.quest, to = i + (e.key === 'ArrowLeft' ? -1 : 1); if (Reorder.move(i, to)) { const n = $(`#pages [data-img="quests.${to}.2"]`); if (n) n.focus({preventScroll:true}); }
+  });
 }
 
 start().catch(e => { console.error(e); document.body.classList.add('on'); notice('The editor could not start: ' + e.message, [], 'stop'); });
