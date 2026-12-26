@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src https://api.github.com data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'self' https://www.gamemastersgarage.com https://api.github.com data: blob:; base-uri 'none'; form-action 'none'">
 <title>Rissen Book Editor</title>
 <style id="pagecss"></style>
 <style>:root{color-scheme:light;--ink:#1d1d1b;--mid:#55554f;--soft:#75756f;--rule:#d3d3ce;--desk:#e4e4e0;--fill:#efefec;--bad:#8c2b1c}
@@ -62,6 +62,7 @@ input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg b
 #writer{grid-row:2;border-bottom:1px solid var(--ink);padding:.45rem .5rem .5rem;background:#fff}#writer>div:first-child{display:flex;gap:.35rem;align-items:center;margin-bottom:.4rem}#wwhere{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}#writer button{min-height:40px;padding:.4rem .7rem;font-size:14px}#wtext{display:block;resize:none;font-size:17px;line-height:1.45;max-height:30dvh}#wnames{display:flex;gap:.35rem;overflow-x:auto;padding-top:.4rem}#wnames button{flex:none;background:var(--fill)}
 .ed [data-k].now{box-shadow:0 0 0 5px #8fb4c9;background:rgba(255,255,255,.85)}.ed [data-shift]::after{content:'';position:absolute;inset:-24px}.grip{display:none}
 #notice{flex-direction:column;align-items:stretch;gap:.6rem;width:94vw;bottom:calc(3.8rem + env(safe-area-inset-bottom))}dialog{max-height:88dvh}}
+#icfind{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:2px;font-size:1rem}#icons h3{margin:1rem 0 .3rem}.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.7rem,1fr));gap:.3rem}.icgrid button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .2rem;border:1px solid transparent;background:none;min-width:0}.icgrid button:hover,.icgrid button:focus-visible{border-color:var(--ink)}.icgrid svg,.icgrid img{width:2rem;height:2rem;object-fit:contain}.icgrid svg:not(.own){fill:currentColor}.icgrid span{font-size:.75rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}#icons+.row{position:sticky;bottom:0;background:#fff;padding:.7rem 0 0}#icall{min-height:14rem;align-content:start}
 </style>
 </head>
 <body data-view="pages">
@@ -2387,7 +2388,7 @@ function wirePages() {
 }
 const slotPath = s => s.dataset.bookimg || App.path(App.cur) + '.' + s.dataset.img;
 function pickFile(accept, many) { return new Promise(ok => { const i = $('#file'); i.accept = accept || ''; i.multiple = !!many; i.value = ''; i.onchange = () => ok([...i.files]); i.oncancel = () => ok([]); i.click(); }); }
-async function pickImage(s) { const f = await pickFile('.svg,.png,.jpg,.jpeg,.webp,.gif'); if (f[0]) placeImage(f[0], slotPath(s)); }
+async function pickImage(s) { if (/^quests\.\d+\.2$/.test(s.dataset.img || '')) return Icons.choose(slotPath(s)); const f = await pickFile('.svg,.png,.jpg,.jpeg,.webp,.gif'); if (f[0]) placeImage(f[0], slotPath(s)); }
 async function placeImage(file, path, also) { try { const r = await Images.fromFile(file); App.edit([[path, r.id], ...(also || [])]); App.refresh(); } catch (e) { notice(e.message, [], 'stop'); } }
 
 /* ---------- the panel beside the pages: what the page itself has no room to ask ---------- */
@@ -2660,6 +2661,59 @@ async function start() {
   if (Folder.handle && !Folder.ready) notice(`Reconnect the work folder “${Folder.handle.name}” to keep it up to date.`, [['Reconnect', async () => { if (await Folder.allow()) App.toFolder(); App.status(); }]]); else if (Folder.ready) App.toFolder();
   document.body.classList.add('on'); wireOnline(); Online.start();
 }
+
+/* ---------- the quest icons to choose from ----------
+   They live in quest-icons.json beside the page, which is fetched the first time the chooser is opened and never before.
+   The one chosen is copied into the book as an ordinary small drawing, so the book does not need that file again. */
+const Icons = {
+  list:null,
+  async load() {
+    if (Icons.list) return Icons.list;
+    const r = await fetch(/^http/.test(location.protocol) ? 'quest-icons.json' : 'https://www.gamemastersgarage.com/rissen/quest-icons.json'); if (!r.ok) throw new Error('not found');
+    return Icons.list = (await r.json()).icons.map(([label, words, d], i) => ({i, label, d, words:[...words.split(' '), ...Icons.words(label)]}));
+  },
+  words(s) { return String(s || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !/^(and|the|for|with)$/.test(w)); },
+  /* one slip of the finger apart: a letter missing, added, changed, or two swapped */
+  near(a, b) {
+    if (a === b) return true; const n = a.length, m = b.length; if (Math.abs(n - m) > 1 || Math.min(n, m) < 5) return false;
+    let i = 0; while (i < n && i < m && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  },
+  fits(w, x) { const s = t => t.replace(/ies$/, 'y').replace(/s$/, ''); return Icons.near(w, x) || Icons.near(s(w), s(x)); },
+  /* the verb counts for more than the thing it is done to, and a word near the front of an icon's list for more than one at the end */
+  suggest(verb, thing) {
+    const V = Icons.words(verb), T = Icons.words(thing), hit = (o, W) => { const at = o.words.findIndex(x => W.some(w => Icons.fits(w, x))); return at < 0 ? 0 : 1 - at / 40; };
+    return Icons.list.map(o => ({o, n:hit(o, V) * 2 + hit(o, T) * 1.5})).filter(q => q.n).sort((a, b) => b.n - a.n || a.o.i - b.o.i).slice(0, 12).map(q => q.o);
+  },
+  find(text) { const W = Icons.words(text); if (!W.length) return Icons.list; const by = f => Icons.list.filter(o => W.every(w => o.words.some(x => f(w, x)))), a = by((w, x) => x.startsWith(w)); return a.length ? a : by(Icons.fits); },
+  /* the icon inside the template's own ring, 22pt across, in the grey of the other icons */
+  svg(o) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="none" stroke="${ICON}" stroke-width=".6"/><path transform="translate(4.5 4.5) scale(.866667)" fill="${ICON}" d="${o.d}"/></svg>`; },
+  used(verb) {
+    const n = new Map(), V = Icons.words(verb); for (const e of App.ix.list) for (const q of (e.obj && e.obj.quests) || []) if (IMAGES.has(q[2])) n.set(q[2], (n.get(q[2]) || 0) + 1 + (V.length && Icons.words(q[0]).some(w => V.some(v => Icons.fits(v, w))) ? 1000 : 0));
+    return [...n].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
+  },
+  async choose(path) {
+    const at = path.slice(0, -2), verb = Book.get(BOOK, at + '.0'), thing = Book.get(BOOK, at + '.1'), what = [verb, thing].filter(filled).join(' '), had = Book.get(BOOK, path);
+    const one = o => `<button type="button" data-ico="${o.i}"><svg viewBox="0 0 15 15" aria-hidden="true"><path d="${o.d}"/></svg><span>${esc(o.label)}</span></button>`, set = id => { App.edit([[path, id]]); App.refresh(); };
+    const used = Icons.used(verb), mine = `<div class="row end">${had ? '<button type="button" data-icnone>Remove icon</button>' : ''}<button type="button" data-icown>My own picture</button></div>`;
+    dialog(what ? `Icon for ${what}` : 'Icon for this quest type', `<div id="icons"><p>Fetching the icons…</p></div>${mine}`, d => {
+      d.oninput = e => { if (e.target.id === 'icfind') { const F = Icons.find(e.target.value), some = e.target.value.trim(); $('#icall', d).innerHTML = F.map(one).join('') || '<p>No icon has that word. Try a simpler one.</p>'; $('#icsug', d).hidden = !!some; } };
+      d.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'icfind') e.preventDefault(); };
+      d.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if ('icown' in b.dataset) { const f = await pickFile('.svg,.png,.jpg,.jpeg,.webp,.gif'); if (f[0]) { d.close(); placeImage(f[0], path); } }
+        else if ('icnone' in b.dataset) { d.close(); set(''); }
+        else if (b.dataset.icused) { d.close(); set(b.dataset.icused); }
+        else if (b.dataset.ico) { const o = Icons.list[b.dataset.ico]; d.close(); placeImage(new File([Icons.svg(o)], `${o.label}.svg`, {type:'image/svg+xml'}), path); }
+      };
+    });
+    const pic = id => { const im = IMAGES.get(id), v = im.vec; return `<button type="button" data-icused="${esc(id)}" aria-label="An icon already in the book">${v ? `<svg class="own" viewBox="-1 -1 ${v.w + 2} ${v.h + 2}" aria-hidden="true">${v.shapes.map(q => `<path d="${q.d}" style="fill:${q.fill || 'none'};stroke:${q.stroke || 'none'};stroke-width:${q.w || 0}"${q.even ? ' fill-rule="evenodd"' : ''}/>`).join('')}</svg>` : `<img alt="" src="${im.url}">`}</button>`; };
+    const old = used.length ? `<h3>Already in your book</h3><div class="icgrid">${used.map(pic).join('')}</div>` : '', box = $('#icons');
+    try { await Icons.load(); } catch (e) { if (box.isConnected) box.innerHTML = `<p>The icons could not be fetched. They need a connection the first time. Your own pictures still work.</p>${old}`; return; }
+    if (!box.isConnected) return; const S = Icons.suggest(verb, thing);
+    box.innerHTML = `<input id="icfind" type="search" placeholder="Search ${Icons.list.length} icons" aria-label="Search the icons" autocomplete="off"><div id="icsug">${S.length ? `<h3>Suggested</h3><div class="icgrid">${S.map(one).join('')}</div>` : ''}${old}<h3>All</h3></div><div class="icgrid" id="icall">${Icons.list.map(one).join('')}</div>`;
+  },
+};
 
 /* ---------- lists: names used again and again in the tables, picked from a drop-down ---------- */
 const newListId = (name, all = BOOK.lists) => { const b = slug(name); let id = b, n = 2; while (all.some(x => x.id === id)) id = b + '-' + n++; return id; };
