@@ -63,6 +63,7 @@ input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg b
 .ed [data-k].now{box-shadow:0 0 0 5px #8fb4c9;background:rgba(255,255,255,.85)}.ed [data-shift]::after{content:'';position:absolute;inset:-24px}.grip{display:none}
 #notice{flex-direction:column;align-items:stretch;gap:.6rem;width:94vw;bottom:calc(3.8rem + env(safe-area-inset-bottom))}dialog{max-height:88dvh}}
 #icfind{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:2px;font-size:1rem}#icons h3{margin:1rem 0 .3rem}.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.7rem,1fr));gap:.3rem}.icgrid button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .2rem;border:1px solid transparent;background:none;min-width:0}.icgrid button:hover,.icgrid button:focus-visible{border-color:var(--ink)}.icgrid svg,.icgrid img{width:2rem;height:2rem;object-fit:contain}.icgrid svg:not(.own){fill:currentColor}.icgrid span{font-size:.75rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}#icons+.row{position:sticky;bottom:0;background:#fff;padding:.7rem 0 0}#icall{min-height:14rem;align-content:start}
+.changes{list-style:none;padding:0;margin:.3rem 0}.changes li{padding:.35rem 0;border-bottom:1px solid var(--rule)}.changes p{margin:.15rem 0 0;overflow-wrap:anywhere}.changes del{opacity:.65}.changes ins{text-decoration:none;font-weight:600}dialog h3{margin:1.1rem 0 .1rem}dialog h3+.hint{margin:0}.both fieldset{border:1px solid var(--rule);padding:.5rem .7rem;margin:.5rem 0}.both label{display:flex;gap:.5rem;padding:.35rem 0;align-items:baseline;overflow-wrap:anywhere}
 </style>
 </head>
 <body data-view="pages">
@@ -1961,11 +1962,14 @@ const DB = (() => {
     images:() => run('images', 'readonly', s => s.getAll()), putImage:i => run('images', 'readwrite', s => s.put(i)),
     versions:() => run('versions', 'readonly', s => s.getAll()), putVersion:v => run('versions', 'readwrite', s => s.put(v)), delVersion:t => run('versions', 'readwrite', s => s.delete(t)),
     /* save the book only if no other window has saved it since this one last did */
-    saveBook:async (book, rev) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'), s = t.objectStore('kv'), q = s.get('rev'); let clash = false; q.onsuccess = () => { if ((q.result || 0) !== rev) { clash = true; return; } s.put(book, 'book'); s.put(rev + 1, 'rev'); }; t.oncomplete = () => ok(clash ? null : rev + 1); t.onerror = t.onabort = () => no(t.error || new Error('Saving failed')); }); }};
+    saveBook:async (book, rev) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'), s = t.objectStore('kv'), q = s.get('rev'); let clash = false; q.onsuccess = () => { if ((q.result || 0) !== rev) { clash = true; return; } s.put(book, 'book'); s.put(rev + 1, 'rev'); s.put(Date.now(), 'at'); }; t.oncomplete = () => ok(clash ? null : rev + 1); t.onerror = t.onabort = () => no(t.error || new Error('Saving failed')); }); }};
 })();
 
 const Images = {
-  add(rec) { rec.url = URL.createObjectURL(rec.vec ? new Blob(['']) : rec.blob); IMAGES.set(rec.id, rec); return rec; },
+  add(rec) {
+    /* icons chosen in V28 were kept with the empty slot's ring drawn round them; Alex wants no ring once an icon is there */
+    const v = rec.vec; if (v && v.w === 22 && v.h === 22 && v.shapes.length === 2 && !v.shapes[0].fill && v.shapes[0].w === .6) v.shapes = v.shapes.slice(1);
+    rec.url = URL.createObjectURL(rec.vec ? new Blob(['']) : rec.blob); IMAGES.set(rec.id, rec); return rec; },
   async hash(buf) { let h1 = 0x811c9dc5, h2 = 5381; for (const b of new Uint8Array(buf)) { h1 = Math.imul(h1 ^ b, 16777619); h2 = Math.imul(h2, 33) ^ b; } return ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)); },
   ext(r) { return /svg/.test(r.type) ? 'svg' : {'image/jpeg':'jpg', 'image/webp':'webp', 'image/gif':'gif'}[r.type] || 'png'; },
   async fromFile(file) {
@@ -2074,17 +2078,17 @@ function joinBook(p) {
   const b = {...root, regions:root.regions.map(r => ({...r, locs:r.locs.map(get)}))}; for (const k of JOINS) b[k] = root[k].map(get); for (const k of WHOLE) b[k] = get(k);
   return whole ? b : null;
 }
-/* what both sides last had, this device's, the other's. Where both changed the same words, this device's stay */
-function merge3(b, m, t, key) {
-  const same = (x, y) => canon(x) === canon(y); if (same(m, b) || same(m, t)) return t; if (same(t, b)) return m;
+/* what both sides last had, this device's, the other's. Where both changed the same words, pick(path, had, mine, theirs) says which stay: this device's, unless told otherwise */
+function merge3(b, m, t, key, pick = (p, b, m) => m, path = '') {
+  const same = (x, y) => canon(x) === canon(y), at = k => path ? path + '.' + k : String(k); if (same(m, b) || same(m, t)) return t; if (same(t, b)) return m;
   if (Array.isArray(m) && Array.isArray(t)) {
     const B = Array.isArray(b) ? b : [];
-    if (['regions', 'locs', 'lists', 'items', 'marks', 'lines', 'spots', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x)); else if (was === undefined) out.push(x); } for (const x of m) if (has(t, x) === undefined && has(B, x) === undefined) out.push(x); return out; }
-    return m.length === t.length ? m.map((x, i) => merge3(B[i], x, t[i])) : m;
+    if (['regions', 'locs', 'lists', 'items', 'marks', 'lines', 'spots', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x, undefined, pick, at(m.indexOf(mine)))); else if (was === undefined) out.push(x); } for (const x of m) if (has(t, x) === undefined && has(B, x) === undefined) out.push(x); return out; }
+    return m.length === t.length ? m.map((x, i) => merge3(B[i], x, t[i], undefined, pick, at(i))) : pick(path, b, m, t);
   }
   const plain = x => x && typeof x === 'object' && !Array.isArray(x);
-  if (plain(m) && plain(t)) { const o = {}; for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) { const v = merge3((b || {})[k], m[k], t[k], k); if (v !== undefined) o[k] = v; } return o; }
-  return m;
+  if (plain(m) && plain(t)) { const o = {}; for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) { const v = merge3((b || {})[k], m[k], t[k], k, pick, at(k)); if (v !== undefined) o[k] = v; } return o; }
+  return pick(path, b, m, t);
 }
 
 const Online = {
@@ -2115,7 +2119,7 @@ const Online = {
   async leave() { clearTimeout(Online.t); Object.assign(Online, {repo:'', key:'', state:'', error:'', base:{}, S:{}, first:null, todo:false}); await DB.del('github'); App.status(); },
   changed() { if (!Online.on) return; Online.todo = true; clearTimeout(Online.t); Online.since = Online.since || Date.now(); Online.t = setTimeout(Online.sync, Math.max(500, Math.min(6000, Online.since + 45000 - Date.now()))); },
   async sync() {
-    if (!Online.on) return; if (Online.busy) { Online.again = true; return; }
+    if (!Online.on || App.blocked) return; if (Online.busy) { Online.again = true; return; }
     Online.busy = true; clearTimeout(Online.t); App.status(); let tries = 0;
     try {
       do { Online.again = false; await Online.fetch(); await Online.pull(); Online.since = 0; Online.todo = false; if (!await Online.push()) { Online.again = true; if (++tries > 5) throw {code:409}; } } while (Online.again);
@@ -2130,17 +2134,23 @@ const Online = {
   async fetch() {
     let head; try { head = (await Online.api('/git/ref/heads/' + Online.branch)).object.sha; } catch (e) { if (e.code === 409 || (e.code === 404 && !Online.head)) return; throw e; }
     if (head === Online.head || Online.old.has(head)) return;
-    const root = (await Online.api('/git/commits/' + head)).tree.sha, t = await Online.api(`/git/trees/${root}?recursive=1`), tree = Object.fromEntries(t.tree.filter(x => x.type === 'blob').map(x => [x.path, x.sha])), S = {}, get = [];
+    const top = await Online.api('/git/commits/' + head), root = top.tree.sha, t = await Online.api(`/git/trees/${root}?recursive=1`), tree = Object.fromEntries(t.tree.filter(x => x.type === 'blob').map(x => [x.path, x.sha])), S = {}, get = [];
     for (const [path, sha] of Object.entries(tree)) { const m = /^book\/(.+)\.json$/.exec(path); if (!m) continue; if (Online.tree[path] === sha && Online.S[m[1]]) S[m[1]] = Online.S[m[1]]; else get.push([m[1], sha]); }
     let n = 0; await Promise.all(Array.from({length:8}, async () => { while (n < get.length) { const [id, sha] = get[n++]; S[id] = canon(JSON.parse(fflate.strFromU8(await Online.text(sha)))); } }));
-    Online.old.add(head); Object.assign(Online, {S, tree, head, root});
+    Online.old.add(head); Object.assign(Online, {S, tree, head, root, at:top.committer && Date.parse(top.committer.date) || 0});
   },
   async pull() {
-    const S = Online.S; if (!S[ROOT]) return; const mine = splitBook(BOOK), out = {}, got = [];
+    const S = Online.S; if (!S[ROOT]) return; const mine = splitBook(BOOK), out = {}, got = []; let clash = 0;
     for (const id of new Set([...Object.keys(S), ...Object.keys(mine)])) {
       const r = S[id], b = Online.first ? Online.first[id] : Online.base[id], m = mine[id] && canon(mine[id]);
       if (!r || r === Online.base[id] || r === m) { out[id] = mine[id] || JSON.parse(r); continue; }
-      out[id] = !m || m === b ? JSON.parse(r) : merge3(b ? JSON.parse(b) : undefined, mine[id], JSON.parse(r)); got.push(id);
+      out[id] = !m || m === b ? JSON.parse(r) : merge3(b ? JSON.parse(b) : undefined, mine[id], JSON.parse(r), undefined, (p, b, m) => { clash++; return m; }); got.push(id);
+    }
+    /* the same words changed on both devices: show both, with their times, and let them be chosen. Closed without choosing, this device's stay */
+    if (clash) {
+      const read = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.parse(v)])), theirs = read(S), before = clone(BOOK);
+      const r = await Merge.ask({title:'Changed on another device', me:'this device', other:'the other device', at:Online.at, mineAt:App.at, base:read(Online.first || Online.base), mine, theirs}); if (r) for (const id of got) if (r.parts[id]) out[id] = r.parts[id];
+      const other = joinBook(theirs); if (other) await Merge.keep(before, other, 'the other device');
     }
     const whole = joinBook(out); if (!whole) throw {code:-1, message:'a file is missing from the online book'};
     if (got.length) {
@@ -2201,6 +2211,69 @@ function wireOnline() {
   document.addEventListener('visibilitychange', () => { if (!Online.on) return; if (!document.hidden) look(); else if (Online.todo) Online.sync(); }); addEventListener('focus', look); addEventListener('online', look); setInterval(() => { if (!Online.todo) look(); }, 30000);
 }
 
+/* ---------- two sets of changes to one book: from another window here, or from another device ----------
+   Shows what each side changed and when, and lets the words that both changed be chosen one by one, before anything is joined. */
+const Merge = {
+  when(t) {
+    if (!t) return 'time not known'; const d = new Date(t), n = Math.round((Date.now() - d) / 60000), day = d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}) + ', ';
+    const ago = n < 1 ? 'just now' : n < 60 ? `${n} minute${n > 1 ? 's' : ''} ago` : n < 1440 ? `${Math.round(n / 60)} hour${n < 90 ? '' : 's'} ago` : `${Math.round(n / 1440)} day${n < 2160 ? '' : 's'} ago`;
+    return `${day}${d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})}, ${ago}`;
+  },
+  /* every word, number or list that differs: [path, was, is] */
+  diff(a, b, path = '', out = []) {
+    if (canon(a) === canon(b)) return out; const obj = x => x && typeof x === 'object', ids = L => Array.isArray(L) && L.length && L.every(x => x && x.id), at = k => path ? path + '.' + k : String(k);
+    if (ids(b) && Array.isArray(a)) { b.forEach((x, i) => { const w = a.find(y => y.id === x.id); w ? Merge.diff(w, x, at(i), out) : out.push([at(i), '', x.name || 'a new entry']); }); a.forEach((x, i) => { if (!b.some(y => y.id === x.id)) out.push([at(i), x.name || 'an entry', '']); }); if (!out.length) out.push([path, '', '']); }
+    else if (obj(a) && obj(b) && Array.isArray(a) === Array.isArray(b) && (!Array.isArray(a) || a.length === b.length)) for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) Merge.diff(a[k], b[k], at(k), out);
+    else out.push([path, a, b]);
+    return out;
+  },
+  /* what a file and a path in it are called on the page */
+  place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
+  field(id, path, sides) {
+    const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', lists:'Lists', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators'}[top] || 'Settings';
+    const known = {notes:'Working notes', status:'Status', scales:'Feeling scales', splash:'Splash art', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known;
+    const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
+  },
+  words(v) { if (v === undefined || v === null || v === '') return ''; if (typeof v === 'string') return /^img-\w+$/.test(v) ? 'a picture' : v; if (typeof v === 'number') return String(v); if (typeof v === 'boolean') return v ? 'on' : 'off'; if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.filter(filled).map(Merge.words).join(', '); return ''; },
+  /* the part of two texts that differs, with a little of what stands before it */
+  cut(a, b, n = 90) { a = Merge.words(a); b = Merge.words(b); let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; i = Math.max(0, i - 24); if (i) while (i > 0 && /\S/.test(a[i - 1])) i--; const c = s => { const t = s.slice(i); return (i && t ? '…' : '') + (t.length > n ? t.slice(0, n) + '…' : t); }; return [c(a), c(b)]; },
+  list(from, to, sides) {
+    const by = new Map(); for (const id of new Set([...Object.keys(from), ...Object.keys(to)])) { if (!from[id] || !to[id]) continue; for (const [p, a, b] of Merge.diff(from[id], to[id])) { const where = Merge.place(id, sides), what = Merge.field(id, p, sides), [x, y] = Merge.cut(a, b), k = where + '|' + what + '|' + x + '|' + y; if (!by.has(k)) by.set(k, {where, what, x, y}); } }
+    const L = [...by.values()], one = c => `<li><b>${esc(c.where)}</b>, <span>${esc(c.what)}</span>${c.x || c.y ? `<p>${c.x ? `<del>${esc(c.x)}</del> ` : ''}${c.y ? `<ins>${esc(c.y)}</ins>` : '<em>removed</em>'}</p>` : ''}</li>`;
+    return L.length ? `<ul class="changes">${L.slice(0, 5).map(one).join('')}</ul>${L.length > 5 ? `<details><summary>${L.length - 5} more</summary><ul class="changes">${L.slice(5, 200).map(one).join('')}</ul></details>` : ''}` : '<p>No changes.</p>';
+  },
+  /* join file by file. pick is asked about each thing both sides changed, and answers with the one to keep */
+  parts(base, mine, theirs, pick) { const out = {}; for (const id of new Set([...Object.keys(theirs), ...Object.keys(mine)])) out[id] = !theirs[id] ? mine[id] : !mine[id] ? theirs[id] : merge3(base[id], mine[id], theirs[id], undefined, (p, b, m, t) => pick(id, p, b, m, t), ''); return out; },
+  /* o: base, mine, theirs as files; me, other: what to call the two sides; mineAt, at: when. Answers with the joined files, or null if closed */
+  async ask(o) {
+    if ($('#dialog #gdo')) $('#dialog').close(); while ($('#dialog').open) await new Promise(r => setTimeout(r, 400));
+    const both = [], sides = [o.mine, o.theirs, o.base]; Merge.parts(o.base, o.mine, o.theirs, (id, p, b, m, t) => { both.push({id, p, m, t}); return m; });
+    const say = (c, i) => { const [x, y] = Merge.cut(c.m, c.t, 160), r = (v, who, t) => `<label><input type="radio" name="mc${i}" value="${v}"${v === 'm' ? ' checked' : ''}><span><b>${esc(who[0].toUpperCase() + who.slice(1))}:</b> ${t ? esc(t) : '<em>nothing, or not words</em>'}</span></label>`; return `<fieldset><legend>${esc(Merge.place(c.id, sides))}, ${esc(Merge.field(c.id, c.p, sides))}</legend>${r('m', o.me, x)}${r('t', o.other, y)}</fieldset>`; };
+    return new Promise(done => {
+      const cap = s => s[0].toUpperCase() + s.slice(1);
+      dialog(o.title, `<h3>${esc(cap(o.other))}</h3><p class="hint">Saved ${esc(Merge.when(o.at))}</p>${Merge.list(o.base, o.theirs, sides)}<h3>${esc(cap(o.me))}</h3><p class="hint">Last changed ${esc(Merge.when(o.mineAt))}</p>${Merge.list(o.base, o.mine, sides)}${both.length ? `<h3>Changed in both: choose which to keep</h3><div class="both">${both.map(say).join('')}</div>` : '<p class="fine">Nothing overlaps, so merging keeps everything from both.</p>'}<p class="hint">Whatever you choose, both books are kept under earlier versions.</p><div class="row end"><button type="button" data-m="theirs">Only ${esc(o.other)}</button><button type="button" data-m="mine">Only ${esc(o.me)}</button><button type="button" class="main" data-m="both">Merge both</button></div>`, d => {
+        let out = null; d.oninput = null; d.onclose = () => { d.onclose = null; done(out); };
+        d.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m, val = i => ($(`[name=mc${i}]:checked`, d) || {}).value; let i = 0; out = {how:k, parts:k === 'both' ? Merge.parts(o.base, o.mine, o.theirs, (id, p, b, m, t) => val(i++) === 't' ? t : m) : o[k]}; d.close(); };
+      });
+    });
+  },
+  /* keep both books as they were, one after the other */
+  async keep(mine, theirs, from) { await App.version('before merging, this copy', mine); await new Promise(r => setTimeout(r, 3)); await App.version(`before merging, ${from}`, theirs); },
+  /* another window of this browser has saved since this one last did */
+  async windows() {
+    for (const i of await DB.images()) if (!IMAGES.has(i.id)) Images.add(i);
+    const rev = await DB.get('rev') || 0, at = await DB.get('at'), theirs = Book.normalize(await DB.get('book')), mine = clone(BOOK), had = App.had || theirs, use = (book, save) => {
+      App.rev = rev; App.had = clone(theirs); App.blocked = false; Writer.close(); BOOK = Book.normalize(clone(book)); App.undo = []; App.redo = []; App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
+      if (App.view === 'lists') App.lists(); else if (App.view === 'map') App.map(); else if (App.view === 'check') App.check(); else App.refresh(); App.list(); App.buttons(); $('#notice').hidden = true; if (save) App.changed(); else { App.dirty = false; App.status(); if (Online.todo) Online.changed(); }
+    };
+    /* nothing of this window's own is at stake: carry on from the other's book without a word */
+    const c = canon(theirs); if (canon(mine) === c || canon(mine) === canon(had)) return use(theirs, false);
+    const r = await Merge.ask({title:'Changed in another window', me:'this window', other:'the other window', at, mineAt:App.at, base:splitBook(had), mine:splitBook(mine), theirs:splitBook(theirs)}), whole = r && joinBook(r.parts);
+    if (!whole) { notice('This book has been changed in another window. Nothing more is saved here until you choose what to keep.', [['See the changes', () => Merge.windows()]], 'stop'); return; }
+    await Merge.keep(mine, theirs, 'the other window'); use(whole, r.how !== 'theirs');
+  },
+};
+
 /* ---------- the editor ---------- */
 const App = {
   cur:'', view:'pages', zoom:'fit', prompts:true, rev:0, dirty:false, blocked:false, undo:[], redo:[], ix:null, openR:new Set(), editing:null,
@@ -2221,14 +2294,14 @@ const App = {
     App.changed(); App.ix = Book.index(); if (App.ix.byId[h.id]) App.cur = h.id; App.refresh(); if (App.view === 'lists') App.lists(); if (App.view === 'map') App.map();
     const base = App.path(App.cur) + '.', p = h.ch[0][0]; if (p.startsWith(base)) { const f = $(`#pages [data-k="${p.slice(base.length)}"]`); if (f) { f.focus({preventScroll:true}); f.scrollIntoView({block:'nearest'}); caretEnd(f); } }
   },
-  changed() { App.dirty = true; App.buttons(); clearTimeout(App.tSave); App.tSave = setTimeout(App.save, 500); clearTimeout(App.tFolder); App.tFolder = setTimeout(App.toFolder, 2500); Online.changed(); App.status(); },
+  changed() { App.dirty = true; App.at = Date.now(); App.buttons(); clearTimeout(App.tSave); App.tSave = setTimeout(App.save, 500); clearTimeout(App.tFolder); App.tFolder = setTimeout(App.toFolder, 2500); Online.changed(); App.status(); },
 
   async save() {
     if (App.blocked || !App.dirty) return; App.dirty = false;
     try {
-      const rev = await DB.saveBook(clone(BOOK), App.rev);
-      if (rev === null) { App.blocked = true; notice('This book has been changed in another window. Reload this window to carry on from there. Nothing more is saved here until you do.', [['Reload', () => location.reload()], ['Save a copy of this window’s book', () => exportBook()]], 'stop'); return; }
-      App.rev = rev; App.saveError = '';
+      const book = clone(BOOK), rev = await DB.saveBook(book, App.rev);
+      if (rev === null) { App.blocked = true; App.status(); await Merge.windows(); return; }
+      App.rev = rev; App.had = book; App.saveError = '';
       if (!App.lastVersion || Date.now() - App.lastVersion > 10 * 60000) await App.version('');
     } catch (e) { App.dirty = true; App.saveError = 'This browser could not save the book: ' + e.message + '. Use Export, Everything, to keep your work.'; }
     App.status();
@@ -2438,8 +2511,8 @@ App.panel = () => {
   })[K](); App.mark();
 };
 /* say what is being written, and mark the sidebar section it belongs to even while that is closed */
-App.whereIs = k => {
-  const e = App.ix.byId[App.cur], l = e.obj, m = k.split('.');
+App.whereIs = (k, e = App.ix.byId[App.cur]) => {
+  const l = e.obj, m = k.split('.');
   if (e.kind === 'region') return {short:['place', 'Title'], intro:['', 'Introduction']}[k] || ['', ''];
   if (m[0] === 'areas') { const a = +m[1], sec = e.kind === 'gen' ? 'tables' + a : a ? 'tables2' : 'tables', tab = m[2] === 'tabs' ? Book.tabs(l).find(t => t.a === a && t.t === +m[3]) : null; if (!tab) return [sec, '']; const name = Book.tabName(l, tab), row = m[4] === 'rows', c = row ? +m[6] : m[4] === 'heads' ? +m[5] : -1, col = c < 0 ? '' : tab.tab.heads[c] || `Column ${c + 1}`; return [sec, row ? [name, `row ${+m[5] + 1}`, col !== name && col].filter(Boolean).join(', ') : c < 0 ? 'Table title' : `${name}, column ${c + 1} heading`]; }
   if (m[0] === 'places') return ['map', e.kind === 'faction' ? `Room ${+m[1] + 1}, ${ROOM[m[2]]}` : `Place ${+m[1] + 1}, ${BOOK.placeFields[m[2]]}`];
@@ -2642,7 +2715,7 @@ App.check = async () => {
 /* ---------- start ---------- */
 async function start() {
   $('#pagecss').textContent = pageCSS(); let fresh = false;
-  try { for (const i of await DB.images()) Images.add(i); const b = await DB.get('book'); App.rev = await DB.get('rev') || 0; if (b) BOOK = Book.normalize(b); else fresh = true; const v = await DB.versions(); App.lastVersion = v.length ? Math.max(...v.map(x => x.t)) : 0; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { App.saveError = 'This browser is not letting the editor save (private window?). Use Export, Everything, to keep your work.'; }
+  try { for (const i of await DB.images()) Images.add(i); const b = await DB.get('book'); App.rev = await DB.get('rev') || 0; App.at = await DB.get('at') || 0; if (b) { BOOK = Book.normalize(b); App.had = clone(BOOK); } else fresh = true; const v = await DB.versions(); App.lastVersion = v.length ? Math.max(...v.map(x => x.t)) : 0; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { App.saveError = 'This browser is not letting the editor save (private window?). Use Export, Everything, to keep your work.'; }
   if (!BOOK) BOOK = Book.normalize(clone(SEED));
   await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem('rissen-last') || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
   try { const z = localStorage.getItem('rissen-zoom'); if (+z) App.zoom = +z; } catch (e) {}
@@ -2686,8 +2759,8 @@ const Icons = {
     return Icons.list.map(o => ({o, n:hit(o, V) * 2 + hit(o, T) * 1.5})).filter(q => q.n).sort((a, b) => b.n - a.n || a.o.i - b.o.i).slice(0, 12).map(q => q.o);
   },
   find(text) { const W = Icons.words(text); if (!W.length) return Icons.list; const by = f => Icons.list.filter(o => W.every(w => o.words.some(x => f(w, x)))), a = by((w, x) => x.startsWith(w)); return a.length ? a : by(Icons.fits); },
-  /* the icon inside the template's own ring, 22pt across, in the grey of the other icons */
-  svg(o) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="none" stroke="${ICON}" stroke-width=".6"/><path transform="translate(4.5 4.5) scale(.866667)" fill="${ICON}" d="${o.d}"/></svg>`; },
+  /* the icon in the middle of the slot, 22pt across, in the grey of the other icons; the ring is only for an empty slot */
+  svg(o) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><path transform="translate(4.5 4.5) scale(.866667)" fill="${ICON}" d="${o.d}"/></svg>`; },
   used(verb) {
     const n = new Map(), V = Icons.words(verb); for (const e of App.ix.list) for (const q of (e.obj && e.obj.quests) || []) if (IMAGES.has(q[2])) n.set(q[2], (n.get(q[2]) || 0) + 1 + (V.length && Icons.words(q[0]).some(w => V.some(v => Icons.fits(v, w))) ? 1000 : 0));
     return [...n].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
