@@ -65,6 +65,7 @@ input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg b
 #icfind{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:2px;font-size:1rem}#icons h3{margin:1rem 0 .3rem}.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.7rem,1fr));gap:.3rem}.icgrid button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .2rem;border:1px solid transparent;background:none;min-width:0}.icgrid button:hover,.icgrid button:focus-visible{border-color:var(--ink)}.icgrid svg,.icgrid img{width:2rem;height:2rem;object-fit:contain}.icgrid svg:not(.own){fill:currentColor}.icgrid span{font-size:.75rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}#icons+.row{position:sticky;bottom:0;background:#fff;padding:.7rem 0 0}#icall{min-height:14rem;align-content:start}
 .changes{list-style:none;padding:0;margin:.3rem 0}.changes li{padding:.35rem 0;border-bottom:1px solid var(--rule)}.changes p{margin:.15rem 0 0;overflow-wrap:anywhere}.changes del{opacity:.65}.changes ins{text-decoration:none;font-weight:600}dialog h3{margin:1.1rem 0 .1rem}dialog h3+.hint{margin:0}.both fieldset{border:1px solid var(--rule);padding:.5rem .7rem;margin:.5rem 0}.both label{display:flex;gap:.5rem;padding:.35rem 0;align-items:baseline;overflow-wrap:anywhere}
 .ed [data-quest] [data-img]{cursor:grab}.held,.held *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}.sorting [data-quest]{transition:transform .14s}.sorting .lifted{transition:none;position:relative;z-index:3;cursor:grabbing;opacity:.8}.sorting *{cursor:grabbing!important}@media(prefers-reduced-motion:reduce){.sorting [data-quest]{transition:none}}
+dialog header{position:sticky;top:0;z-index:2;background:#fff;flex-wrap:wrap;gap:.6rem;padding-bottom:.6rem}dialog header h2{flex:1;min-width:0}
 </style>
 </head>
 <body data-view="pages">
@@ -2772,7 +2773,7 @@ const Icons = {
     const one = o => `<button type="button" data-ico="${o.i}"><svg viewBox="0 0 15 15" aria-hidden="true"><path d="${o.d}"/></svg><span>${esc(o.label)}</span></button>`, set = id => { App.edit([[path, id]]); App.refresh(); };
     const used = Icons.used(verb), mine = `<div class="row end">${had ? '<button type="button" data-icnone>Remove icon</button>' : ''}<button type="button" data-icown>My own picture</button></div>`;
     dialog(what ? `Icon for ${what}` : 'Icon for this quest type', `<div id="icons"><p>Fetching the icons…</p></div>${mine}`, d => {
-      d.oninput = e => { if (e.target.id === 'icfind') { const F = Icons.find(e.target.value), some = e.target.value.trim(); $('#icall', d).innerHTML = F.map(one).join('') || '<p>No icon has that word. Try a simpler one.</p>'; $('#icsug', d).hidden = !!some; } };
+      d.oninput = e => { if (e.target.id === 'icfind') { const F = Icons.find(e.target.value), some = e.target.value.trim(); $('#icall', d).innerHTML = F.map(one).join('') || '<p>No icon has that word. Try a simpler one.</p>'; $('#icsug', d).hidden = !!some; d.scrollTop = 0; } };
       d.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'icfind') e.preventDefault(); };
       d.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
@@ -2786,7 +2787,8 @@ const Icons = {
     const old = used.length ? `<h3>Already in your book</h3><div class="icgrid">${used.map(pic).join('')}</div>` : '', box = $('#icons');
     try { await Icons.load(); } catch (e) { if (box.isConnected) box.innerHTML = `<p>The icons could not be fetched. They need a connection the first time. Your own pictures still work.</p>${old}`; return; }
     if (!box.isConnected) return; const S = Icons.suggest(verb, thing);
-    box.innerHTML = `<input id="icfind" type="search" placeholder="Search ${Icons.list.length} icons" aria-label="Search the icons" autocomplete="off"><div id="icsug">${S.length ? `<h3>Suggested</h3><div class="icgrid">${S.map(one).join('')}</div>` : ''}${old}<h3>All</h3></div><div class="icgrid" id="icall">${Icons.list.map(one).join('')}</div>`;
+    $('#dialog header').insertAdjacentHTML('beforeend', `<input id="icfind" type="search" placeholder="Search ${Icons.list.length} icons" aria-label="Search the icons" autocomplete="off">`);
+    box.innerHTML = `<div id="icsug">${S.length ? `<h3>Suggested</h3><div class="icgrid">${S.map(one).join('')}</div>` : ''}${old}<h3>All</h3></div><div class="icgrid" id="icall">${Icons.list.map(one).join('')}</div>`;
   },
 };
 
