@@ -2731,8 +2731,9 @@ async function start() {
   addEventListener('resize', () => { if (App.zoom === 'fit') App.fit(); });
   addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'z' && !$('#dialog').open) { e.preventDefault(); e.shiftKey ? App.step('redo', 'undo', 2) : App.step('undo', 'redo', 1); } else if (k === 'y') { e.preventDefault(); App.step('redo', 'undo', 2); } else if (k === 's') { e.preventDefault(); clearTimeout(App.tSave); App.save().then(() => App.toFolder()); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) App.save(); }); addEventListener('beforeunload', e => { if (App.dirty && !App.blocked) { App.save(); e.preventDefault(); } });
-  if (Folder.handle && !Folder.ready) notice(`Reconnect the work folder “${Folder.handle.name}” to keep it up to date.`, [['Reconnect', async () => { if (await Folder.allow()) App.toFolder(); App.status(); }]]); else if (Folder.ready) App.toFolder();
-  document.body.classList.add('on'); wireOnline(); Online.start();
+  /* the browser forgets its permission for the folder on every reload. With the book online the folder is only an extra copy, so it is offered under Saving and not asked about each time */
+  document.body.classList.add('on'); wireOnline(); await Online.start();
+  if (Folder.handle && !Folder.ready) { if (!Online.on) notice(`Reconnect the work folder “${Folder.handle.name}” to keep it up to date.`, [['Reconnect', async () => { if (await Folder.allow()) App.toFolder(); App.status(); }]]); } else if (Folder.ready) App.toFolder();
 }
 
 /* ---------- the quest icons to choose from ----------
