@@ -1542,7 +1542,18 @@ const Collect = (() => {
 async function fontsReady() { await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready; }
 
 /* ---------- PDF: live text in the book's own fonts, vector drawings, bookmarks, and links from the contents bar ---------- */
-async function exportPDF({entries, spreads, onStep, onWarn, cancelled}) {
+/* A5 pages two to a side of A4, in the order that reads right once the sheets are printed on both sides, stacked and folded.
+   A left-hand page has to stay a left-hand page or the spreads come apart, so one that starts on a left gets an empty front cover.
+   per: sheets folded together, or 0 for all of them. Each side is [left, right], as places in the run of pages or -1 for empty */
+function bookletSides(count, startsLeft, per) {
+  const run = [...(startsLeft ? [-1] : []), ...Array.from({length:count}, (_, i) => i)]; while (run.length % 4) run.push(-1);
+  const size = per ? per * 4 : run.length, out = [];
+  for (let a = 0; a < run.length; a += size) { const S = run.slice(a, a + size); for (let i = 0; i < S.length / 2; i += 2) out.push([S[S.length - 1 - i], S[i]], [S[i + 1], S[S.length - 2 - i]]); }
+  return out;
+}
+const A4W = 841.89;
+
+async function exportPDF({entries, spreads, booklet, onStep, onWarn, cancelled}) {
   const {PDFDocument, PDFOperator, PDFName, PDFNumber, PDFString, PDFHexString, PDFArray, rgb} = PDFLib;
   await fontsReady();
   const ix = Book.index(), doc = await PDFDocument.create(), ctx = doc.context;
@@ -1595,16 +1606,17 @@ async function exportPDF({entries, spreads, onStep, onWarn, cancelled}) {
     }
     flush();
   }
-  const queue = [];
-  let i = 0, cur = null;
+  const queue = [], seat = [];
+  if (booklet) bookletSides(entries.reduce((n, e) => n + e.pages, 0), entries[0].page % 2 === 0, booklet.per).forEach(side => { const pd = doc.addPage([A4W, PH]); side.forEach((p, right) => { if (p >= 0) seat[p] = [pd, right ? A4W / 2 : A4W / 2 - PW]; }); });
+  let i = 0, at = 0, cur = null;
   for (const e of entries) {
     if (cancelled && cancelled()) { Collect.clear(); return null; }
     const pgs = await Collect.set(ix, e);
     for (const pg of pgs) {
       if (onWarn) checkPage(pg).forEach(onWarn);
       const P = Collect.page(pg), left = P.no % 2 === 0;
-      if (!spreads) { cur = doc.addPage([PW, PH]); } else if (left || !cur) cur = doc.addPage([2 * PW, PH]);
-      const dx = spreads && !left ? PW : 0;
+      if (booklet) cur = seat[at][0]; else if (!spreads) { cur = doc.addPage([PW, PH]); } else if (left || !cur) cur = doc.addPage([2 * PW, PH]);
+      const dx = booklet ? seat[at++][1] : spreads && !left ? PW : 0;
       await draw(cur, P, dx); pagesByNo.set(P.no, {ref:cur.ref, dx}); queue.push([cur, P.links, dx]);
     }
     if (e.region.back && !marks.some(m => m.id === e.region.id)) marks.push({id:e.region.id, name:e.region.name, depth:0, no:e.page});
@@ -1622,8 +1634,10 @@ async function exportPDF({entries, spreads, onStep, onWarn, cancelled}) {
   const top = lay(tree, root); ctx.assign(root, ctx.obj({Type:'Outlines', First:top[0], Last:top[top.length - 1], Count:top.length})); doc.catalog.set(PDFName.of('Outlines'), root);
   /* page labels, so a reader shows the book's own page numbers */
   const first = entries[0].page;
-  if (!spreads && entries.every((e, k) => !k || e.page === entries[k - 1].page + entries[k - 1].pages)) doc.catalog.set(PDFName.of('PageLabels'), ctx.obj({Nums:[0, {S:'D', St:first}]}));
-  if (spreads) doc.catalog.set(PDFName.of('PageLayout'), PDFName.of('SinglePage')); else doc.catalog.set(PDFName.of('PageLayout'), PDFName.of('TwoPageLeft'));
+  if (!spreads && !booklet && entries.every((e, k) => !k || e.page === entries[k - 1].page + entries[k - 1].pages)) doc.catalog.set(PDFName.of('PageLabels'), ctx.obj({Nums:[0, {S:'D', St:first}]}));
+  /* asks the print box for both sides, turned on the short edge, at full size */
+  if (booklet) doc.catalog.set(PDFName.of('ViewerPreferences'), ctx.obj({Duplex:'DuplexFlipShortEdge', PrintScaling:'None'}));
+  if (spreads || booklet) doc.catalog.set(PDFName.of('PageLayout'), PDFName.of('SinglePage')); else doc.catalog.set(PDFName.of('PageLayout'), PDFName.of('TwoPageLeft'));
   return doc.save();
 }
 
@@ -2693,15 +2707,22 @@ async function openFiles(fs) {
 const stamp = () => { const v = String(BOOK.exportNo || 1).padStart(2, '0'); return `V${v}`; };
 async function exportBook() { download(`Rissen_Everything_${stamp()}.zip`, await zipFiles(bookFiles()), 'application/zip'); }
 function exportDialog(kind = 'pdf') {
-  const e = App.ix.byId[App.cur], K = [['pdf', 'PDF', 'The finished pages, with bookmarks and working contents-bar links'], ['idml', 'IDML', 'For Affinity: real tables, named styles, the contents bars as master pages. Pictures come in as empty frames'], ['md', 'Markdown', 'One file per place, faction and generator, in a zip'], ['xlsx', 'Spreadsheet', 'One workbook for the whole book, with your lists as drop-downs'], ['all', 'Everything', 'The whole book, to keep or to open on another computer']];
-  dialog('Export', `<fieldset class="kinds"><legend class="vh">What to export</legend>${K.map(([k, n, t]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? ' checked' : ''}><span><b>${n}</b> ${t}</span></label>`).join('')}</fieldset><div id="opts" class="two"><label class="f"><span>Pages</span><select id="scope"><option value="all">The whole book, ${App.ix.first} to ${App.ix.last}</option><option value="region">${esc(e.region.name)}</option><option value="one">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</option></select></label><label class="f" id="laid"><span>Laid out as</span><select id="how"><option value="pages">Single pages</option><option value="spreads">Spreads</option></select></label></div><label class="f half"><span>Version number</span><input id="ver" inputmode="numeric" value="${BOOK.exportNo || 1}"></label><p id="prog" role="status"></p><div class="row end"><button type="button" class="main" id="doit">Export</button></div>`, d => {
-    const show = () => { const k = $('[name=kind]:checked', d).value; $('#opts', d).hidden = k !== 'pdf' && k !== 'idml'; $('#laid', d).hidden = k !== 'pdf'; }; show(); d.oninput = show; d.onclick = null; let stop = false; d.addEventListener('close', () => stop = true, {once:true});
+  const e = App.ix.byId[App.cur], K = [['pdf', 'PDF', 'The finished pages, with bookmarks and working contents-bar links'], ['booklet', 'PDF booklet', 'Pages in folding order, two to a side, to print on both sides of A4 and fold in half'], ['idml', 'IDML', 'For Affinity: real tables, named styles, the contents bars as master pages. Pictures come in as empty frames'], ['md', 'Markdown', 'One file per place, faction and generator, in a zip'], ['xlsx', 'Spreadsheet', 'One workbook for the whole book, with your lists as drop-downs'], ['all', 'Everything', 'The whole book, to keep or to open on another computer']];
+  dialog('Export', `<fieldset class="kinds"><legend class="vh">What to export</legend>${K.map(([k, n, t]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? ' checked' : ''}><span><b>${n}</b> ${t}</span></label>`).join('')}</fieldset><div id="opts" class="two"><label class="f"><span>Pages</span><select id="scope"><option value="all">The whole book, ${App.ix.first} to ${App.ix.last}</option><option value="region">${esc(e.region.name)}</option><option value="one">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</option></select></label><label class="f" id="laid"><span>Laid out as</span><select id="how"><option value="pages">Single pages</option><option value="spreads">Spreads</option></select></label><label class="f" id="fold"><span>Folded as</span><select id="per"><option value="0">One booklet</option><option value="4">Sections of 4 sheets</option></select></label></div><p class="hint" id="sheets"></p><label class="f half"><span>Version number</span><input id="ver" inputmode="numeric" value="${BOOK.exportNo || 1}"></label><p id="prog" role="status"></p><div class="row end"><button type="button" class="main" id="doit">Export</button></div>`, d => {
+    const pick = sc => App.ix.list.filter(x => sc === 'all' || (sc === 'region' ? x.region.id === e.region.id : x === e));
+    const show = ev => {
+      const k = $('[name=kind]:checked', d).value, bk = k === 'booklet', E = pick($('#scope', d).value), n = E.reduce((a, x) => a + x.pages, 0), left = E[0].page % 2 === 0, S = bookletSides(n, left, 0).length / 2, per = $('#per', d); $('#opts', d).hidden = k !== 'pdf' && k !== 'idml' && !bk; $('#laid', d).hidden = k !== 'pdf'; $('#fold', d).hidden = $('#sheets', d).hidden = !bk;
+      /* more than about ten sheets will not fold as one */
+      if (!ev || ev.target.id === 'scope' || ev.target.name === 'kind') per.value = S > 10 ? '4' : '0';
+      if (bk) $('#sheets', d).textContent = `${n} pages on ${S} sheet${S > 1 ? 's' : ''} of A4. Print on both sides, flipped on the short edge, at actual size.${left ? ' The front cover is left empty, so facing pages still face each other.' : ''}${per.value === '4' ? ' Fold each section of 4 sheets on its own, then stack them in order to sew or glue.' : S > 10 ? ' That is thick to fold as one: sections are easier.' : ''}`;
+    }; show(); d.oninput = show; d.onclick = null; let stop = false; d.addEventListener('close', () => stop = true, {once:true});
     $('#doit', d).onclick = async () => {
       const k = $('[name=kind]:checked', d).value, b = $('#doit', d), sc = $('#scope', d).value, ver = Math.max(1, parseInt($('#ver', d).value, 10) || 1), warns = new Set(); BOOK.exportNo = ver; const v = stamp(); b.disabled = true;
-      const entries = App.ix.list.filter(x => sc === 'all' || (sc === 'region' ? x.region.id === e.region.id : x === e)), what = sc === 'all' ? 'Book' : slug(sc === 'region' ? e.region.name : e.name).split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
+      const entries = pick(sc), what = sc === 'all' ? 'Book' : slug(sc === 'region' ? e.region.name : e.name).split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
       const step = (p, n) => { const q = $('#prog', d); if (q) q.textContent = `Setting ${n}, ${Math.round(p * 100)}%`; }, o = {entries, onStep:step, onWarn:w => warns.add(w), cancelled:() => stop};
       try {
         if (k === 'pdf') { const sp = $('#how', d).value === 'spreads', by = await exportPDF({...o, spreads:sp}); if (!by) return; download(`Rissen_A5_${what}_${sp ? 'spreads' : 'pages'}_${v}.pdf`, by, 'application/pdf'); }
+        if (k === 'booklet') { const by = await exportPDF({...o, booklet:{per:+$('#per', d).value}}); if (!by) return; download(`Rissen_A5_${what}_booklet_${v}.pdf`, by, 'application/pdf'); }
         if (k === 'idml') { const by = await exportIDML(o); if (!by) return; download(`Rissen_A5_${what}_${v}.idml`, by, 'application/vnd.adobe.indesign-idml-package'); }
         if (k === 'md') download(`Rissen_Markdown_${v}.zip`, await zipFiles(MD.files()), 'application/zip');
         if (k === 'xlsx') download(`Rissen_Book_${v}.xlsx`, Sheet.write(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
