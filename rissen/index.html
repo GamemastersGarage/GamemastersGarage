@@ -73,6 +73,9 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 .dark #pages .pg,.dark #mapsky .pg,.dark #mapcanvas{filter:invert(.89) hue-rotate(180deg)}.dark #pages .pg img{filter:invert(1) hue-rotate(180deg)}.dark #list [aria-current],.dark #list summary.here,.dark #listnav [aria-current],.dark #panel .editing>summary,.dark #picker [aria-selected=true]{background:#383834!important}.dark #panel .editing>summary{box-shadow:-.9rem 0 0 #383834,.9rem 0 0 #383834}.dark dialog::backdrop{background:rgba(0,0,0,.6)}.dark dialog,.dark #notice,.dark #picker{border-color:#77766f}
 #side [data-dark]{display:none;margin:0 .7rem .7rem}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){#bar [data-dark]{display:none}#side [data-dark]{display:block;min-height:44px}}
+/* Alex's own reminder while writing a place's description: in the empty margin beside the frame, not in the page, so it takes no room and is in no export */
+.ed[data-kind=loc] [data-k=desc]:focus{position:relative}.ed[data-kind=loc] [data-k=desc]:focus::after{content:'interactive, powder keg, knife edge';position:absolute;top:50%;right:calc(100% + 9px);writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);font:400 17px/1.2 'RB Montserrat',sans-serif;letter-spacing:0;white-space:nowrap;color:#62625c;pointer-events:none;-webkit-user-select:none;user-select:none}
+#wnote{margin:.3rem .1rem 0;font-size:12.5px;line-height:1.3;color:var(--mid);text-align:right}
 </style>
 </head>
 <body data-view="pages">
@@ -87,7 +90,7 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 <button id="status" type="button" title="Saving, opening and earlier versions"></button>
 <button id="export" class="main" type="button">Export</button>
 </header>
-<section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><div id="wnames"></div></section>
+<section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><p id="wnote" hidden>interactive, powder keg, knife edge</p><div id="wnames"></div></section>
 <aside id="side" aria-label="Contents"><label><span class="vh">Find anything by name</span><input id="filter" type="search" placeholder="Find"></label><div id="list"></div><p id="total"></p><button type="button" data-dark>Dark mode</button></aside>
 <main id="v-pages"><div id="stagebox"><div id="pages"></div><div id="zoombox" role="group" aria-label="Zoom the pages"><button id="two" type="button" aria-pressed="false">Spread</button><button id="zout" type="button" aria-label="Zoom out">−</button><select id="zoom" aria-label="Zoom"><option value="fit">Fit width</option><option data-now hidden value=""></option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select><button id="zin" type="button" aria-label="Zoom in">+</button></div></div><aside id="panel" aria-label="Settings"></aside></main>
 <main id="v-map" hidden><div id="maptools" role="toolbar" aria-label="Map tools"></div><div id="mapitem"></div><div id="mapbox"><canvas id="mapcanvas" tabindex="0" aria-label="Map of Rissen. Arrow keys move what is chosen"></canvas><div id="mapzoom" role="group" aria-label="Zoom the map"><button type="button" data-mapzoom=".67" aria-label="Zoom out">−</button><button type="button" data-mapzoom="0">Fit</button><button type="button" data-mapzoom="1.5" aria-label="Zoom in">+</button></div></div><div id="mapsky"></div></main>
@@ -1372,7 +1375,7 @@ function Page(ix, entry, n, o = {}) {
         `<div style="position:absolute;left:${px(W + 14)};right:0;top:0"><div data-fr="Name">${F(`items.${i}.name`, 'place', 'Name')}</div><div data-fr="Description" style="margin-top:${px(4)}">${F(`items.${i}.desc`, 'pdesc', 'Description')}</div></div>`, '', `data-item="${i}" data-check="entry"`); }).join('');
   }
   const blank = n >= entry.real, body = blank ? '' : {region:[r1, r2], loc:[p1, p2, p3, p4], faction:[p1, f2, p3, f4]}[kind]?.[n]() ?? (kind === 'gen' ? g1() : entries());
-  return `<section class="pg${edit ? ' ed' : ''}" data-page="${no}" data-n="${n}" data-id="${entry.id}" style="width:${px(PW)};height:${px(PH)}" aria-label="Page ${no}">${nav()}${body}</section>`;
+  return `<section class="pg${edit ? ' ed' : ''}" data-page="${no}" data-n="${n}" data-id="${entry.id}"${edit ? ` data-kind="${kind}"` : ''} style="width:${px(PW)};height:${px(PH)}" aria-label="Page ${no}">${nav()}${body}</section>`;
 }
 
 /* ---------- the ground behind the places, drawn from where their words fall (Map Maker's blocks) ---------- */
@@ -2957,7 +2960,7 @@ const Writer = {
   open(k) {
     if (Writer.k) Writer.leave(); Writer.k = k; Writer.id = App.cur; if (!Writer.el()) return Writer.close();
     const t = $('#wtext'); $('#writer').hidden = false; document.body.classList.add('writing'); t.value = Writer.value(); t.enterKeyHint = multi(k) ? 'enter' : 'next';
-    App.editing = {id:App.cur, k}; App.mark(); $('#wwhere').textContent = App.whereIs(k)[1] || Writer.el().dataset.ph; Writer.grow(); Writer.names(); Writer.show(); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length);
+    App.editing = {id:App.cur, k}; App.mark(); $('#wwhere').textContent = App.whereIs(k)[1] || Writer.el().dataset.ph; $('#wnote').hidden = k !== 'desc' || App.ix.byId[App.cur].kind !== 'loc'; Writer.grow(); Writer.names(); Writer.show(); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length);
   },
   grow() { const t = $('#wtext'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; },
   show() { const el = Writer.el(); $$('#pages .now').forEach(x => x.classList.remove('now')); if (!el) return; el.classList.add('now'); const P = $('#pages'), a = el.getBoundingClientRect(), b = P.getBoundingClientRect(); P.scrollTop += a.top - b.top - 40; P.scrollLeft += a.left - b.left - Math.max(8, (b.width - a.width) / 2); },
