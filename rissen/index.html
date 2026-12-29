@@ -28,7 +28,7 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 .spread{margin:0 auto 28px;position:relative}.sheet{display:flex;transform-origin:0 0;height:var(--h);width:max-content}.spread .pg{flex:none}.spread .pg+.pg{box-shadow:-1px 0 0 #ddd}
 .stage,.pg{color:#1d1d1b;color-scheme:light}.pg{position:relative;background:#fff;overflow:clip}.warn{margin:.5rem 0 0;color:var(--bad);font-weight:600}.warn span{display:block}
 .pg [data-go]{cursor:pointer;pointer-events:auto}.pg a{text-decoration:none}.ed [data-k]{overflow-wrap:normal;line-break:auto;cursor:text;outline:0;border-radius:2px;min-width:1em}.ed [data-k]:hover{box-shadow:0 0 0 2px rgba(0,0,0,.09)}.ed [data-k]:focus{box-shadow:0 0 0 3px #8fb4c9;background:rgba(255,255,255,.85)}
-.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed .plc.none{opacity:.75}.ed .in:empty{display:inline-block!important}
+.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed .plc.none [data-k]:empty::before{background:#fff;opacity:1}.ed .in:empty{display:inline-block!important}
 .ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.cut{overflow:hidden;text-wrap-style:auto!important}.full{overflow:clip}.ed .cut[data-cut]:not(.opened):not(:hover){-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat}
 .cut.opened{overflow:visible;position:relative;z-index:6;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 8px #8fb4c9}.cut.opened:focus,.cut.opened [data-k]:focus{background:#fff}.full:has(.opened){overflow:visible}.plc:has(.opened){z-index:6}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
 #panel{border-left:1px solid var(--rule);overflow:auto;padding:.9rem}h2{font:22px/1.15 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}h3{font-size:14px;font-weight:600;margin:1.3rem 0 .35rem}
@@ -619,7 +619,7 @@ const BLOCKS = (() => {
     const xs = pg.map(p => p[0]), ys = pg.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.min(1.25, d / Math.max(x1 - x0, y1 - y0));
     return pg.map(([x, y]) => [d / 2 + (x - (x0 + x1) / 2) * z, d / 2 + (y - (y0 + y1) / 2) * z].map(v => Math.round(v * 100) / 100));
   }
-  return {DEF, RANGE, mark, opts, town, middle, rng, areaOf, plots, outline, segInside, inPoly};
+  return {DEF, RANGE, mark, opts, town, middle, rng, areaOf, obb, plots, outline, segInside, inPoly};
 })();
 
 /* ---------- the working map: terrain painted on small hexes, rivers and roads, landmarks (V15, Alex 22 Dec 2026) ----------
@@ -1145,7 +1145,7 @@ const X0 = side => side === 'L' ? OUTSIDE : INSIDE;
 const at = (x, y, w, h, inner = '', style = '', attrs = '') => `<div ${attrs} style="position:absolute;left:${px(x)};top:${px(y)};width:${px(w)};${h == null ? '' : `height:${px(h)};`}box-sizing:border-box;${style}">${inner}</div>`;
 const fillBox = (x, y, w, h, color, attrs = '') => at(x, y, w, h, '', `background:${color};`, 'data-r ' + attrs);
 const hline = (x, y, w, t, color, attrs = '') => fillBox(x, y - t / 2, w, t, color, attrs);
-/* the mark beside a place on a map: a building from above, like the ones behind it. New layout draws new ones */
+/* the mark beside a place on a map with no streets: a building from above. On city streets drawGround puts the house underneath in its place */
 const footprint = (id, seed, i) => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 1e6; return `<svg aria-hidden="true" width="${px(14.4)}" height="${px(14.4)}" viewBox="0 0 14.4 14.4" style="display:block;flex:none;overflow:visible"><path d="M${BLOCKS.mark(h * 97 + seed * 1009 + i * 7919, 14.4).map(q => q.join(' ')).join('L')}Z" fill="${TOWNFILL}" stroke="${NAVTEXT}" stroke-width=".6" stroke-linejoin="round"/></svg>`; };
 /* top of a line box that puts its first baseline on b */
 const topFor = (b, s) => { const f = FACE[STY[s].face], st = STY[s]; return b - ((st.lead - (f[4] + f[5]) * st.size) / 2 + f[4] * st.size); };
@@ -1284,9 +1284,9 @@ function Page(ix, entry, n, o = {}) {
       let g = '';
       for (let r = 0; r < 5; r++) {
         const i = r * 2 + c, P = L.places[i], k = `places.${i}.`;
-        if (!edit && !P.some(filled)) { g += '<div></div>'; continue; }
+        if (!P.some(filled) && !(edit && Keys.fresh(L.id, i))) { g += '<div></div>'; continue; }
         const room = kind === 'faction', [dx, dy] = L.pos[i], biz = F(k + '1', 'pshop', 'Name', 'display:inline;', 'in'), ad = F(k + '2', 'paddr', 'Address', 'display:inline;', 'in');
-        g += `<div class="plc${P.some(filled) ? '' : ' none'}" data-place="${i}" style="position:relative${dx || dy ? `;transform:translate(${px(dx)},${px(dy)})` : ''}"><div${edit ? ` data-shift="${i}" title="Drag to move this on the map. Double-click to put it back"` : ''} style="position:absolute;left:${px(0)};top:${px(-.45)}">${room ? ring(14.4, NAVTEXT) : footprint(L.id, L.seed, i)}</div>` +
+        g += `<div class="plc${P.some(filled) ? '' : ' none'}" data-place="${i}" style="position:relative${dx || dy ? `;transform:translate(${px(dx)},${px(dy)})` : ''}"><div${edit ? ` data-shift="${i}" title="Drag to move this on the map. Right-click to delete it"` : ''} style="position:absolute;left:${px(0)};top:${px(-.45)}">${room ? ring(14.4, NAVTEXT) : footprint(L.id, L.seed, i)}</div>` +
           `<div data-fr="Place ${i + 1}" style="margin-left:${px(18.7)}">${F(k + '0', 'place', room ? ROOM[0] : BOOK.placeFields[0])}</div>` +
           `<div data-fr="Place ${i + 1} details" style="margin-top:${px(3.9)}">${room ? '' : `<div class="s-pdesc" data-s="pdesc" data-runs>${filled(P[1]) || edit ? biz : ''}${(filled(P[1]) && filled(P[2])) ? '<span class="cm">, </span>' : edit ? '<span class="cm"> </span>' : ''}${filled(P[2]) || edit ? ad : ''}</div>`}` +
           (has(k + '3') || has(k + '4') ? `<div class="s-pdesc" data-s="pdesc" data-runs>${has(k + '3') ? F(k + '3', 'powner', room ? ROOM[3] : BOOK.placeFields[3], 'display:inline;', 'in') : ''}${filled(P[3]) && filled(P[4]) || edit ? '<span class="sp"> </span>' : ''}${has(k + '4') ? F(k + '4', 'pnote', room ? ROOM[4] : BOOK.placeFields[4], 'display:inline;', 'in') : ''}</div>` : '') +
@@ -1341,6 +1341,19 @@ function Page(ix, entry, n, o = {}) {
   return `<section class="pg${edit ? ' ed' : ''}" data-page="${no}" data-n="${n}" data-id="${entry.id}"${edit ? ` data-kind="${kind}"` : ''} style="width:${px(PW)};height:${px(PH)}" aria-label="Page ${no}">${nav()}${body}</section>`;
 }
 
+/* ---------- the keys on a map: only written ones are drawn, and the one being added ---------- */
+const Keys = {
+  add:null, fresh:(id, i) => !!Keys.add && Keys.add.id === id && Keys.add.i === i,
+  /* where the mark and the words are; the element itself fills its whole row */
+  rect(pl) {
+    const R = [pl.querySelector('svg').getBoundingClientRect()], r = document.createRange();
+    for (const t of pl.querySelectorAll('[data-s]')) if (t.textContent.trim()) { r.selectNodeContents(t); R.push(...[...r.getClientRects()].filter(q => q.width > .5)); } else if (t.dataset.k) R.push(t.getBoundingClientRect());
+    return {left:Math.min(...R.map(q => q.left)), top:Math.min(...R.map(q => q.top)), right:Math.max(...R.map(q => q.right)), bottom:Math.max(...R.map(q => q.bottom))};
+  },
+  /* ten keys can be too long together. Where one has been dragged to has nothing to do with it */
+  over:box => (Math.max(0, ...[...box.children].map(c => c.offsetTop + c.offsetHeight)) - box.clientHeight) / U,
+};
+
 /* ---------- the ground behind the places, drawn from where their words fall (Map Maker's blocks) ---------- */
 function drawGround(pg, L) {
   const svg = pg.querySelector('svg.ground'); if (!svg) return;
@@ -1363,6 +1376,17 @@ function drawGround(pg, L) {
   let polys = [];
   if (city) {
     const T = BLOCKS.town(R, L.seed, L.town, DIRS.filter(d => L.exits[d])), allK = PL.flatMap(p => p.K);
+    /* the mark of each place is the house it stands on: the one under the mark itself, turned as it is on the map */
+    const taken = new Set();
+    if (!pg.dataset.id || !L.ranks) for (const el of pg.querySelectorAll('.plc')) {
+      const s = el.querySelector('svg'), r = q(s.getBoundingClientRect()), x = (r.x0 + r.x1) / 2, y = (r.y0 + r.y1) / 2, b = q(Keys.rect(el)); let best = null, low = 1e9;
+      for (const h of T.houses) {
+        if (taken.has(h)) continue; const xs = h.map(p => p[0]), ys = h.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, far = Math.hypot(cx - x, cy - y); if (far > 150) continue;
+        const A = BLOCKS.areaOf(h), O = BLOCKS.obb(h), under = cx > b.x0 && cx < b.x1 && cy > b.y0 && cy < b.y1, c = far + (under ? 0 : 60) + (O.len > O.wid * 1.9 ? 80 : 0) + (A < 35 ? 80 : 0) + (A < O.len * O.wid * .5 ? 40 : 0);
+        if (c < low) { low = c; best = {h, cx, cy, big:Math.max(x1 - x0, y1 - y0)}; }
+      }
+      if (best) { taken.add(best.h); const z = 14.4 / best.big; s.innerHTML = `<path d="M${best.h.map(p => f(7.2 + (p[0] - best.cx) * z) + ' ' + f(7.2 + (p[1] - best.cy) * z)).join('L')}Z" fill="${TOWNFILL}" stroke="${NAVTEXT}" stroke-width=".5" stroke-linejoin="round"/>`; }
+    }
     /* a house that a place leaves less than half of is gone, so nothing is left as a scrap along its walls */
     polys = T.houses.filter(pg => {
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pg) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
@@ -1415,6 +1439,7 @@ const Cut = {
   over(box) {
     const b = box.getBoundingClientRect(), k = PW / box.closest('.pg').getBoundingClientRect().width, kind = box.dataset.check; let bot = b.top, sum = 0;
     if (kind === 'entry') return (Math.max(...[...box.querySelectorAll('[data-s]')].map(c => c.getBoundingClientRect().bottom)) - b.bottom) * k - 10;
+    if (kind === 'places') return Keys.over(box);
     for (const c of box.children) { const r = c.getBoundingClientRect(); bot = Math.max(bot, r.bottom); sum += r.height; }
     return (Math.max(bot, kind === 'column' ? b.top + sum : 0) - b.bottom) * k;
   },
@@ -1475,8 +1500,9 @@ function checkPage(pg) {
     if (kind === 'column' || kind === 'places') {
       let bot = b.top; for (const c of el.children) bot = Math.max(bot, c.getBoundingClientRect().bottom);
       let sum = 0; if (kind === 'column') { for (const c of el.children) sum += c.getBoundingClientRect().height; bot = Math.max(bot, b.top + sum); }
-      const over = (bot - b.bottom) * k; if (over > .75) out.push(`Page ${no} is ${Math.ceil(over)}pt too long: cut about ${Math.max(1, Math.round(over / 11.25))} line${over / 11.25 >= 1.5 ? 's' : ''}.`);
+      const over = kind === 'places' ? Keys.over(el) : (bot - b.bottom) * k; if (over > .75) out.push(`Page ${no} is ${Math.ceil(over)}pt too long: cut about ${Math.max(1, Math.round(over / 11.25))} line${over / 11.25 >= 1.5 ? 's' : ''}.`);
     }
+    if (kind === 'places' && Keys.over(el) <= .75) for (const c of el.querySelectorAll('.plc')) { const r = Keys.rect(c), m = c.closest('.pg').getBoundingClientRect(); if ((r.bottom - m.top) * k > BOTTOM + 1) out.push(`Page ${no}: “${(c.textContent.trim() || 'A key').slice(0, 30)}” runs off the foot of the map. Drag it up.`); }
     if (kind === 'row' || kind === 'nav') { let r = -Infinity; for (const c of el.children) r = Math.max(r, c.getBoundingClientRect().right); if ((r - b.right) * k > .75) out.push(kind === 'nav' ? `The contents bar on page ${no} is too wide: shorten a contents bar name.` : `The quest types on page ${no} are too wide for the page.`); }
     if (kind === 'entry') { const over = (Math.max(...[...el.querySelectorAll('[data-s]')].map(c => c.getBoundingClientRect().bottom)) - b.bottom - 10 / k) * k; if (over > .75) out.push(`“${(el.querySelector('[data-s="place"]').textContent.trim() || 'An entry').slice(0, 40)}” on page ${no} is ${Math.ceil(over)}pt too long: cut about ${Math.max(1, Math.ceil(over / 11))} line${over > 11 ? 's' : ''}.`); }
     if (kind === 'sky' && 'over' in el.dataset) out.push(`The landmark names on page ${no} are too wide together: hide or shorten one.`);
@@ -2616,7 +2642,7 @@ function typed(el) {
   if (!multi(k)) v = v.replace(/\s*\n\s*/g, ' ');
   App.edit([[App.path(App.cur) + '.' + k, v]], {typing:true});
   const p = /^places\.(\d+)\.([12])$/.exec(k); if (p) { const a = App.ix.byId[App.cur].obj.places[p[1]], c = el.parentElement.querySelector('.cm'); if (c) c.textContent = filled(a[1]) && filled(a[2]) ? ', ' : ' '; }
-  if (k.startsWith('places.')) { const pl = el.closest('.plc'); pl.classList.toggle('none', !App.ix.byId[App.cur].obj.places[+pl.dataset.place].some(filled)); }
+  if (k.startsWith('places.')) { const pl = el.closest('.plc'); const i = +pl.dataset.place, none = !App.ix.byId[App.cur].obj.places[i].some(filled); pl.classList.toggle('none', none); if (none) Keys.add = {id:App.cur, i}; }
   if (el === document.activeElement) Cut.open(el);
   clearTimeout(App.tAfter); App.tAfter = setTimeout(() => { App.after(); App.panelSync(k); }, 160);
   clearTimeout(App.tList); App.tList = setTimeout(() => App.list(), 900);
@@ -2664,7 +2690,7 @@ function wirePages() {
   P.addEventListener('pointerdown', e => { const t = e.target.closest('[data-track]'); if (!t) return; drag = {el:t, i:t.dataset.track}; t.setPointerCapture(e.pointerId); set(e); });
   P.addEventListener('pointermove', e => { if (drag) set(e); }); for (const k of ['pointerup', 'pointercancel']) P.addEventListener(k, () => drag = null);
   /* map labels can be dragged by their ring, inside the frame */
-  let mv = null; P.addEventListener('pointerdown', e => { const r = e.target.closest('[data-shift]'); if (!r) return; e.preventDefault(); const pl = r.parentElement, pg = pl.closest('.pg'), k = PW / pg.getBoundingClientRect().width, i = r.dataset.shift, was = App.ix.byId[App.cur].obj.pos[i], q = pl.getBoundingClientRect(), b = pg.getBoundingClientRect(), X = X0(+pg.dataset.page % 2 ? 'R' : 'L'); mv = {pl, k, i, was, x:e.clientX, y:e.clientY, x0:X + 3 - (q.left - b.left) * k, x1:X + TW - 60 - (q.left - b.left) * k, y0:CT + 3 - (q.top - b.top) * k, y1:BOTTOM - 20 - (q.top - b.top) * k}; r.setPointerCapture(e.pointerId); });
+  let mv = null; P.addEventListener('pointerdown', e => { const r = e.target.closest('[data-shift]'); if (!r || e.button) return; e.preventDefault(); const pl = r.parentElement, pg = pl.closest('.pg'), k = PW / pg.getBoundingClientRect().width, i = r.dataset.shift, was = App.ix.byId[App.cur].obj.pos[i], q = Keys.rect(pl), b = pg.getBoundingClientRect(), X = X0(+pg.dataset.page % 2 ? 'R' : 'L'); mv = {pl, k, i, was, x:e.clientX, y:e.clientY, x0:X + 3 - (q.left - b.left) * k, x1:Math.max(0, X + TW - 5 - (q.right - b.left) * k), y0:CT + 3 - (q.top - b.top) * k, y1:Math.max(0, BOTTOM - 5 - (q.bottom - b.top) * k)}; r.setPointerCapture(e.pointerId); });
   P.addEventListener('pointermove', e => { if (!mv) return; const lim = (v, a, z) => Math.max(a, Math.min(z, v)); mv.now = [mv.was[0] + lim((e.clientX - mv.x) * mv.k, mv.x0, mv.x1), mv.was[1] + lim((e.clientY - mv.y) * mv.k, mv.y0, mv.y1)].map(v => Math.round(v * 10) / 10); mv.pl.style.transform = `translate(${px(mv.now[0])},${px(mv.now[1])})`; });
   const drop = () => { if (mv && mv.now) { App.edit([[`${App.path(App.cur)}.pos.${mv.i}`, mv.now]]); App.after(); } mv = null; }; P.addEventListener('pointerup', drop); P.addEventListener('pointercancel', drop);
   /* a landmark's name turns it round the horizon */
@@ -2673,7 +2699,15 @@ function wirePages() {
   P.addEventListener('pointerup', () => { if (!tn) return; const {m, dx} = tn; tn = null; if (Math.abs(dx || 0) < 1) return; const l = App.ix.byId[App.cur].obj; App.edit([[App.path(App.cur) + '.marks', Skyline.change(l, m.id, {at:Skyline.turn(m.at + dx / TW * 360)})]]); App.refresh(); });
   P.addEventListener('pointercancel', () => { if (tn) { tn = null; App.pages(); } });
   P.addEventListener('dblclick', e => { const t = e.target.closest('[data-mark]'); if (t) { const x = App.ix.byId[App.cur], m = Skyline.list(x.obj).find(q => q.id === t.dataset.mark); if (!m.extra) { App.edit([[App.path(App.cur) + '.marks', Skyline.change(x.obj, m.id, {at:null})]]); App.refresh(); } } });
-  P.addEventListener('dblclick', e => { const r = e.target.closest('[data-shift]'); if (r) { App.edit([[`${App.path(App.cur)}.pos.${r.dataset.shift}`, [0, 0]]]); App.pages(); } });
+  /* double-click on empty map adds a key; a right-click on a key, or a tap with two fingers, takes it away */
+  P.addEventListener('dblclick', e => { if (Phone.on || e.target.closest('[data-shift]') || !MapKeys.blank(e.target, e.clientX, e.clientY)) return; e.preventDefault(); MapKeys.create(e.clientX, e.clientY); });
+  let touch = false; P.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true);
+  P.addEventListener('contextmenu', e => { if (touch) return; const pl = MapKeys.at(e.clientX, e.clientY, 5); if (pl) { e.preventDefault(); MapKeys.remove(+pl.dataset.place); } });
+  let two = null; const mean = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)];
+  P.addEventListener('touchstart', e => { two = e.touches.length === 2 ? {m:mean(e.touches), at:e.timeStamp} : null; }, {passive:true});
+  P.addEventListener('touchmove', e => { if (two && (e.touches.length !== 2 || mean(e.touches).some((v, i) => Math.abs(v - two.m[i]) > 12))) two = null; }, {passive:true});
+  P.addEventListener('touchend', e => { if (!two || e.touches.length) return; const q = two; two = null; if (e.timeStamp - q.at > 400) return; const pl = MapKeys.at(q.m[0], q.m[1], 24); if (pl) { e.preventDefault(); MapKeys.remove(+pl.dataset.place); } }, {passive:false});
+  P.addEventListener('focusout', e => { const pl = e.target.closest && e.target.closest('.plc'); if (pl) setTimeout(MapKeys.tidy); });
   P.addEventListener('dragover', e => { const s = e.target.closest('[data-img],[data-bookimg]'); if (s && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); $$('.drop').forEach(d => d !== s && d.classList.remove('drop')); s.classList.add('drop'); } });
   P.addEventListener('dragleave', e => { const s = e.target.closest('.drop'); if (s && !s.contains(e.relatedTarget)) s.classList.remove('drop'); });
   P.addEventListener('drop', e => { const s = e.target.closest('[data-img],[data-bookimg]'); if (!s || !e.dataTransfer.files.length) return; e.preventDefault(); s.classList.remove('drop'); placeImage(e.dataTransfer.files[0], slotPath(s)); });
@@ -2714,7 +2748,7 @@ App.panel = () => {
   const goals = title => sec('quests', title, `<div class="f"><span>How many</span>${seg('quests', l.questCount, upTo(6))}</div>${l.quests.slice(l.questCount).some(q => q.some(filled)) ? '<p class="hint">The hidden ones are kept, and come back if you raise the number.</p>' : ''}`);
   /* the boxes beside a single table, with their size as it is now */
   const roomPics = () => { const A = l.areas[0]; if (A.count !== 1 || !A.at) return ''; return [['roomArt', A.at === 'top' ? 'Picture under the table' : 'Picture above the table'], ...(A.at === 'middle' ? [['roomArt2', 'Picture under the table']] : [])].map(([k, n]) => { const b = $(`#pages [data-img="${k}"]`), g = b && b.closest('.pg'); return pic(n + (b ? `, 334 x ${Math.round(b.getBoundingClientRect().height * PW / g.getBoundingClientRect().width)}pt` : ''), k, l[k]); }).join(''); };
-  const map = title => sec('map', title, picker('Ground', 'ground', l.ground, [['city', 'City streets'], ['plain', 'Open ground'], ['art', `My map, with the ${K === 'faction' ? 'rooms' : 'places'} over it`], ['artonly', 'My map, with its own words']]) + (l.ground === 'city' ? townSet(l) : l.ground === 'plain' ? '' : pic('Map, 334 x 424pt', 'mapArt', l.mapArt)) + (l.ground === 'artonly' ? '' : `<p class="hint">Drag a ${K === 'faction' ? 'ring' : 'building'} on the map to move its words.</p>`) + `<div class="two">${DIRS.map(exit).join('')}</div>`);
+  const map = title => sec('map', title, picker('Ground', 'ground', l.ground, [['city', 'City streets'], ['plain', 'Open ground'], ['art', `My map, with the ${K === 'faction' ? 'rooms' : 'places'} over it`], ['artonly', 'My map, with its own words']]) + (l.ground === 'city' ? townSet(l) : l.ground === 'plain' ? '' : pic('Map, 334 x 424pt', 'mapArt', l.mapArt)) + (l.ground === 'artonly' ? '' : `<p class="hint">Double-click an empty part of the map to add a key. Drag its ${K === 'faction' ? 'ring' : 'building'} to move it, and right-click it to delete it. On a touch screen, double-tap to add and tap with two fingers to delete.</p>`) + `<div class="two">${DIRS.map(exit).join('')}</div>`);
   const white = `<label class="c"><input type="checkbox" data-p="titleWhite"${l.titleWhite ? ' checked' : ''}> White title over the art</label>`, notes = () => sec('notes', 'Working notes' + (filled(l.notes) ? '' : ' (none)'), field('Never printed', 'notes', l.notes, {area:16}));
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
   const skyPanel = () => { const now = ['burial', 'line', 'none'].includes(l.sky) ? l.sky : 'own', M = Skyline.list(l), G = Skyline.layers(l);
@@ -2745,6 +2779,32 @@ App.whereIs = (k, e = App.ix.byId[App.cur]) => {
 App.mark = () => {
   const w = App.editing && App.editing.id === App.cur ? App.whereIs(App.editing.k) : null, n = $('#now'); if (!n) return;
   n.innerHTML = w && w[1] ? `<b>Editing</b> ${esc(w[1])}` : ''; $$('#panel details').forEach(d => d.classList.toggle('editing', !!w && d.dataset.s === w[0]));
+};
+/* adding and deleting the keys on a map */
+const MapKeys = {
+  map() { const g = $('#pages svg.ground'); return App.prompts && g && g.dataset.ground !== 'artonly' ? g.closest('.pg') : null; },
+  at(x, y, pad) { const far = pl => { const r = Keys.rect(pl); return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); }; if (!MapKeys.map()) return null; const l = $$('#pages .plc').map(pl => [far(pl), pl]).filter(a => a[0] <= pad).sort((a, b) => a[0] - b[0]); return l.length ? l[0][1] : null; },
+  point(x, y) { const pg = MapKeys.map(); if (!pg) return null; const b = pg.getBoundingClientRect(), k = PW / b.width, X = X0(+pg.dataset.page % 2 ? 'R' : 'L'), p = [(x - b.left) * k, (y - b.top) * k]; return p[0] > X && p[0] < X + TW && p[1] > CT && p[1] < BOTTOM ? {p, X, pg, b, k} : null; },
+  blank:(t, x, y) => !!MapKeys.point(x, y) && !t.closest('[data-go]') && !MapKeys.at(x, y, 3),
+  create(x, y) {
+    const q = MapKeys.point(x, y), l = App.ix.byId[App.cur].obj, w = App.path(App.cur); if (!q) return;
+    /* of the ten, the unwritten one whose own spot is nearest */
+    const free = l.places.map((p, i) => i).filter(i => !l.places[i].some(filled)).sort((a, b) => { const d = i => Math.hypot(q.X + (i % 2 ? 168.7 : 20.85) - q.p[0], 134.6 + 79.4 * Math.floor(i / 2) - q.p[1]); return d(a) - d(b); });
+    if (!free.length) return notice('This map has ten keys, which is all it can hold. Delete one to make room.');
+    const i = free[0]; Keys.add = {id:App.cur, i}; App.pages();
+    const pl = $(`#pages [data-place="${i}"]`), pg = pl.closest('.pg'), b = pg.getBoundingClientRect(), k = PW / b.width, r = Keys.rect(pl), lim = (v, a, z) => Math.max(a, Math.min(z, v)), was = l.pos[i];
+    const to = [lim(q.p[0] - 7, q.X + 5, q.X + TW - 141), lim(q.p[1] - 7, CT + 5, BOTTOM - 62)], now = [(r.left - b.left) * k, (r.top - b.top) * k];
+    App.edit([[`${w}.pos.${i}`, to.map((v, j) => Math.round((was[j] + v - now[j]) * 10) / 10)]], {typing:true}); App.pages(); if (Phone.on) return App.focus(`places.${i}.0`); const el = $(`#pages [data-k="places.${i}.0"]`); el.focus({preventScroll:true}); caretEnd(el);
+  },
+  remove(i) {
+    const l = App.ix.byId[App.cur].obj, w = App.path(App.cur), name = l.places[i].find(filled); Keys.add = null; if (Writer.k.startsWith('places.')) Writer.close();
+    if (name) { App.edit([[`${w}.places.${i}`, ['', '', '', '', '']], [`${w}.pos.${i}`, [0, 0]]]); App.list(); notice(`${name} is deleted from the map.`, [['Undo', () => App.step('undo', 'redo', 1)]]); }
+    App.pages();
+  },
+  /* a key left with nothing in it goes, without drawing the page again under the cursor */
+  tidy() {
+    const l = App.ix.byId[App.cur].obj; for (const pl of $$('#pages .plc')) { const i = +pl.dataset.place; if (l.places[i].some(filled) || pl.contains(document.activeElement) || Writer.k.startsWith(`places.${i}.`)) continue; pl.replaceWith(document.createElement('div')); if (Keys.fresh(App.cur, i)) Keys.add = null; }
+  },
 };
 /* the streets behind the places: the same choices as in the drawn map maker */
 const Town = {
@@ -3187,7 +3247,7 @@ const DoubleTap = {
     const was = DoubleTap.last, x = e.clientX, y = e.clientY, two = was && e.timeStamp - was.at < DoubleTap.WAIT + 40 && Math.hypot(x - was.x, y - was.y) < 40;
     /* Safari opens its keyboard only during the tap itself, so there a line opens at once and a second tap closes it again */
     const now = 'ongesturestart' in window && !e.target.closest('[data-img],[data-bookimg]');
-    if (two) { clearTimeout(DoubleTap.wait); DoubleTap.last = null; e.preventDefault(); e.stopPropagation(); if (now) Writer.close(); return DoubleTap.zoom(x, y); }
+    if (two) { clearTimeout(DoubleTap.wait); DoubleTap.last = null; e.preventDefault(); e.stopPropagation(); if (now) Writer.close(); return MapKeys.blank(e.target, x, y) ? MapKeys.create(x, y) : DoubleTap.zoom(x, y); }
     if (was && was.go) { clearTimeout(DoubleTap.wait); was.go(); }
     DoubleTap.last = {x, y, at:e.timeStamp}; if (now) return;
     e.preventDefault(); e.stopPropagation(); const t = e.target;
