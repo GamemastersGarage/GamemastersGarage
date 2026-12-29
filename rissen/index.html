@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'self' https://www.gamemastersgarage.com https://api.github.com data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src 'self'; connect-src 'self' https://www.gamemastersgarage.com https://api.github.com data: blob:; base-uri 'none'; form-action 'none'">
 <title>Rissen Book Editor</title>
 <script>try{if(localStorage.getItem('rissen-dark'))document.documentElement.classList.add('dark')}catch(e){}</script>
 <style id="pagecss"></style>
@@ -41,7 +41,7 @@ fieldset{border:0;padding:0;margin:0 0 1.1rem}legend{font-weight:600;padding:0;m
 #picker{position:fixed;z-index:12;background:var(--paper);border:1px solid var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.16);max-height:17rem;overflow:auto;min-width:11rem;max-width:20rem;padding:.25rem 0}#picker [role=option]{padding:.3rem .7rem;cursor:pointer}#picker [aria-selected=true]{background:var(--desk)}#picker .g{padding:.4rem .7rem .1rem;font-size:12px;color:var(--mid);font-weight:600}#picker .add{border-top:1px solid var(--rule)}
 .ed .pick::after{content:'';position:absolute;right:4px;top:8px;border:5px solid transparent;border-top-color:#9a9a96;opacity:0;pointer-events:none}.ed [data-tr]:hover .pick::after,.ed .pick:focus::after{opacity:1}.grip{position:absolute;top:-4px;bottom:-4px;right:0;width:12px;cursor:col-resize;touch-action:none}.grip::after{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:2px solid #c9c9c4;opacity:0}.ed [data-tb]:hover .grip::after{opacity:1}
 #v-map{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;min-width:0}#maptools,#mapitem{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.5rem .9rem}#maptools{border-bottom:1px solid var(--rule)}#mapitem{min-height:3.2rem}#mapitem .hint{margin:0}#mapitem label{display:flex;align-items:center;gap:.4rem}#mapitem input:not([type=checkbox]){width:13rem}#mapitem select,#maptools select,#mapsky select{width:auto}#maptools button{display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem}#maptools i{width:.9rem;height:.9rem;border:1px solid rgba(0,0,0,.25)}#maptools [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-#mapbox{position:relative;min-height:0;min-width:0}#mapcanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px}#mapzoom{position:absolute;right:14px;bottom:14px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.16)}#mapzoom button{border-radius:0;margin-left:-1px;min-width:2.3rem}#mapsky{border-top:1px solid var(--rule);padding:.5rem 10px;overflow:hidden}#mapsky label{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem}#mapsky>div{overflow:hidden}
+#mapbox{position:relative;min-height:0;min-width:0}#mapcanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px}#mapzoom{position:absolute;right:14px;bottom:14px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.16)}#mapzoom button{border-radius:0;margin-left:-1px;min-width:2.3rem}#mapsky{border-top:1px solid var(--rule);padding:.5rem 10px;overflow:hidden}#mapsky label{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem}#mapsky>div,#mapsky .pg{overflow:visible}
 #v-check{overflow:auto;padding:1.5rem clamp(1rem,4vw,3rem)}#checklist{max-width:68rem}#checklist h2:not(:first-child){margin-top:2.2rem}#checklist ul{list-style:none;padding:0;margin:0}#checklist li{display:grid;grid-template-columns:13rem 1fr;gap:1rem;padding:.45rem 0;border-bottom:1px solid var(--rule)}.link{border:0;padding:0;background:none;text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%}#checklist th,#checklist td{text-align:left;vertical-align:top;padding:.45rem .9rem .45rem 0;border-bottom:1px solid var(--rule)}#checklist th{font-weight:600}
 #notice{position:fixed;z-index:20;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--ink);padding:.8rem 1rem;max-width:min(40rem,94vw);box-shadow:0 6px 24px rgba(0,0,0,.14);display:flex;gap:1rem;align-items:center}#notice p{margin:0}#notice div{display:flex;gap:.4rem;flex-wrap:wrap}#notice.stop{border-color:var(--bad)}
 dialog{border:1px solid var(--ink);padding:0;width:min(38rem,94vw);max-height:90vh;background:var(--paper);color:inherit;overflow:auto}dialog::backdrop{background:rgba(29,29,27,.35)}dialog header{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.1rem .3rem}dialog h2{margin:0}.body{padding:.4rem 1.1rem 1.1rem}.kinds label{display:flex;gap:.6rem;padding:.4rem 0}.kinds b{font-weight:600;display:block}.vers{list-style:none;padding:0;margin:0;max-height:14rem;overflow:auto}.vers li{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;border-bottom:1px solid var(--rule)}.ws{display:block;margin-top:.4rem}.marks{list-style:none;padding:0;margin:.5rem 0}.marks li{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2rem 1.8rem;gap:.4rem;align-items:center;margin:.3rem 0}.marks .two{grid-column:2/-1}.marks input:not([type=checkbox]){width:100%;box-sizing:border-box;padding:.35rem .4rem;border:1px solid var(--rule);border-radius:2px}strong{font-weight:600}.steps{padding-left:1.2rem}.steps li{margin:.35rem 0}a{color:inherit}input[type=password]{width:100%;padding:.4rem .5rem;border:1px solid var(--rule);border-radius:2px}
@@ -76,6 +76,8 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 /* Alex's own reminder while writing a place's description: in the empty margin beside the frame, not in the page, so it takes no room and is in no export */
 .ed[data-kind=loc] [data-k=desc]:focus{position:relative}.ed[data-kind=loc] [data-k=desc]:focus::after{content:'interactive, powder keg, knife edge';position:absolute;top:50%;right:calc(100% + 9px);writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);font:400 17px/1.2 'RB Montserrat',sans-serif;letter-spacing:0;white-space:nowrap;color:#62625c;pointer-events:none;-webkit-user-select:none;user-select:none}
 #wnote{margin:.3rem .1rem 0;font-size:12.5px;line-height:1.3;color:var(--mid);text-align:right}
+
+.hits{margin:.6rem .5rem .2rem;font-weight:600}#list mark,.found{background:#f3e08c;color:#1d1d1b}.found{outline:4px solid #f3e08c}.copyrow{margin:.6rem 0}.saves{max-height:22rem}.saves li>span{min-width:0;overflow-wrap:anywhere}.vers button{flex:none}
 </style>
 </head>
 <body data-view="pages">
@@ -91,7 +93,7 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 <button id="export" class="main" type="button">Export</button>
 </header>
 <section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><p id="wnote" hidden>interactive, powder keg, knife edge</p><div id="wnames"></div></section>
-<aside id="side" aria-label="Contents"><label><span class="vh">Find anything by name</span><input id="filter" type="search" placeholder="Find"></label><div id="list"></div><p id="total"></p><button type="button" data-dark>Dark mode</button></aside>
+<aside id="side" aria-label="Contents"><label><span class="vh">Find a name or any words</span><input id="filter" type="search" placeholder="Find names or words"></label><div id="list"></div><p id="total"></p><button type="button" data-dark>Dark mode</button></aside>
 <main id="v-pages"><div id="stagebox"><div id="pages"></div><div id="zoombox" role="group" aria-label="Zoom the pages"><button id="two" type="button" aria-pressed="false">Spread</button><button id="zout" type="button" aria-label="Zoom out">−</button><select id="zoom" aria-label="Zoom"><option value="fit">Fit width</option><option data-now hidden value=""></option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select><button id="zin" type="button" aria-label="Zoom in">+</button></div></div><aside id="panel" aria-label="Settings"></aside></main>
 <main id="v-map" hidden><div id="maptools" role="toolbar" aria-label="Map tools"></div><div id="mapitem"></div><div id="mapbox"><canvas id="mapcanvas" tabindex="0" aria-label="Map of Rissen. Arrow keys move what is chosen"></canvas><div id="mapzoom" role="group" aria-label="Zoom the map"><button type="button" data-mapzoom=".67" aria-label="Zoom out">−</button><button type="button" data-mapzoom="0">Fit</button><button type="button" data-mapzoom="1.5" aria-label="Zoom in">+</button></div></div><div id="mapsky"></div></main>
 <main id="v-lists" hidden><nav id="listnav" aria-label="Lists"></nav><div id="listbody"></div></main>
@@ -169,7 +171,9 @@ const Book = {
     for (const k of ['fauna', 'flora']) if (book[k]) { if (id === k) return k; const j = book[k].items.findIndex(x => x.id === id); if (j >= 0) return `${k}.items.${j}`; }
     return '';
   },
-  newId(name, more = []) { const b = slug(name); let id = b, n = 2; while (BACK[id] || more.includes(id) || Book.where(id)) id = b + '-' + n++; return id; },
+  /* the end is random, so that two devices that have not met never give two new things one ID */
+  newId(name, more = []) { const b = slug(name); let id; do id = `${b}-${Book.tail()}`; while (more.includes(id) || Book.where(id)); return id; },
+  tail:() => Math.random().toString(36).slice(2, 7).padEnd(5, '0'),
   /* everything that holds tables: places, factions, generators */
   tabled:(b = BOOK) => [...b.regions.flatMap(r => r.locs), ...b.factions, ...b.generators],
   /* alphabetical, with the unnamed last: [[item, its place in the data]] */
@@ -179,18 +183,18 @@ const Book = {
   /* the written parts of a place, for the counts in the list and the Check tab */
   parts(l, kind = 'loc') {
     const t = (n, vals) => ({name:n, done:vals.filter(filled).length, all:vals.length});
+    if (kind === 'entries') return [t('Names', l.items.map(x => x.name)), t('Descriptions', l.items.map(x => x.desc)), t('Drawings', l.items.map(x => x.art))].filter(x => x.all);
     const rows = r => r.flat(), cells = Book.cells(l);
     const tabs = Book.tabs(l).map(t => ({...t, name:Book.tabName(l, t)}));
     const area = a => tabs.filter(t => t.a === a).map(t => t_(t.name, cells.filter(c => c.a === t.a && c.t === t.t).map(c => c.v))), t_ = t;
     if (kind === 'gen') return tabs.map(x => t_(l.pages > 1 ? `Page ${x.a + 1}, ${x.name}` : x.name, cells.filter(c => c.a === x.a && c.t === x.t).map(c => c.v)));
-    if (kind === 'entries') return [t('Names', l.items.map(x => x.name)), t('Descriptions', l.items.map(x => x.desc)), t('Drawings', l.items.map(x => x.art))];
     if (kind === 'faction') return [t('Description', [l.desc]), t('Goals', l.quests.slice(0, l.questCount).flatMap(q => [q[0], q[1]])), t('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap(r => r.who.slice(0, r.n).flat())), ...area(0), t('Headquarters', l.places.flatMap(r => [r[0], r[3], r[4]])), t('Items', l.items.length ? l.items.flatMap(x => [x.name, x.desc]) : [''])];
     return [
       t('Tagline', [l.tagline]), t('Description', [l.desc]), t('Types of quest', l.quests.slice(0, l.questCount).flatMap(q => [q[0], q[1]])), t('Senses', l.senses),
       ...area(0), t('Places on the map', rows(l.places)), ...area(1), ...(l.foot === 'art' ? [t('Picture under the tables', [l.footArt])] : [t('Cries', l.cries)]),
     ];
   },
-  progress(l, kind) { const p = Book.parts(l, kind); return p.reduce((s, x) => s + x.done / x.all, 0) / p.length; },
+  progress(l, kind) { const p = Book.parts(l, kind); return p.reduce((s, x) => s + x.done / x.all, 0) / (p.length || 1); },
   /* ---------- tables ----------
      A place has two table areas (second and fourth page), a faction one (second page), a generator one on each of its pages.
      An area holds one or two tables. Each table has its own die (d4 to d20) and keeps 20 rows x 4 columns,
@@ -281,6 +285,8 @@ function download(name, data, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type:type || 'application/octet-stream'}));
   a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
+/* where a caret at n in one text belongs in another: words added or taken away before it move it along */
+function shifted(a, b, n) { if (a === b || a.slice(0, n) === b.slice(0, n)) return Math.min(n, b.length); const tail = a.length - n; return a.slice(n) === b.slice(Math.max(0, b.length - tail)) ? b.length - tail : Math.min(n, b.length); }
 const tick = () => new Promise(r => setTimeout(r, 0));
 
 /* ---------- SVG shapes as plain cubic paths: one route for the screen, the PDF and the IDML ---------- */
@@ -843,7 +849,7 @@ function wireMap() {
   App.map = () => MapTab.show();
   const C = $('#mapcanvas'), down = new Map(); let act = null, pinch = null;
   const spot = e => { const r = C.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, land = (x, y) => { const v = MapTab.view; return [(x - v.x) / v.k, (y - v.y) / v.k]; }, on = ([x, y]) => x >= 0 && y >= 0 && x <= Land.WIDE && y <= Land.TALL;
-  const newId = (L, stem) => { let n = 1; while (L.some(x => x.id === `${stem}-${n}`)) n++; return `${stem}-${n}`; };
+  const newId = (L, stem) => { let id; do id = `${stem}-${Book.tail()}`; while (L.some(x => x.id === id)); return id; };
   /* paint every hex between the last point and this one, so a quick stroke leaves no gaps */
   const dab = (a, b) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 20)); for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; if (!on(p)) continue; const [q, r] = Land.hex(...p), [cx, cy] = Land.centre(q, r), far = MapTab.size * Land.W + 2; for (let R = Math.max(0, r - 2); R <= Math.min(Land.ROWS - 1, r + 2); R++) for (let c = Math.max(0, q - 3); c <= Math.min(Land.COLS - 1, q + 3); c++) { const [x, y] = Land.centre(c, R); if (Math.hypot(x - cx, y - cy) <= far) MapTab.wet[R] = MapTab.wet[R].slice(0, c) + MapTab.tool + MapTab.wet[R].slice(c + 1); } } };
   const trace = (a, b) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 15)), T = MapTab.wetline.pts; for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; if (!on(p)) continue; const h = Land.hex(...p), z = T[T.length - 1]; if (z && z[0] === h[0] && z[1] === h[1]) continue; const y = T[T.length - 2]; if (y && y[0] === h[0] && y[1] === h[1]) T.pop(); else T.push(h); } };
@@ -1556,8 +1562,15 @@ const Collect = (() => {
     await Promise.all([...host.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
     pgs.forEach(p => drawGround(p, e.obj)); if (e.kind === 'gen') alignTables(pgs); return pgs;
   }
+  /* what does not fit, measured on the pages as they print: the grey prompts on the screen take room that the book does not need */
+  let own = null;
+  function warnings(ix, e) {
+    if (!own) { own = document.createElement('div'); own.className = 'stage'; own.setAttribute('aria-hidden', 'true'); own.inert = true; document.body.append(own); }
+    own.innerHTML = Array.from({length:e.pages}, (_, i) => Page(ix, e, i, {edit:false})).join(''); const pgs = [...own.querySelectorAll('.pg')], by = {};
+    if (e.kind === 'gen') alignTables(pgs); pgs.forEach(p => by[p.dataset.page] = checkPage(p)); own.innerHTML = ''; return by;
+  }
   const clear = () => { if (host) host.innerHTML = ''; };
-  return {page, set, clear, ascent, face, words};
+  return {page, set, clear, warnings, ascent, face, words};
 })();
 async function fontsReady() { await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready; }
 
@@ -2133,7 +2146,7 @@ const Online = {
   async start() {
     const c = await DB.get('github').catch(() => null); if (!c || !c.key) { if (!BOOK.regions.length) Online.setup(); return; }
     Object.assign(Online, {repo:c.repo, key:c.key, branch:c.branch}); const k = await DB.get('online').catch(() => null);
-    Online.recall(k); Online.go();
+    Online.away = await DB.get('away').catch(() => null) || null; Online.recall(k); Online.go();
   },
   /* carry on from the last version this device and the repository agreed on, so words written since then still count as changes */
   recall(k) { const same = k && k.repo === Online.repo && k.base[ROOT]; Object.assign(Online, same ? {head:k.head, root:k.root, tree:k.tree, base:k.base, S:{...k.base}, old:new Set([k.head])} : {head:'', root:'', tree:{}, base:{}, S:{}, old:new Set()}); },
@@ -2153,19 +2166,20 @@ const Online = {
     } catch (e) { Object.assign(Online, was); throw e instanceof Error ? e : new Error({0:'GitHub could not be reached. Check your connection.', 401:'GitHub does not accept that key. Copy it again, all of it.', 403:'The key is not allowed to open that repository.', 404:'No repository of that name is open to this key. Check the name, and that you chose it when you made the key.'}[e.code] || 'GitHub answered: ' + e.message); }
     await DB.set('github', {repo, key, branch:Online.branch}); Online.recall(await DB.get('online').catch(() => null)); await Online.go();
   },
-  async leave() { clearTimeout(Online.t); Object.assign(Online, {repo:'', key:'', state:'', error:'', base:{}, S:{}, first:null, todo:false}); await DB.del('github'); App.status(); },
+  async leave() { clearTimeout(Online.t); Object.assign(Online, {repo:'', key:'', state:'', error:'', base:{}, S:{}, first:null, todo:false, away:null}); await DB.del('github'); await DB.del('away'); App.status(); },
   changed() { if (!Online.on) return; Online.todo = true; clearTimeout(Online.t); Online.since = Online.since || Date.now(); Online.t = setTimeout(Online.sync, Math.max(500, Math.min(6000, Online.since + 45000 - Date.now()))); },
   async sync() {
     if (!Online.on || App.blocked || Online.hold) return; if (Online.busy) { Online.again = true; return; }
     Online.busy = true; clearTimeout(Online.t); App.status(); let tries = 0;
     try {
-      do { Online.again = false; await Online.fetch(); await Online.pull(); Online.since = 0; Online.todo = false; if (!await Online.push()) { Online.again = true; if (++tries > 5) throw {code:409}; } } while (Online.again);
-      Online.state = 'on'; Online.error = ''; Online.wait = 0; await Online.pictures();
+      do { Online.again = false; await Online.fetch(); await Online.returning(); await Online.pull(); Online.since = 0; Online.todo = false; if (!await Online.push()) { Online.again = true; if (++tries > 5) throw {code:409}; } } while (Online.again);
+      Online.state = 'on'; Online.error = ''; Online.wait = 0; await Online.returned(); await Online.pictures();
     } catch (e) {
       if (!Online.on) return; Online.todo = true;
       if (e && e.code === 'later') { Online.state = 'off'; Online.hold = true; Online.error = 'Not online yet: choose what to keep'; return notice('Your changes here are safe, but they don’t go online until you choose what to keep.', [['Choose now', Online.choose]], 'stop'); }
       console.warn('online', e && e.code, e && e.message); Online.state = 'off';
-      Online.error = {401:'GitHub no longer accepts the key', 404:'The repository cannot be found'}[e && e.code] || 'Kept on this device, not online yet'; Online.wait = Math.min(120000, (Online.wait || 4000) * 2); Online.t = setTimeout(Online.sync, Online.wait);
+      if (e && e.code === 0 && !Online.away) { Online.away = {t:Date.now()}; DB.set('away', Online.away).catch(() => {}); }
+      Online.error = {0:'Offline: saved here, not online yet', 401:'GitHub no longer accepts the key', 404:'The repository cannot be found'}[e && e.code] || 'Kept on this device, not online yet'; Online.wait = Math.min(120000, (Online.wait || 4000) * 2); Online.t = setTimeout(Online.sync, Online.wait);
     } finally { Online.busy = false; App.status(); }
   },
   text:async sha => { const b = await Online.api('/git/blobs/' + sha); return new Uint8Array(b64bytes(b.content.replace(/\s/g, ''))); },
@@ -2173,10 +2187,14 @@ const Online = {
   async fetch() {
     let head; try { head = (await Online.api('/git/ref/heads/' + Online.branch)).object.sha; } catch (e) { if (e.code === 409 || (e.code === 404 && !Online.head)) return; throw e; }
     if (head === Online.head || Online.old.has(head)) return;
+    const r = await Online.read(head); Online.old.add(head); Object.assign(Online, r, {head});
+  },
+  /* the whole book as one save has it. Files that are the same as now are not fetched again */
+  async read(head) {
     const top = await Online.api('/git/commits/' + head), root = top.tree.sha, t = await Online.api(`/git/trees/${root}?recursive=1`), tree = Object.fromEntries(t.tree.filter(x => x.type === 'blob').map(x => [x.path, x.sha])), S = {}, get = [];
     for (const [path, sha] of Object.entries(tree)) { const m = /^book\/(.+)\.json$/.exec(path); if (!m) continue; if (Online.tree[path] === sha && Online.S[m[1]]) S[m[1]] = Online.S[m[1]]; else get.push([m[1], sha]); }
     let n = 0; await Promise.all(Array.from({length:8}, async () => { while (n < get.length) { const [id, sha] = get[n++]; S[id] = canon(JSON.parse(fflate.strFromU8(await Online.text(sha)))); } }));
-    Online.old.add(head); Object.assign(Online, {S, tree, head, root, at:top.committer && Date.parse(top.committer.date) || 0});
+    return {S, tree, root, at:top.committer && Date.parse(top.committer.date) || 0};
   },
   async pull() {
     const S = Online.S; if (!S[ROOT]) return; const read = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.parse(v)])), had = Object.keys(S).some(id => S[id] !== Online.base[id]) ? Object.fromEntries(Object.entries(Merge.tidy(read(Online.first || Online.base))).map(([k, v]) => [k, canon(v)])) : {}; const mine = splitBook(BOOK), out = {}, got = []; let clash = 0;
@@ -2194,7 +2212,7 @@ const Online = {
     const whole = joinBook(out); if (!whole) throw {code:-1, message:'a file is missing from the online book'};
     if (got.length) {
       if (Online.first && App.rev > 1) await App.version('before opening the online book');
-      BOOK = Book.normalize(clone(whole)); App.undo = []; App.redo = []; App.dirty = true; App.save();
+      const was = BOOK; BOOK = Book.normalize(clone(whole)); App.rebase(was); App.dirty = true; App.save();
       const shown = App.ix.byId[App.cur]; App.ix = Book.index(); if (App.view === 'lists') App.lists(); else if (App.view === 'map') App.map(); else if (got.includes(ROOT) || got.includes(App.cur) || !shown || shown.kind === 'region') App.refresh(); else App.list(); App.buttons();
     }
     Online.base = {...S}; Online.first = null; await Online.keep();
@@ -2227,6 +2245,29 @@ const Online = {
     for (const [path, sha] of Object.entries(Online.tree)) { const m = /^images\/((img-[^.]+)\..+)$/.exec(path); if (!m || IMAGES.has(m[2]) || Online.failed.has(m[2]) || !text.includes(`"${m[2]}"`)) continue; try { await restoreImage(m[1], new Blob([await Online.text(sha)])); got = true; } catch (e) { if (e && e.code === 0) throw e; Online.failed.add(m[2]); console.warn('picture', path, e); } }
     if (got) App.refresh();
   },
+  /* ---------- working without internet ----------
+     What has not gone online is always the difference from the last version both sides had, so nothing has to be remembered while away. */
+  unsent() { if (!Online.on || !Online.base[ROOT]) return null; const read = Object.fromEntries(Object.entries(Online.base).map(([k, v]) => [k, JSON.parse(v)])), from = Merge.tidy(read), to = splitBook(BOOK), l = Merge.list(from, to, [to, from], new Set()), extra = Merge.whole(from, to); return {n:l.n + extra.n, html:extra.html + l.html}; },
+  pending() { const u = Online.unsent(); return u && u.n ? `<details class="copyrow" open><summary>${u.n === 1 ? 'One change here is' : u.n + ' changes here are'} not online yet</summary>${u.html}<div class="row"><button type="button" data-a="copy">Download a copy of this work</button></div></details>` : ''; },
+  /* the book with its pictures, as a file the editor can open again */
+  async copy(book = BOOK, t = Date.now()) { const s = JSON.stringify(book), z = {'rissen-book.json':JSON.stringify(book, null, 1)}; for (const i of IMAGES.values()) if (s.includes(`"${i.id}"`)) z[`images/${i.id}.${Images.ext(i)}`] = i.blob; const d = new Date(t), p = n => String(n).padStart(2, '0'); download(`Rissen_Offline_Copy_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`, await zipFiles(z), 'application/zip'); },
+  /* the internet is back. Before anything is joined, the book as it was written offline is kept as a version of its own */
+  async returning() {
+    if (!Online.away || Online.trip) return; const u = Online.unsent(); if (!u || !u.n) { Online.trip = {n:0}; return; }
+    Online.trip = {...u, book:clone(BOOK), before:clone(splitBook(BOOK)), from:Online.away.t, t:Date.now()}; await App.version('your offline work, before it went online');
+  },
+  async returned() {
+    const w = Online.trip; if (!w || !Online.away) return; Online.trip = null; Online.away = null; await DB.del('away').catch(() => {}); if (!w.n) return;
+    const now = splitBook(BOOK), came = Merge.list(w.before, now, [now, w.before], new Set()), extra = Merge.whole(w.before, now); w.came = {n:came.n + extra.n, html:extra.html + came.html};
+    /* a blink of the connection while typing is not worth a word */
+    if (w.t - w.from < 60000 && !w.came.n) return;
+    notice(`Back online. ${w.n === 1 ? 'The change' : `The ${w.n} changes`} you made offline ${w.n === 1 ? 'is' : 'are'} online now${w.came.n ? ', joined with changes from your other device' : ''}.`, [['See what changed', () => Online.report(w)]]);
+  },
+  report(w) {
+    dialog('Back online', `<h3>What you changed offline</h3><p class="hint">Since ${esc(Merge.when(w.from))}</p>${w.html}${w.came.n ? `<h3>What came in from your other device</h3>${w.came.html}` : '<p>Nothing had changed on your other devices.</p>'}<p>The book as you wrote it offline is also kept under Saving, Earlier versions.</p><div class="row end"><button type="button" data-a="copy">Download a copy of my offline work</button></div>`, d => { d.oninput = null; d.onclick = e => { if (e.target.closest('[data-a=copy]')) Online.copy(w.book, w.t); }; });
+  },
+  /* closing now would leave the last words on this device only. Without internet there is nothing to wait for */
+  leaving:() => Online.on && Online.todo && !Online.hold && !App.blocked && !Online.error && navigator.onLine,
   /* words for the saving button, or nothing when the book is only in this browser */
   status() { if (!Online.on) return null; if (Online.error) return [Online.error, true]; if (Online.state === 'connecting') return ['Connecting']; return [App.dirty || Online.busy || Online.todo ? 'Saving' : 'Saved online']; },
   setup() {
@@ -2248,7 +2289,7 @@ const Online = {
 /* look for changes from the other device on coming back to the page, and every half minute while it is open */
 function wireOnline() {
   const look = () => { if (Online.on && !document.hidden && !Online.busy) Online.sync(); };
-  document.addEventListener('visibilitychange', () => { if (!Online.on) return; if (!document.hidden) look(); else if (Online.todo) Online.sync(); }); addEventListener('focus', look); addEventListener('online', look); setInterval(() => { if (!Online.todo) look(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!Online.on) return; if (!document.hidden) look(); else if (Online.todo) Online.sync(); }); addEventListener('focus', look); addEventListener('online', look); addEventListener('offline', look); setInterval(() => { if (!Online.todo) look(); }, 30000);
 }
 
 /* ---------- two sets of changes to one book: from another window here, or from another device ----------
@@ -2283,6 +2324,8 @@ const Merge = {
     const L = [...by.values()], one = c => `<li><b>${esc(c.where)}</b>, <span>${esc(c.what)}</span>${c.x || c.y ? `<p>${c.x ? `<del>${esc(c.x)}</del> ` : ''}${c.y ? `<ins>${esc(c.y)}</ins>` : '<em>removed</em>'}</p>` : ''}</li>`;
     return {n:L.length, html:`<ul class="changes">${L.slice(0, 5).map(one).join('')}</ul>${L.length > 5 ? `<details><summary>${L.length - 5} more</summary><ul class="changes">${L.slice(5, 200).map(one).join('')}</ul></details>` : ''}`};
   },
+  /* whole pages that are new, or gone */
+  whole(from, to) { const L = [...Object.keys(to).filter(k => !from[k]).map(k => [Merge.place(k, [to]), 'new page']), ...Object.keys(from).filter(k => !to[k]).map(k => [Merge.place(k, [from]), 'removed'])]; return {n:L.length, html:L.length ? `<ul class="changes">${L.map(([a, b]) => `<li><b>${esc(a)}</b>, ${b}</li>`).join('')}</ul>` : ''}; },
   /* join file by file. pick is asked about each thing both sides changed, and answers with the one to keep */
   parts(base, mine, theirs, pick) { const out = {}; for (const id of new Set([...Object.keys(theirs), ...Object.keys(mine)])) out[id] = !theirs[id] ? mine[id] : !mine[id] ? theirs[id] : merge3(base[id], mine[id], theirs[id], undefined, (p, b, m, t) => pick(id, p, b, m, t), ''); return out; },
   /* files as this version of the editor writes them, so that tidying an older book is not taken for a change by its writer */
@@ -2322,6 +2365,55 @@ const Merge = {
   },
 };
 
+/* ---------- going back ----------
+   Versions kept in this browser are packed small, so many fit: every one of the last two days, one an hour for a month, one a day for a year.
+   With the book online, every save it ever had can be looked at too. */
+const History = {
+  pack:b => fflate.zlibSync(fflate.strToU8(JSON.stringify(b)), {level:6}),
+  open:v => Book.normalize(v.book ? clone(v.book) : JSON.parse(fflate.strFromU8(fflate.unzlibSync(v.z)))),
+  when:t => new Date(t).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}),
+  /* the ones that can go. Those with a reason, such as offline work, stay four months whatever else was kept that hour */
+  old(vs, now = Date.now()) {
+    let n = 0; const out = [], had = new Set(), H = 3600000; vs = [...vs].sort((a, b) => b.t - a.t);
+    vs.forEach(v => { const age = now - v.t; if (n > 900 || age > 400 * 24 * H) return out.push(v.t); if (age < 48 * H || (v.why && age < 120 * 24 * H)) return n++; const k = age < 30 * 24 * H ? 'h' + Math.floor(v.t / H) : 'd' + new Date(v.t).toDateString(); if (had.has(k)) return out.push(v.t); had.add(k); n++; });
+    return out;
+  },
+  /* what a book from before has that this one does not, and the choice of bringing back all of it or one page */
+  look(book, when, back) {
+    const now = splitBook(BOOK), old = splitBook(book), sides = [now, old], ids = [...new Set([...Object.keys(old), ...Object.keys(now)])].filter(k => canon(old[k]) !== canon(now[k])), l = Merge.list(now, old, sides, new Set()), w = Merge.whole(now, old), one = ids.filter(k => old[k] && (now[k] || BOOK.factions.concat(BOOK.generators).every(x => x.id !== k)));
+    dialog(`The book on ${when}`, ids.length ? `<p>Going back would change this: what is there now is crossed out, what was there then is in bold.</p>${w.html}${l.html}<div class="row end"><button type="button" class="main" data-h="all">Go back to this whole book</button></div><h3>Or bring back one page only</h3><div class="row"><select id="hone" aria-label="Page">${one.map(k => `<option value="${esc(k)}">${esc(k === ROOT ? 'Map, lists and book settings' : Merge.place(k, [old]))}</option>`).join('')}</select><button type="button" data-h="one">Bring back this page</button></div><p class="hint">The book as it is now is kept under Earlier versions first, so you can come forward again.</p><div class="row"><button type="button" data-h="copy">Download this version</button><button type="button" data-h="back">Back to the list</button></div>` : '<p>It is the same as the book you have open.</p><div class="row"><button type="button" data-h="back">Back to the list</button></div>', d => {
+      d.oninput = null; d.onclick = async e => {
+        const b = e.target.closest('[data-h]'); if (!b) return; const h = b.dataset.h; if (h === 'back') return back(); if (h === 'copy') return Online.copy(book); b.disabled = true; await App.version('before going back');
+        if (h === 'all') { loadBook(clone(book)); return notice(`The book is as it was on ${when}.`); }
+        const k = $('#hone', d).value, part = clone(old[k]), at = App.path(k), kind = book.factions.some(x => x.id === k) ? 'factions' : 'generators';
+        App.edit(k === ROOT ? Object.keys(part).filter(q => !['regions', ...JOINS].includes(q)).map(q => [q, part[q]]) : at ? [[at, part]] : [[kind, [...clone(BOOK[kind]), part]]]); d.close(); App.ix = Book.index();
+        const name = k === ROOT ? 'The map, lists and book settings are' : Merge.place(k, [old]) + ' is'; if (App.ix.byId[k]) App.go(k); else App.refresh(); if (App.view === 'map') App.map(); if (App.view === 'lists') App.lists(); notice(`${name} as on ${when}. Nothing else changed.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
+      };
+    });
+  },
+  /* the saves on GitHub, newest first, for the whole book or one page */
+  async saves(id = '') {
+    let page = 0, all = []; const opts = App.ix.list.map(e => [e.kind === 'region' ? ROOT : e.id, e.name]).filter(([k]) => k !== ROOT);
+    dialog('Every online save', `<label class="f"><span>Show saves of</span><select id="hof"><option value="">The whole book</option>${opts.map(([k, n]) => `<option value="${esc(k)}"${k === id ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label><ul class="vers saves"></ul><p id="hsay" role="status"></p><div class="row"><button type="button" data-s="more">Show older ones</button><button type="button" data-s="back">Back to Saving</button></div>`, d => {
+      const say = t => { const p = $('#hsay', d); if (p) p.textContent = t; }, fail = e => say(e && e.code === 0 ? 'This needs internet. The versions kept on this device are under Saving.' : 'GitHub did not answer. Try again in a moment.');
+      const more = async () => { const b = $('[data-s=more]', d); b.disabled = true; say('Looking.'); try { const got = await Online.api(`/commits?sha=${encodeURIComponent(Online.branch)}&path=${encodeURIComponent(id ? `book/${id}.json` : 'book')}&per_page=40&page=${++page}`); if (!b.isConnected) return; all.push(...got); $('.saves', d).innerHTML = all.map((c, i) => `<li><span>${History.when(c.commit.committer.date)}, ${esc(c.commit.message.split('\n')[0].slice(0, 80))}</span><button type="button" data-c="${i}">Look</button></li>`).join(''); say(all.length ? '' : 'No saves yet.'); b.hidden = got.length < 40; b.disabled = false; } catch (e) { page--; b.disabled = false; fail(e); } };
+      d.oninput = null; d.onchange = e => { if (e.target.id === 'hof') { d.onchange = null; History.saves(e.target.value); } };
+      d.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'more') return more(); if (b.dataset.s === 'back') { d.onchange = null; return saveDialog(); }
+        if (b.dataset.c) { b.disabled = true; say('Opening it.'); try { const c = all[+b.dataset.c], r = await Online.read(c.sha), book = joinBook(Object.fromEntries(Object.entries(r.S).map(([k, v]) => [k, JSON.parse(v)]))); if (!b.isConnected) return; if (!book) throw {}; d.onchange = null; History.look(Book.normalize(book), History.when(c.commit.committer.date), () => History.saves(id)); } catch (x) { b.disabled = false; fail(x); } }
+      };
+      more();
+    });
+  },
+};
+/* ---------- opening without internet: the browser keeps a copy of the editor itself. See src/sw.js ---------- */
+const Offline = {
+  /* only on the website, where the editor is the page of a folder */
+  can:() => 'serviceWorker' in navigator && isSecureContext && /^http/.test(location.protocol) && location.pathname.endsWith('/'),
+  start() { if (Offline.can()) navigator.serviceWorker.register('sw.js').catch(e => console.warn('offline', e)); },
+  async ready() { try { return Offline.can() && !!await caches.match(new URL('./', location.href).href); } catch (e) { return false; } },
+};
+
 /* ---------- the editor ---------- */
 const App = {
   cur:'', view:'pages', zoom:'fit', prompts:true, rev:0, dirty:false, blocked:false, undo:[], redo:[], ix:null, openR:new Set(), editing:null,
@@ -2342,6 +2434,15 @@ const App = {
     App.changed(); App.ix = Book.index(); if (App.ix.byId[h.id]) App.cur = h.id; App.refresh(); if (App.view === 'lists') App.lists(); if (App.view === 'map') App.map();
     const base = App.path(App.cur) + '.', p = h.ch[0][0]; if (p.startsWith(base)) { const f = $(`#pages [data-k="${p.slice(base.length)}"]`); if (f) { f.focus({preventScroll:true}); f.scrollIntoView({block:'nearest'}); caretEnd(f); } }
   },
+  /* words have come in from another device: what can still be undone stays, what they changed cannot be. Both books are stepped back together and compared */
+  rebase(was) {
+    const ids = (o, p) => { let s = ''; for (const k of p.split('.')) { o = o == null ? o : o[k]; if (o && o.id) s += '/' + o.id; } return s; };
+    for (const [stack, now, then] of [['undo', 2, 1], ['redo', 1, 2]]) {
+      const a = clone(was), b = clone(BOOK), keep = [];
+      try { for (let i = App[stack].length - 1; i >= 0; i--) { const h = App[stack][i], fits = h.ch.every(c => ids(a, c[0]) === ids(b, c[0]) && canon(Book.get(a, c[0])) === canon(Book.get(b, c[0]))), go = o => (then === 1 ? [...h.ch].reverse() : h.ch).forEach(c => Book.set(o, c[0], clone(c[then] ?? ''))); go(a); if (fits) { go(b); keep.unshift(h); } } } catch (e) { console.warn('undo', e); }
+      App[stack] = keep;
+    }
+  },
   changed() { App.dirty = true; App.at = Date.now(); App.buttons(); clearTimeout(App.tSave); App.tSave = setTimeout(App.save, 500); clearTimeout(App.tFolder); App.tFolder = setTimeout(App.toFolder, 2500); Online.changed(); App.status(); },
 
   async save() {
@@ -2354,7 +2455,7 @@ const App = {
     } catch (e) { App.dirty = true; App.saveError = 'This browser could not save the book: ' + e.message + '. Use Export, Everything, to keep your work.'; }
     App.status();
   },
-  async version(why, book = BOOK) { App.lastVersion = Date.now(); await DB.putVersion({t:Date.now(), why, book:clone(book)}); const v = await DB.versions(); v.sort((a, b) => a.t - b.t); for (const x of v.slice(0, Math.max(0, v.length - 40))) await DB.delVersion(x.t); },
+  async version(why, book = BOOK) { const t = Math.max(Date.now(), (App.lastVersion || 0) + 1); App.lastVersion = t; await DB.putVersion({t, why, z:History.pack(book)}); for (const x of History.old(await DB.versions())) await DB.delVersion(x); return t; },
   async toFolder(force) {
     if (App.blocked || !Folder.ready) return; const was = Folder.outside.length; App.folderBusy = true; App.status(); await Folder.save(force === true); App.folderBusy = false; App.status();
     if (Folder.outside.length && !was) App.outside();
@@ -2377,11 +2478,11 @@ const App = {
   /* which spread is at the top of the window, and how far down it: the next place opens at the same part (Alex, 22 Dec) */
   part() { const P = $('#pages'), t = P.getBoundingClientRect().top, S = $$('#pages .sheet'); let i = S.findIndex(s => s.getBoundingClientRect().bottom > t + 1); if (i < 0) i = S.length - 1; if (i < 0 || P.scrollTop < 2) return null; const r = S[i].getBoundingClientRect(); return {i, y:(t - r.top) / r.height, x:P.scrollLeft}; },
   toPart(a) { const P = $('#pages'), S = $$('#pages .sheet'); if (!a || !S.length) { P.scrollTop = 0; return; } const r = S[Math.min(a.i, S.length - 1)].getBoundingClientRect(); P.scrollTop += r.top - P.getBoundingClientRect().top + a.y * r.height; P.scrollLeft = a.x; },
-  go(id) { if (!App.ix.byId[id]) return; Writer.close(); const was = App.ix.byId[App.cur], part = App.view === 'pages' && was && was.kind === App.ix.byId[id].kind ? App.part() : null; App.cur = id; try { localStorage.setItem('rissen-last', id); } catch (e) {} if (App.view !== 'pages') App.show('pages'); else App.refresh(); App.toPart(part); document.body.classList.remove('list-open'); const a = $(`#list [data-id="${id}"]`); if (a) (a.closest('details').open ? a : a.closest('details')).scrollIntoView({block:'nearest'}); },
+  go(id) { if (!App.ix.byId[id]) return; Writer.close(); const was = App.ix.byId[App.cur], part = App.view === 'pages' && was && was.kind === App.ix.byId[id].kind ? App.part() : null; App.cur = id; try { localStorage.setItem('rissen-last', id); } catch (e) {} if (App.view !== 'pages') App.show('pages'); else App.refresh(); App.toPart(part); document.body.classList.remove('list-open'); const a = $(`#list details [data-id="${id}"]`); if (a) (a.closest('details').open ? a : a.closest('details')).scrollIntoView({block:'nearest'}); },
   settings(on) { document.body.classList.toggle('panel-open', on); $$('.tabs button').forEach(b => b.setAttribute('aria-selected', on ? 'settings' in b.dataset : b.dataset.view === App.view)); },
   show(v) { Writer.close(); App.view = v; App.settings(false); for (const k of ['pages', 'map', 'lists', 'check']) $('#v-' + k).hidden = k !== v; document.body.dataset.view = v; if (v === 'pages') App.refresh(); if (v === 'lists') App.lists(); if (v === 'check') App.check(); if (v === 'map') App.map(); },
   /* redraw, and leave the caret where it was */
-  refresh() { const f = document.activeElement && document.activeElement.closest('#pages [data-k]'), k = f && f.dataset.k; App.redraw(); if (k) { const n = $(`#pages [data-k="${k}"]`); if (n) { n.focus({preventScroll:true}); caretEnd(n); } } },
+  refresh() { const f = document.activeElement && document.activeElement.closest('#pages [data-k]'), k = f && f.dataset.k, was = k && f.textContent, at = k && caretAt(f); App.redraw(); if (k) { const n = $(`#pages [data-k="${k}"]`); if (n) { n.focus({preventScroll:true}); caretTo(n, shifted(was, n.textContent, at)); } } },
   redraw() { App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; App.list(); App.pages(); App.panel(); App.buttons(); },
   list() {
     const q = slug($('#filter').value || '-').replace('untitled', '');
@@ -2398,8 +2499,29 @@ const App = {
       if (q && !rows.join('')) return '';
       return `<details data-r="${g.id}"${q || App.openR.has(g.id) ? ' open' : ''}><summary${here ? ' class="here"' : ''}>${g.name}<small>${first}</small></summary>${rows.join('')}<button type="button" class="new" data-new="${g.id}">New ${g.one}</button></details>`;
     }).join('');
-    $('#list').innerHTML = places + (places && back ? '<hr>' : '') + back || '<p class="none">Nothing has that name.</p>';
+    const words = App.found($('#filter').value.trim());
+    $('#list').innerHTML = places + (places && back ? '<hr>' : '') + back + (words && (places || back) ? '<hr>' : '') + words || '<p class="none">Nothing in the book has that in it.</p>';
     const all = App.ix.list.filter(e => e.kind === 'loc').map(e => e.obj); $('#total').textContent = `${all.filter(l => l.status === 'Final').length} of ${all.length} places final. ${Math.round(all.reduce((s, l) => s + Book.progress(l), 0) / (all.length || 1) * 100)}% written.`;
+  },
+  /* every line you can read on a page, or beside it, with what it is called */
+  lines(e) {
+    const l = e.obj, out = [], put = (k, v) => { if (typeof v === 'string' && filled(v)) out.push([k, v]); };
+    for (const k of ['title', 'suffix', 'tagline', 'desc', 'intro', 'oneLine', 'notes']) put(k, l[k]);
+    (l.quests || []).slice(0, l.questCount).forEach((q, i) => { put(`quests.${i}.0`, q[0]); put(`quests.${i}.1`, q[1]); }); for (const k of ['senses', ...(l.foot === 'art' ? [] : ['cries'])]) (l[k] || []).forEach((v, i) => put(`${k}.${i}`, v));
+    (l.places || []).forEach((r, i) => r.forEach((v, j) => { if (e.kind !== 'faction' || [0, 3, 4].includes(j)) put(`places.${i}.${j}`, v); })); (l.ranks || []).slice(0, l.rankCount).forEach((r, i) => r.who.slice(0, r.n).forEach((w, j) => w.forEach((v, c) => put(`ranks.${i}.who.${j}.${c}`, v))));
+    if (l.areas) { for (const t of Book.tabs(l)) { put(t.base + 'title', t.tab.title); t.tab.heads.slice(0, t.tab.cols).forEach((h, i) => put(`${t.base}heads.${i}`, h)); } for (const c of Book.cells(l)) put(c.k, c.v); }
+    (l.items || []).forEach((x, i) => { put(`items.${i}.name`, x.name); put(`items.${i}.desc`, x.desc); }); return out;
+  },
+  found(q) {
+    if (q.length < 2) return ''; q = q.toLowerCase(); const all = [];
+    for (const e of App.ix.list) for (const [k, v] of App.lines(e)) { const i = v.toLowerCase().indexOf(q); if (i >= 0) all.push([e, k, v, i]); } if (!all.length) return '';
+    const cut = (v, i) => { let a = Math.max(0, i - 22); while (a > 0 && /\S/.test(v[a - 1])) a--; const z = i + q.length; return `${a ? '…' : ''}${esc(v.slice(a, i))}<mark>${esc(v.slice(i, z))}</mark>${esc(v.slice(z, z + 40))}${v.length > z + 40 ? '…' : ''}`; };
+    return `<p class="hits">In the words: ${all.length}${all.length > 80 ? ', first 80 shown' : ''}</p>` + all.slice(0, 80).map(([e, k, v, i]) => `<button data-id="${esc(e.id)}" data-line="${k}"><span>${esc(e.name)}<em>${cut(v, i)}</em></span><small>${e.page}</small></button>`).join('');
+  },
+  /* go to one line of the open place and point it out. Lines that are not printed are beside the pages */
+  point(k) {
+    let el = $(`#pages [data-k="${k}"]`); if (!el) { el = $(`#panel [data-p="${k}"]`); if (!el) return; el.closest('details').open = true; if (Phone.on) App.settings(true); }
+    el.scrollIntoView({block:'center', inline:'center'}); el.classList.add('found'); setTimeout(() => el.classList.remove('found'), 2200);
   },
   /* a new faction, creature, plant or generator */
   add(g) {
@@ -2434,9 +2556,12 @@ const App = {
   zoomStep(d) { const L = [25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400], p = App.percent(); App.zoomTo(d > 0 ? L.find(v => v > p + 1) || 400 : [...L].reverse().find(v => v < p - 1) || 25); },
   zoomLabel() { const o = $('#zoom option[data-now]'), v = String(App.zoom), have = [...$('#zoom').options].some(x => x !== o && x.value === v); o.hidden = have; o.value = have ? '' : v; o.textContent = have ? '' : Math.round(App.zoom) + '%'; $('#zoom').value = v; },
   after() { if (!App.ix.byId[App.cur].pages) return; const l = App.ix.byId[App.cur].obj; $$('#pages .pg').forEach(p => drawGround(p, l)); if (App.ix.byId[App.cur].kind === 'gen') alignTables($$('#pages .pg')); App.warnings(); },
-  warnings() { const by = {}; $$('#pages .pg').forEach(p => by[p.dataset.page] = checkPage(p)); $$('#pages .warn').forEach(w => { const t = w.dataset.for.split(',').flatMap(n => by[n] || []); w.innerHTML = t.map(x => `<span>${esc(x)}</span>`).join(''); }); },
+  warnings() { const by = Collect.warnings(App.ix, App.ix.byId[App.cur]); $$('#pages .warn').forEach(w => { const t = w.dataset.for.split(',').flatMap(n => by[n] || []); w.innerHTML = t.map(x => `<span>${esc(x)}</span>`).join(''); }); },
 };
 function caretEnd(el) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
+
+const caretAt = el => { const s = getSelection(); if (!s.anchorNode || !el.contains(s.anchorNode)) return el.textContent.length; const r = document.createRange(); r.selectNodeContents(el); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; };
+function caretTo(el, n) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), s = getSelection(), r = document.createRange(); for (let t; (t = w.nextNode());) { if (n <= t.length) { r.setStart(t, n); r.collapse(true); s.removeAllRanges(); s.addRange(r); return; } n -= t.length; } caretEnd(el); }
 
 /* ---------- typing on the page ---------- */
 const readField = el => { let t = ''; (function w(n) { for (const c of n.childNodes) if (c.nodeType === 3) t += c.data; else if (c.localName === 'br') t += '\n'; else { if (/^(div|p)$/.test(c.localName) && t && !t.endsWith('\n')) t += '\n'; w(c); } })(el); return t.replace(/\u00a0/g, ' ').replace(/\n$/, ''); };
@@ -2631,10 +2756,10 @@ function wirePanel() {
 
 /* ---------- messages and dialogs ---------- */
 function notice(text, acts = [], kind = '') {
-  const n = $('#notice'); n.className = kind; n.innerHTML = `<p>${esc(text)}</p><div>${acts.map(([t], i) => `<button type="button" data-i="${i}">${esc(t)}</button>`).join('')}<button type="button" data-i="x">Close</button></div>`; n.hidden = false; clearTimeout(notice.t);
-  n.onclick = e => { const b = e.target.closest('button'); if (!b) return; n.hidden = true; if (b.dataset.i !== 'x') acts[+b.dataset.i][1](); }; if (!acts.length && !kind) notice.t = setTimeout(() => n.hidden = true, 7000);
+  const n = $('#notice'), over = $('#dialog'); (over.open ? over : document.body).append(n); n.className = kind; n.innerHTML = `<p>${esc(text)}</p><div>${acts.map(([t], i) => `<button type="button" data-i="${i}">${esc(t)}</button>`).join('')}<button type="button" data-i="x">Close</button></div>`; n.hidden = false; clearTimeout(notice.t);
+  n.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; n.hidden = true; if (b.dataset.i !== 'x') acts[+b.dataset.i][1](); }; if (!acts.length && !kind) notice.t = setTimeout(() => n.hidden = true, 7000);
 }
-function dialog(title, body, wire) { const d = $('#dialog'); d.innerHTML = `<form method="dialog"><header><h2>${esc(title)}</h2><button value="close" class="x" aria-label="Close">Close</button></header><div class="body">${body}</div></form>`; if (!d.open) d.showModal(); wire && wire(d); return d; }
+function dialog(title, body, wire) { const d = $('#dialog'), n = $('#notice'); left = d.onclose; document.body.append(n); d.onclose = null; if (left) left(); d.innerHTML = `<form method="dialog"><header><h2>${esc(title)}</h2><button value="close" class="x" aria-label="Close">Close</button></header><div class="body">${body}</div></form>`; if (!d.open) d.showModal(); if (!n.hidden) d.append(n); wire && wire(d); return d; }
 function ask(title, text, yes) { return new Promise(ok => { const d = dialog(title, `<p>${esc(text)}</p><div class="row end"><button value="no">Cancel</button><button type="button" class="main" id="yes">${esc(yes)}</button></div>`, d => { $('#yes', d).onclick = () => { ok(true); d.close(); }; $('#yes', d).focus(); }); d.addEventListener('close', () => ok(false), {once:true}); }); }
 
 function bookDialog() {
@@ -2646,17 +2771,19 @@ function bookDialog() {
 }
 
 async function saveDialog() {
+  const off = await Offline.ready();
   const on = Online.on, vs = (await DB.versions()).sort((a, b) => b.t - a.t), f = Folder;
   const fold = !f.supported() ? '<p>This browser cannot keep a work folder up to date. Chrome and Edge can. Here, use Export, Everything, to keep a copy.</p>' :
     f.handle ? `<p>${f.ready ? `The work folder “${esc(f.handle.name)}” is kept up to date as you type.` : `The work folder is “${esc(f.handle.name)}”. The browser asks for your permission each time the editor is opened.`}${f.error ? ` <strong>${esc(f.error)}</strong>` : ''}</p><div class="row">${f.ready ? '<button type="button" data-a="now">Save to it now</button>' : '<button type="button" class="main" data-a="allow">Reconnect</button>'}<button type="button" data-a="pick">Choose another folder</button><button type="button" data-a="forget">Stop using it</button></div>` :
       '<p>Choose a folder on your computer and the editor keeps it up to date as you type: the book itself, Markdown files, the spreadsheet and your pictures.</p><div class="row"><button type="button" class="main" data-a="pick">Choose a work folder</button></div>';
-  dialog('Saving', `<p>${App.saveError ? `<strong>${esc(App.saveError)}</strong>` : 'Your words are saved in this browser as you type.'}</p><h3>Online</h3>${on ? `<p>${Online.error ? `<strong>${esc(Online.error)}.</strong> ` : ''}The book is also kept in <a href="https://github.com/${esc(Online.repo)}/commits" target="_blank" rel="noopener noreferrer">${esc(Online.repo)}</a>, with every save it has had.</p><div class="row"><button type="button" data-a="sync">Save and check now</button><button type="button" data-a="github">Change the key</button><button type="button" data-a="leave">Disconnect this device</button></div>` : '<p>Keep the book in a private GitHub repository, and it is the same on every device you connect.</p><div class="row"><button type="button" data-a="github">Connect to GitHub</button></div>'}<h3>Work folder</h3>${fold}<h3>Open</h3><p>Open a saved book, or bring in words from the spreadsheet or Markdown files.</p><div class="row"><button type="button" data-a="open">Open files</button></div><h3>Earlier versions</h3>${vs.length ? `<ul class="vers">${vs.map(v => `<li><span>${new Date(v.t).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}${v.why ? ', ' + esc(v.why) : ''}</span><button type="button" data-v="${v.t}">Go back to this</button></li>`).join('')}</ul>` : '<p>None yet. One is kept about every ten minutes while you write.</p>'}`, d => {
+  dialog('Saving', `<p>${App.saveError ? `<strong>${esc(App.saveError)}</strong>` : 'Your words are saved in this browser as you type.'}</p><h3>Online</h3>${on ? `<p>${Online.error ? `<strong>${esc(Online.error)}.</strong> ` : ''}The book is also kept in <a href="https://github.com/${esc(Online.repo)}/commits" target="_blank" rel="noopener noreferrer">${esc(Online.repo)}</a>, with every save it has had.</p>${Online.pending()}${off ? '<p class="hint">This device can open the editor without internet.</p>' : ''}<div class="row"><button type="button" data-a="sync">Save and check now</button><button type="button" data-a="github">Change the key</button><button type="button" data-a="leave">Disconnect this device</button></div>` : '<p>Keep the book in a private GitHub repository, and it is the same on every device you connect.</p><div class="row"><button type="button" data-a="github">Connect to GitHub</button></div>'}<h3>Work folder</h3>${fold}<h3>Open</h3><p>Open a saved book, or bring in words from the spreadsheet or Markdown files.</p><div class="row"><button type="button" data-a="open">Open files</button></div><h3>Earlier versions</h3>${on ? '<div class="row"><button type="button" data-a="saves">Look through every online save</button></div>' : ''}${vs.length ? `<p class="hint">Kept on this device. Looking at one changes nothing until you say so.</p><ul class="vers">${vs.map(v => `<li><span>${History.when(v.t)}${v.why ? ', ' + esc(v.why) : ''}</span><button type="button" data-v="${v.t}">Look</button></li>`).join('')}</ul>` : '<p>None yet. One is kept about every ten minutes while you write.</p>'}`, d => {
     d.oninput = null; d.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
       if (a === 'pick') { await chooseFolder(); } if (a === 'allow') { if (await Folder.allow()) { App.toFolder(); saveDialog(); } } if (a === 'now') { await App.toFolder(); saveDialog(); } if (a === 'forget') { await Folder.forget(); App.status(); saveDialog(); }
       if (a === 'sync') { await Online.sync(); saveDialog(); } if (a === 'github') Online.setup(); if (a === 'leave' && await ask('Disconnect this device?', 'The key is forgotten here. The book stays in this browser and online.', 'Disconnect')) { await Online.leave(); saveDialog(); }
       if (a === 'open') { const fs = await pickFile('.json,.zip,.xlsx,.md', true); if (fs.length) openFiles(fs); }
-      if (b.dataset.v) { const v = vs.find(x => x.t === +b.dataset.v); if (v && await ask('Go back to an earlier version', 'The book as it is now is kept as a version too, so you can come forward again.', 'Go back')) { await App.version('before going back'); loadBook(clone(v.book)); } }
+      if (a === 'saves') return History.saves(); if (a === 'copy') { await Online.copy(); }
+      if (b.dataset.v) { const v = vs.find(x => x.t === +b.dataset.v); if (v) History.look(History.open(v), History.when(v.t), saveDialog); }
     };
   });
 }
@@ -2776,7 +2903,7 @@ async function start() {
   await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem('rissen-last') || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
   try { const z = localStorage.getItem('rissen-zoom'); if (+z) App.zoom = +z; } catch (e) {}
   await fontsReady(); wirePages(); wirePanel(); wirePicker(); wireGrips(); wireLists(); wireMap(); wirePhone(); wireReorder(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
-  $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
+  $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.line) App.point(b.dataset.line); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) App.go(b.dataset.id); });
   $('#undo').onclick = () => App.step('undo', 'redo', 1); $('#redo').onclick = () => App.step('redo', 'undo', 2); $('#zoom').onchange = e => App.zoomTo(e.target.value === 'fit' ? 'fit' : +e.target.value); $('#zin').onclick = () => App.zoomStep(1); $('#zout').onclick = () => App.zoomStep(-1); $('#two').onclick = () => Phone.spread(!Phone.two);
@@ -2785,12 +2912,12 @@ async function start() {
   let g0 = 0; addEventListener('gesturestart', e => { if (App.view !== 'pages') return; e.preventDefault(); g0 = App.percent(); }); addEventListener('gesturechange', e => { if (App.view !== 'pages' || !g0) return; e.preventDefault(); App.zoomTo(g0 * e.scale, e.clientX, e.clientY); });
   const dark = on => { document.documentElement.classList.toggle('dark', on); $$('[data-dark]').forEach(b => { b.textContent = on ? 'Light mode' : 'Dark mode'; }); }; dark(document.documentElement.classList.contains('dark'));
   $$('[data-dark]').forEach(b => { b.onclick = () => { const on = !document.documentElement.classList.contains('dark'); dark(on); try { localStorage.setItem('rissen-dark', on ? '1' : ''); } catch (e) {} }; });
-  $('#prompts').onchange = e => { App.prompts = e.target.checked; App.pages(); }; $('#export').onclick = () => exportDialog(); $('#status').onclick = () => Online.hold ? Online.choose() : saveDialog(); $('#bookset').onclick = bookDialog; $('#menu').onclick = () => document.body.classList.toggle('list-open');
+  $('#dialog').addEventListener('close', () => document.body.append($('#notice'))); $('#prompts').onchange = e => { App.prompts = e.target.checked; App.pages(); }; $('#export').onclick = () => exportDialog(); $('#status').onclick = () => Online.hold ? Online.choose() : saveDialog(); $('#bookset').onclick = bookDialog; $('#menu').onclick = () => document.body.classList.toggle('list-open');
   addEventListener('resize', () => { if (App.zoom === 'fit') App.fit(); });
   addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'z' && !$('#dialog').open) { e.preventDefault(); e.shiftKey ? App.step('redo', 'undo', 2) : App.step('undo', 'redo', 1); } else if (k === 'y') { e.preventDefault(); App.step('redo', 'undo', 2); } else if (k === 's') { e.preventDefault(); clearTimeout(App.tSave); App.save().then(() => App.toFolder()); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) App.save(); }); addEventListener('beforeunload', e => { if (App.dirty && !App.blocked) { App.save(); e.preventDefault(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) App.save(); }); addEventListener('beforeunload', e => { if (App.dirty && !App.blocked) { App.save(); e.preventDefault(); } if (Online.leaving()) { Online.sync(); e.preventDefault(); } });
   /* the browser forgets its permission for the folder on every reload. With the book online the folder is only an extra copy, so it is offered under Saving and not asked about each time */
-  document.body.classList.add('on'); wireOnline(); await Online.start();
+  document.body.classList.add('on'); Offline.start(); wireOnline(); await Online.start();
   if (Folder.handle && !Folder.ready) { if (!Online.on) notice(`Reconnect the work folder “${Folder.handle.name}” to keep it up to date.`, [['Reconnect', async () => { if (await Folder.allow()) App.toFolder(); App.status(); }]]); } else if (Folder.ready) App.toFolder();
 }
 
@@ -2928,7 +3055,7 @@ ${loose.length ? `<div class="row"><button type="button" data-gather>Add the ${l
 function wireLists() {
   const at = () => BOOK.lists.findIndex(x => x.id === App.listAt), put = (items, more = []) => { App.edit([[`lists.${at()}.items`, items], ...more]); App.lists(); };
   const add = text => { const L = BOOK.lists[at()], have = new Set(L.items), n = text.split(/[\n\t]/).map(x => x.trim()).filter(x => x && !have.has(x) && have.add(x)); if (n.length) put([...L.items, ...n]); else $('#additem').value = ''; $('#additem').focus(); };
-  $('#listnav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('new' in b.dataset) { const id = newListId('New list'); App.edit([['lists', [...BOOK.lists, {id, name:'New list', items:[]}]]]); App.listAt = id; App.lists(); $('#listname').select(); } else { App.listAt = b.dataset.list; App.lists(); $('#listbody').scrollTop = 0; } });
+  $('#listnav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('new' in b.dataset) { const id = `new-list-${Book.tail()}`; App.edit([['lists', [...BOOK.lists, {id, name:'New list', items:[]}]]]); App.listAt = id; App.lists(); $('#listname').select(); } else { App.listAt = b.dataset.list; App.lists(); $('#listbody').scrollTop = 0; } });
   const B = $('#listbody');
   B.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.target.localName !== 'input' || e.target.type === 'checkbox') return; e.preventDefault(); if (e.target.id === 'additem') add(e.target.value); else e.target.blur(); });
   B.addEventListener('paste', e => { if (e.target.id !== 'additem') return; const t = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n'); if (/[\n\t]/.test(t.trim())) { e.preventDefault(); add(t); } });
@@ -2975,7 +3102,7 @@ const Writer = {
   grow() { const t = $('#wtext'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; },
   show() { const el = Writer.el(); $$('#pages .now').forEach(x => x.classList.remove('now')); if (!el) return; el.classList.add('now'); const P = $('#pages'), a = el.getBoundingClientRect(), b = P.getBoundingClientRect(); P.scrollTop += a.top - b.top - 40; P.scrollLeft += a.left - b.left - Math.max(8, (b.width - a.width) / 2); },
   /* the pages were drawn again: an undo, or words arriving from the other device */
-  redrawn() { if (!Writer.k) return; if (!Writer.el()) return Writer.close(); const t = $('#wtext'); if (t.value.trim() !== Writer.value().trim()) { t.value = Writer.value(); Writer.grow(); Writer.names(); } Writer.show(); },
+  redrawn() { if (!Writer.k) return; if (!Writer.el()) return Writer.close(); const t = $('#wtext'); if (t.value.trim() !== Writer.value().trim()) { const was = t.value, at = t.selectionEnd; t.value = Writer.value(); const n = shifted(was, t.value, at); t.setSelectionRange(n, n); Writer.grow(); Writer.names(); } Writer.show(); },
   type(v) { const el = Writer.el(); if (!el) return Writer.close(); el.textContent = v; typed(el); },
   /* names from the lists this column picks from */
   names() {
