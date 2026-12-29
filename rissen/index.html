@@ -33,7 +33,7 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 .cut.opened{overflow:visible;position:relative;z-index:6;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 8px #8fb4c9}.cut.opened:focus,.cut.opened [data-k]:focus{background:#fff}.full:has(.opened){overflow:visible}.plc:has(.opened){z-index:6}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
 #panel{border-left:1px solid var(--rule);overflow:auto;padding:.9rem}h2{font:22px/1.15 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}h3{font-size:14px;font-weight:600;margin:1.3rem 0 .35rem}
 #head{position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.9rem .9rem .3rem;background:var(--paper);z-index:2}#head h2{margin:0}#now{margin:.15rem 0 0;min-height:1.45em;font-size:12.5px;color:var(--mid)}#now b{font-weight:600;color:var(--ink)}#panel .editing>summary{background:var(--desk);box-shadow:-.9rem 0 0 var(--desk),.9rem 0 0 var(--desk),inset 0 0 0 0 #000}#panel .editing>summary::after{content:'Editing';float:right;font-size:12.5px;font-weight:300;color:var(--mid)}#list summary.here{background:var(--desk)}#panel details{border-top:1px solid var(--rule)}#panel summary{padding:.6rem 0}#panel details>div{padding-bottom:.9rem}
-.f{display:block;margin:0 0 .6rem}.f>span,.pic>span:first-child{display:block;color:var(--mid);font-size:12.5px;margin-bottom:.15rem}.f.half{max-width:9rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;align-items:end}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .4rem}
+.sl{display:flex;align-items:center;gap:.6rem;margin:0 0 .35rem;font-size:12.5px;color:var(--mid)}.sl span{flex:0 0 6.2rem}.sl input{flex:1;min-width:0}.f{display:block;margin:0 0 .6rem}.f>span,.pic>span:first-child{display:block;color:var(--mid);font-size:12.5px;margin-bottom:.15rem}.f.half{max-width:9rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;align-items:end}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .4rem}
 fieldset{border:0;padding:0;margin:0 0 1.1rem}legend{font-weight:600;padding:0;margin-bottom:.35rem}.row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.35rem 0 .6rem}.end{justify-content:flex-end}.pic{margin:0 0 .6rem}.pic button{margin-right:.35rem}.c{display:flex;gap:.45rem;margin:0 0 .7rem}.hint{margin:0 0 .6rem;font-size:12.5px;color:var(--mid)}
 #v-lists{display:grid;grid-template-columns:15rem minmax(0,1fr);min-height:0}#listnav{border-right:1px solid var(--rule);padding:1rem .6rem;overflow:auto}#listnav button.l{display:flex;justify-content:space-between;gap:.5rem;width:100%;border:0;text-align:left}#listnav button.l:hover{background:var(--fill)}#listnav [aria-current]{background:var(--desk)!important}#listnav .new{margin:.7rem .6rem}#listbody{overflow:auto;padding:1.2rem clamp(1rem,3vw,2.2rem) 3rem}#listbody>*{max-width:44rem}#listname{font:26px/1.2 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;border-color:transparent;padding-left:0}#listname:hover,#listname:focus{border-color:var(--rule);padding-left:.5rem}
 #items{list-style:none;margin:.8rem 0 0;padding:0}#items li{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem auto;gap:.6rem;align-items:center;border-bottom:1px solid var(--rule);padding:.15rem 0}#items input{border-color:transparent}#items input:hover,#items input:focus{border-color:var(--rule)}#items button,#items .rm{border:0;color:var(--mid)}#colsusing{columns:15rem;list-style:none;padding:0;margin:.4rem 0 .8rem}#colsusing label{display:flex;gap:.45rem;padding:.2rem 0;break-inside:avoid}
@@ -231,6 +231,7 @@ const Book = {
     const shared = l => {                                               /* what places and factions have in common */
       for (const k of ['name', 'suffix', 'tagline', 'status', 'desc', 'mapArt', 'splash', 'notes']) l[k] = str(l[k]); l.titleWhite = !!l.titleWhite;
       l.ground = ['city', 'plain', 'art', 'artonly'].includes(l.ground) ? l.ground : 'plain'; l.seed = +l.seed || 1;
+      l.town = l.town && typeof l.town === 'object' && !Array.isArray(l.town) ? Object.fromEntries(Object.entries(l.town).filter(([k]) => k in BLOCKS.DEF || k === 'at')) : undefined; if (!l.town) delete l.town;      /* how its streets are drawn; what is not set is BLOCKS.DEF */
       l.questCount = Math.max(1, Math.min(6, Math.round(+l.questCount) || 5)); l.quests = rows(l.quests, 6, 3); l.places = rows(l.places, 10, 5);
       l.pos = Array.from({length:10}, (_, i) => [0, 1].map(j => +((l.pos || [])[i] || [])[j] || 0));                          /* how far each map label has been dragged, in points */
       const ex = {}; for (const d of DIRS) if (l.exits && l.exits[d]) ex[d] = str(l.exits[d]); l.exits = ex;
@@ -372,25 +373,17 @@ const Path = (() => {
   return {parse, shapes, toD, map};
 })();
 
-/* ---------- city blocks behind the map (V09, Alex 14 Dec 2026) ----------
-   "A map-like graphic to go on the background of the map. Like city buildings. Outline style to match the book."
-   Made like a town grows, by recursive splitting: the map area is cut in two by a street across its long side, each half
-   is cut again by a narrower street, and so on until the pieces are block-sized. Main streets come out wide, lanes narrow.
-   Some blocks get a courtyard: a notch from one side (a U) or a corner taken out (an L). Then the whole plan is bent by a
-   smooth field, so the streets curve, and given a little hand-drawn wobble. Everything comes from the seed: the same seed
-   and settings always draw the same town, and "New layout" picks another seed.
-   generate(R, o) gives outlines (arrays of [x, y]) inside the box R; render.js draws them under the map and leaves out
-   the blocks that would sit under text, markers or routes. */
+/* ---------- the town behind the places (V43, Alex 29 Dec 2026) ----------
+   "a bit more realistic, with some of the layout options from the newer map maker ... look more like an authentic place"
+   Drawn the way a town grows. Main roads run from a middle to the page's own ways out. The ground between them is cut by lanes
+   into blocks (or ringed by streets round the middle). A block is two rows of houses back to back: party walls, fronts on the
+   street, wings and yards behind. A few blocks are a church, a great house round a court, or a green. All of it comes from
+   the seed and the settings, so the same page always draws the same town.
+   town(R, seed, set, ways) gives {houses, trees, marks}: outlines in points inside the box R. */
 const BLOCKS = (() => {
-  const DEF = {show:false, seed:1, size:30, streets:1, vary:0.5, curves:0.5, yards:0.5, bend:0.5, wobble:0.35, under:'plot', margin:3, tone:'mid'};
-  const TONES = {light:'#c4c4bf', mid:'#8a8a86', dark:'#55554f', ink:'#1d1d1b'};
-  const num = (v, d, lo, hi) => { const x = +v; return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
-  function opts(b) {
-    b = b || {};
-    return {show:!!b.show, seed:Math.max(1, Math.round(num(b.seed, DEF.seed, 1, 1e9))), size:num(b.size, DEF.size, 12, 90), streets:num(b.streets, DEF.streets, 0.4, 2.5), vary:num(b.vary, DEF.vary, 0, 1), curves:num(b.curves, DEF.curves, 0, 1),
-      yards:num(b.yards, DEF.yards, 0, 1), bend:num(b.bend, DEF.bend, 0, 1), wobble:num(b.wobble, DEF.wobble, 0, 1),
-      under:['plot', 'cut', 'clear', 'halo'].includes(b.under) ? b.under : DEF.under, margin:num(b.margin, DEF.margin, 0, 20), tone:TONES[b.tone] ? b.tone : DEF.tone};
-  }
+  const DEF = {layout:'blocks', road:.4, full:.85, block:.4, size:.4, bend:.5, trees:.3, square:false}, RANGE = ['road', 'full', 'block', 'size', 'bend', 'trees'];
+  /* what a page has set, with the rest as it comes */
+  const opts = t => { const o = {...DEF}; if (t && typeof t === 'object') { for (const k of RANGE) if (t[k] !== '' && t[k] != null && isFinite(t[k])) o[k] = Math.max(0, Math.min(1, +t[k])); if (t.layout === 'rings') o.layout = 'rings'; o.square = !!t.square; if (Array.isArray(t.at) && t.at.length === 2 && t.at.every(v => isFinite(v))) o.at = t.at.map(v => Math.max(.1, Math.min(.9, +v))); } return o; };
   /* mulberry32: small, fast, and the same in every browser */
   function rng(seed) {
     let a = seed >>> 0 || 1;
@@ -434,43 +427,6 @@ const BLOCKS = (() => {
     for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) { const a = pg[i], b = pg[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }
     return c;
   }
-  /* a point well inside: in the polygon and at least m from every edge */
-  const deepIn = (p, pg, m) => inPoly(p, pg) && pg.every((a, i) => segDist(p, a, pg[(i + 1) % pg.length]) >= m);
-
-  /* a courtyard open to the street: a notch in the longest side */
-  function notchU(pg, r, wall) {
-    let k = 0, L = 0;
-    pg.forEach((a, i) => { const b = pg[(i + 1) % pg.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > L) { L = l; k = i; } });
-    const a = pg[k], b = pg[(k + 1) % pg.length], e = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], c = centroid(pg);
-    let n = [-e[1], e[0]];
-    if (dot([c[0] - a[0], c[1] - a[1]], n) < 0) n = [-n[0], -n[1]];
-    const D = Math.max(...pg.map(p => dot([p[0] - a[0], p[1] - a[1]], n)));
-    const wf = 0.22 + 0.2 * r(), tc = 0.3 + 0.4 * r();
-    const t0 = Math.max(0.12, tc - wf / 2) * L, t1 = Math.min(0.88, tc + wf / 2) * L;
-    if (t1 - t0 < wall * 1.2) return null;
-    for (let d = D * (0.38 + 0.25 * r()); d >= wall * 1.2; d *= 0.75) {
-      const P0 = [a[0] + e[0] * t0, a[1] + e[1] * t0], P3 = [a[0] + e[0] * t1, a[1] + e[1] * t1];
-      const P1 = [P0[0] + n[0] * d, P0[1] + n[1] * d], P2 = [P3[0] + n[0] * d, P3[1] + n[1] * d];
-      if (deepIn(P1, pg, wall) && deepIn(P2, pg, wall)) return [...pg.slice(0, k + 1), P0, P1, P2, P3, ...pg.slice(k + 1)];
-    }
-    return null;
-  }
-  /* a courtyard in a corner: an L-shaped block */
-  function notchL(pg, r, wall) {
-    const n = pg.length, cand = [];
-    for (let i = 0; i < n; i++) {
-      const a = pg[(i - 1 + n) % n], b = pg[i], c = pg[(i + 1) % n];
-      const la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]);
-      if (la < wall * 4 || lc < wall * 4) continue;
-      const ua = [(a[0] - b[0]) / la, (a[1] - b[1]) / la], uc = [(c[0] - b[0]) / lc, (c[1] - b[1]) / lc];
-      if (Math.abs(dot(ua, uc)) < 0.35) cand.push({i, b, ua, uc, la, lc});
-    }
-    if (!cand.length) return null;
-    const C = cand[Math.floor(r() * cand.length)], s1 = C.la * (0.3 + 0.2 * r()), s2 = C.lc * (0.3 + 0.2 * r());
-    const Q1 = [C.b[0] + C.ua[0] * s1, C.b[1] + C.ua[1] * s1], Q3 = [C.b[0] + C.uc[0] * s2, C.b[1] + C.uc[1] * s2], Q2 = [Q1[0] + C.uc[0] * s2, Q1[1] + C.uc[1] * s2];
-    if (!deepIn(Q2, pg, wall)) return null;
-    return [...pg.slice(0, C.i), Q1, Q2, Q3, ...pg.slice(C.i + 1)];
-  }
   function densify(pg, step) {
     const out = [];
     pg.forEach((a, i) => { const b = pg[(i + 1) % pg.length], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let j = 0; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]); });
@@ -486,169 +442,86 @@ const BLOCKS = (() => {
     return p => { let dx = 0, dy = 0; for (const w of W) { const s = w.fx * p[0] + w.fy * p[1]; dx += w.ax * Math.sin(s + w.px); dy += w.ay * Math.sin(s + w.py); } return [dx, dy]; };
   }
 
-  /* ---------- V13 (Alex 15 Dec): "add in some circles and arc shapes to the mix for the background buildings, streets and
-     courtyards too" ---------- */
-  function circlePts(cx, cy, rad, step = 2) { const n = Math.max(16, Math.ceil(2 * Math.PI * rad / step)), out = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; out.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]); } return out; }
-  /* a ring building between radii r0 and r1 from angle a0 to a1: an arc-shaped building */
-  function arcPts(cx, cy, r0, r1, a0, a1, step = 2) {
-    const n1 = Math.max(3, Math.ceil(r1 * (a1 - a0) / step)), n0 = Math.max(3, Math.ceil(r0 * (a1 - a0) / step)), out = [];
-    for (let i = 0; i <= n1; i++) { const a = a0 + (a1 - a0) * i / n1; out.push([cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)]); }
-    for (let i = n0; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n0; out.push([cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)]); }
-    return out;
-  }
-  const minEdge = (p, pg) => Math.min(...pg.map((a, i) => segDist(p, a, pg[(i + 1) % pg.length])));
-  /* a block next to a round plaza: the part inside the plaza's street is taken off, so the block's face follows the curve.
-     null: the block sits in the plaza (or the curve would cut it in two), so it goes */
-  function biteDisc(pg, c) {
-    const C = [c.x, c.y], Ro = c.Ro;
-    if (inPoly(C, pg)) return null;
-    if (minEdge(C, pg) >= Ro) return pg;
-    const m = centroid(pg);
-    if (Math.hypot(m[0] - c.x, m[1] - c.y) < Ro) return null;
-    const d = densify(pg, 1.5), ins = d.map(p => Math.hypot(p[0] - c.x, p[1] - c.y) < Ro);
-    let runs = 0;
-    for (let i = 0; i < d.length; i++) if (ins[i] && !ins[(i - 1 + d.length) % d.length]) runs++;
-    if (runs !== 1) return runs ? null : pg;
-    const q = d.map((p, i) => { if (!ins[i]) return p; const dx = p[0] - c.x, dy = p[1] - c.y, l = Math.hypot(dx, dy) || 1; return [c.x + dx / l * Ro, c.y + dy / l * Ro]; });
-    return areaOf(q) > areaOf(pg) * 0.3 ? q : null;
-  }
-  /* a courtyard open to the street, rounded: a half circle cut into the longest side */
-  function notchArc(pg, q, wall) {
-    let k = 0, L = 0;
-    pg.forEach((a, i) => { const b = pg[(i + 1) % pg.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > L) { L = l; k = i; } });
-    const a = pg[k], b = pg[(k + 1) % pg.length], e = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], c = centroid(pg);
-    let n = [-e[1], e[0]];
-    if (dot([c[0] - a[0], c[1] - a[1]], n) < 0) n = [-n[0], -n[1]];
-    const D = Math.max(...pg.map(p => dot([p[0] - a[0], p[1] - a[1]], n)));
-    const tc = (0.35 + 0.3 * q()) * L;
-    for (let rr = Math.min(L * 0.22, D * 0.5); rr >= wall * 1.5; rr *= 0.8) {
-      if (tc - rr < wall || tc + rr > L - wall) continue;
-      const P = [a[0] + e[0] * tc, a[1] + e[1] * tc], deep = [P[0] + n[0] * rr, P[1] + n[1] * rr];
-      if (!deepIn(deep, pg, wall)) continue;
-      const m = Math.max(6, Math.ceil(Math.PI * rr / 2)), arc = [];
-      for (let i = 0; i <= m; i++) { const f = Math.PI - Math.PI * i / m; arc.push([P[0] + e[0] * rr * Math.cos(f) + n[0] * rr * Math.sin(f), P[1] + e[1] * rr * Math.cos(f) + n[1] * rr * Math.sin(f)]); }
-      return [...pg.slice(0, k + 1), ...arc, ...pg.slice(k + 1)];
-    }
-    return null;
-  }
 
+  const WAY = {N:[.5, 0], NE:[1, 0], E:[1, .5], SE:[1, 1], S:[.5, 1], SW:[0, 1], W:[0, .5], NW:[0, 0]};
+  /* where the roads meet: [across, down], 0 to 1 */
+  const middle = seed => { const r = rng(seed * 17 + 3); return [.36 + .28 * r(), .32 + .36 * r()]; };
   const cache = new Map();
-  function generate(R, o) {
-    const key = [R.x0, R.y0, R.x1, R.y1].map(v => v.toFixed(2)).join(',') + '|' + JSON.stringify(o);
-    if (cache.has(key)) return cache.get(key);
-    const r = rng(o.seed), S = o.size, target = S * S, w0 = S * 0.5 * o.streets, wMin = S * 0.1 * o.streets, wall = Math.max(1.6, S * 0.07);
-    /* V12 (Alex 15 Dec): street width variance. 50% is V09's town (each street 0.58 of the one it branches from); 0% makes
-       every street the same width (the middle one); 100% doubles the contrast, wide main streets and very narrow lanes, and
-       each street also takes its own width at random. The random widths come from a second number sequence, so the town's
-       own layout numbers are not used up by them. */
-    const wRef = Math.sqrt(w0 * wMin), jr = rng(o.seed * 31 + 7), vary = o.vary ?? 0.5;
-    const streetW = depth => {
-      const w = Math.max(wMin, w0 * Math.pow(0.58, depth));
-      if (vary === 0.5) return w;
-      let x = wRef * Math.pow(w / wRef, 2 * vary);
-      if (vary > 0.5) x *= Math.exp((jr() - 0.5) * 2.4 * (vary - 0.5));
-      return Math.max(0.8, x);
-    };
-    const pad = S * 0.8, root = [[R.x0 - pad, R.y0 - pad], [R.x1 + pad, R.y0 - pad], [R.x1 + pad, R.y1 + pad], [R.x0 - pad, R.y1 + pad]];
-    const leaves = [];
-    (function split(pg, depth) {
-      const A = areaOf(pg), B = obb(pg);
-      if (depth > 16 || B.wid < wMin * 1.5) { leaves.push(pg); return; }
-      if (depth >= 2 && A < target * (0.5 + 1.1 * r()) && B.len < B.wid * 3) { leaves.push(pg); return; }
-      const jit = (r() - 0.5) * (0.15 + 0.45 * o.bend), ca = Math.cos(jit), sa = Math.sin(jit);
-      const n = [B.ax[0] * ca - B.ax[1] * sa, B.ax[0] * sa + B.ax[1] * ca];
-      let lo = Infinity, hi = -Infinity;
-      for (const p of pg) { const d = dot(p, n); lo = Math.min(lo, d); hi = Math.max(hi, d); }
-      const c = lo + (hi - lo) * (0.3 + 0.4 * r()), h = streetW(depth) / 2;
-      for (const q of [clipHalf(pg, n, c + h), clipHalf(pg, [-n[0], -n[1]], -(c - h))]) if (q.length > 2 && areaOf(q) > 1) split(q, depth + 1);
-    })(root, 0);
-    const bendF = field(r, 4, S * 6, S * 14, o.bend * S * 0.9), wobF = field(r, 3, 9, 19, o.wobble * 0.9);
-    const inner = {x0:R.x0 + S * 0.3, y0:R.y0 + S * 0.3, x1:R.x1 - S * 0.3, y1:R.y1 - S * 0.3};
-    /* V13: Circles and arcs. Round plazas (a few for the area, more with the slider): a ring street round them, the blocks
-       beyond it curved to follow it, a ring of arc-shaped buildings inside (a full circus, or a crescent open on one side,
-       with gaps for the streets in), and at the middle a round building, a round building round a round courtyard, or a
-       monument. Among the blocks: now and then a round building, and courtyards that are round (inside a block) or a
-       half circle (open to the street). All from a second number sequence (seed x 53 + 11), so at 0% the town is V12's. */
-    const cr = rng(o.seed * 53 + 11), curves = o.curves ?? 0, extra = [];
-    const circ = [];
-    if (curves > 0) {
-      const want = curves * (R.x1 - R.x0) * (R.y1 - R.y0) / (S * S * 110);
-      const n = Math.floor(want) + (cr() < want % 1 ? 1 : 0);
-      for (let t = 0; t < 60 && circ.length < n; t++) {
-        const R0 = S * (0.8 + 0.6 * cr()), T = S * (0.45 + 0.3 * cr()), ws = Math.max(wMin * 1.5, S * 0.14 * o.streets), Ro = R0 + T + ws;
-        const cx = R.x0 + Ro * 0.5 + cr() * Math.max(0, R.x1 - R.x0 - Ro), cy = R.y0 + Ro * 0.5 + cr() * Math.max(0, R.y1 - R.y0 - Ro);
-        const kind = cr(), a0 = cr() * 2 * Math.PI, mid = cr();
-        if (circ.some(c => Math.hypot(c.x - cx, c.y - cy) < c.Ro + Ro + S * 0.6)) continue;
-        circ.push({x:cx, y:cy, R0, T, ws, Ro, crescent:kind < 0.35, a0, mid});
+  function town(R, seed, set, ways = []) {
+    const o = opts(set), key = [R.x0, R.y0, seed, ways.join(), JSON.stringify(o)].join('|'); if (cache.has(key)) return cache.get(key);
+    const r = rng(seed), B = 7 + 8 * o.size, W = B * (2.3 + 2.2 * o.block), LEN = W * (1.5 + .5 * o.block), main = 4 + 11 * o.road, lane = 1.6 + 4.4 * o.road, TAU = Math.PI * 2;
+    const at = o.at || middle(seed), C = [R.x0 + at[0] * (R.x1 - R.x0), R.y0 + at[1] * (R.y1 - R.y0)], houses = [], trees = [], marks = [], pad = 30, some = (a, b) => a + (b - a) * r();
+    /* the main roads: one to every way out, and more where that leaves too wide a gap */
+    const A = []; for (const w of ways) { const a = Math.atan2(R.y0 + WAY[w][1] * (R.y1 - R.y0) - C[1], R.x0 + WAY[w][0] * (R.x1 - R.x0) - C[0]); if (!A.some(b => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < .4)) A.push(a); }
+    if (!A.length) A.push(r() * TAU); const sort = () => A.sort((a, b) => a - b); sort();
+    for (let go = 0; go < 6; go++) { let k = 0, g = 0; A.forEach((a, i) => { const d = i + 1 < A.length ? A[i + 1] - a : A[0] + TAU - a; if (d > g) { g = d; k = i; } }); if (g < 2.3) break; A.push(A[k] + g * (g > 4.6 ? some(.3, .36) : some(.42, .58))); sort(); }
+    const wedges = A.map((a, i) => [a, i + 1 < A.length ? A[i + 1] : A[0] + TAU]);
+    const warp = field(r, 4, 150, 320, o.bend * 24), flat = p => p;
+    const put = (list, pg, M, least = 8) => { const q = clipRect(densify(pg, 5).map(p => { const w = M(p), d = warp(w); return [w[0] + d[0], w[1] + d[1]]; }), R); if (q.length > 2 && areaOf(q) > least && (list !== houses || areaOf(q) > 9 && obb(q).wid > 2.4)) list.push(q.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100])); };
+    const tree = (p, M, rad = some(1.3, 2.3)) => { const w = M(p), d = warp(w), c = [w[0] + d[0], w[1] + d[1]]; if (c[0] - rad > R.x0 && c[0] + rad < R.x1 && c[1] - rad > R.y0 && c[1] + rad < R.y1) trees.push([c[0], c[1], rad]); };
+    const convex = (q, pg) => { let s = 0; for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) s += pg[j][0] * pg[i][1] - pg[i][0] * pg[j][1]; const k = s > 0 ? 1 : -1;
+      for (let i = 0; i < pg.length && q.length > 2; i++) { const a = pg[i], b = pg[(i + 1) % pg.length], n = [-(b[1] - a[1]) * k, (b[0] - a[0]) * k]; q = clipHalf(q, n, dot(a, n)); } return q; };
+    const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    let church = 0;
+    /* one block, lying along u: pg is its outline in (u, v), M takes that to the page */
+    function fill(pg, M, near) {
+      const us = pg.map(p => p[0]), vs = pg.map(p => p[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), mid = (v0 + v1) / 2, wide = v1 - v0, long = u1 - u0, big = areaOf(pg);
+      if (big < B * B * .35) return;
+      const across = u => { let lo = 1e9, hi = -1e9; pg.forEach((a, i) => { const b = pg[(i + 1) % pg.length]; if ((a[0] - u) * (b[0] - u) <= 0 && a[0] !== b[0]) { const v = a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]); lo = Math.min(lo, v); hi = Math.max(hi, v); } }); return [lo, hi]; };
+      const inside = (p, m) => { const c = across(p[0]); return p[0] > u0 + m && p[0] < u1 - m && p[1] > c[0] + m && p[1] < c[1] - m; };
+      const plant = (n, m) => { for (let i = 0; i < n; i++) { const p = [some(u0, u1), some(v0, v1)]; if (inside(p, m)) tree(p, M); } };
+      const pick = r(), uc = (u0 + u1) / 2, roomy = big > wide * long * .8 && wide > B * 2 && long > B * 2.6;
+      if (roomy && (near ? !church : pick < .025)) {                      // a church in its yard
+        church++; const w = Math.min(wide * .2, B * .62), l = Math.min(long * .4, B * 2.1), t = w * 1.75, x = uc + l * .3;
+        put(houses, [[uc - l, mid - w], [x - w, mid - w], [x - w, mid - t], [x + w * .8, mid - t], [x + w * .8, mid - w], [uc + l * .8, mid - w], [uc + l, mid - w * .45], [uc + l, mid + w * .45], [uc + l * .8, mid + w], [x + w * .8, mid + w], [x + w * .8, mid + t], [x - w, mid + t], [x - w, mid + w], [uc - l, mid + w]], M);
+        for (let i = 0; i < 5 + 14 * o.trees; i++) { const p = [some(u0, u1), some(v0, v1)]; if (inside(p, 2.4) && (Math.abs(p[1] - mid) > t + 2.5 || Math.abs(p[0] - uc) > l + 2.5)) tree(p, M); } return;
       }
-      for (const c of circ) {
-        /* the ring of arc-shaped buildings: a crescent covers a bit over half the circle */
-        const span = c.crescent ? Math.PI * (1.05 + 0.3 * cr()) : 2 * Math.PI, rm = c.R0 + c.T / 2;
-        const k = Math.max(c.crescent ? 2 : 3, Math.round(span * rm / (S * 1.4))), gap = Math.max(wMin, S * 0.08) / rm;
-        const skip = new Set(c.crescent ? [] : [Math.floor(cr() * k), ...(cr() < 0.5 ? [Math.floor(cr() * k)] : [])]);
-        for (let i = 0; i < k; i++) {
-          if (skip.has(i)) continue;
-          const t0 = c.a0 + span * i / k + gap / 2, t1 = c.a0 + span * (i + 1) / k - gap / 2;
-          if (t1 > t0) extra.push({pg:arcPts(c.x, c.y, c.R0, c.R0 + c.T, t0, t1)});
-        }
-        if (c.mid < 0.45) extra.push({pg:circlePts(c.x, c.y, c.R0 * (0.4 + 0.15 * cr()))});
-        else if (c.mid < 0.75) { extra.push({pg:circlePts(c.x, c.y, c.R0 * 0.58)}); extra.push({pg:circlePts(c.x, c.y, c.R0 * 0.27), hole:true}); }
-        else extra.push({pg:circlePts(c.x, c.y, Math.max(2, c.R0 * 0.12))});
+      if (roomy && pick > .955 && o.full > .3) {                          // a great house round a court, open to one side
+        const a = 1.2, d = Math.min(B * .85, wide * .3), l = Math.min(long / 2 - a, wide * .9), x0 = uc - l, x1 = uc + l, y0 = v0 + a, y1 = v1 - a, g = Math.min(B * .5, l * .3);
+        put(houses, convex([[x0, y0], [x1, y0], [x1, y1], [uc + g, y1], [uc + g, y1 - d], [x1 - d, y1 - d], [x1 - d, y0 + d], [x0 + d, y0 + d], [x0 + d, y1 - d], [uc - g, y1 - d], [uc - g, y1], [x0, y1]], pg), M); if (wide > B * 2.6) tree([uc, mid], M, 1.8); return;
+      }
+      if (big > B * B * 3 && pick < .025 + .1 * o.trees * (1.3 - o.full)) { plant(big / (B * 2.6), 2.4); return; }    // a green
+      const one = wide < B * 1.75, cuts = () => { const n = Math.max(1, Math.round(long / (B * some(.85, 1.05)))), w = Array.from({length:n}, () => some(.65, 1.35)), s = w.reduce((a, b) => a + b, 0); let u = u0; return w.map(x => [u, u += x / s * long]); };
+      for (const side of one ? [0] : [-1, 1]) {
+        const C = cuts(); C.forEach(([a, b], i) => {
+          const end = i === 0 || i === C.length - 1, built = r() < .3 + .7 * o.full + (end ? .08 : 0), c = across((a + b) / 2), loose = r() > .25 + o.full * .8, gapL = loose ? some(.4, 1.8) : 0, gapR = loose ? some(.4, 1.8) : 0, set = r() < .16 ? some(.6, 1.8) : 0;
+          const half = side ? Math.max(0, side < 0 ? mid - c[0] : c[1] - mid) : c[1] - c[0]; let d = B * some(.8, 1.3) * (.8 + .25 * o.full); if (end && r() < .3 + .6 * o.full || half - d < B * .22 || !side) d = half; const wing = d < half - B * .3 && r() < .2 + .4 * o.full ? Math.min(half - d, B * some(.35, .9)) : 0, wl = r() < .5, wu = (b - a) * some(.35, .55);
+          if (!built || half < 1.5) { const p = [(a + b) / 2, side < 0 ? (c[0] + mid) / 2 : side ? (c[1] + mid) / 2 : mid]; if (r() < o.trees * 1.3 && inside(p, 2.4)) tree(p, M); return; }
+          const x0 = a + gapL, x1 = b - gapR; if (x1 - x0 < 1.5) return;
+          /* the front follows the street; y runs from the front back into the yard */
+          const F = side < 0 || !side ? c[0] : c[1], s = side > 0 ? -1 : 1, out = -40, q = wing ? (wl ? [[x0, out], [x1, out], [x1, d], [x0 + wu, d], [x0 + wu, d + wing], [x0, d + wing]] : [[x0, out], [x1, out], [x1, d + wing], [x1 - wu, d + wing], [x1 - wu, d], [x0, d]]) : box(x0, set || out, x1, d);
+          let z = convex(q.map(([u, y]) => [u, F + s * y]), pg); if (side && z.length > 2) z = side < 0 ? clipHalf(z, [0, -1], -mid) : clipHalf(z, [0, 1], mid); if (z.length > 2) put(houses, z, M);
+          if (!wing && half - d > 5 && r() < o.trees * .8) { const p = [some(a, b), F + s * some(d + 2.6, half - 1)]; if (inside(p, 1.8)) tree(p, M, some(1.1, 1.8)); }
+        });
       }
     }
-    const out = [];
-    const finish = (pg, hole) => {
-      let q = densify(pg, Math.max(3, S * 0.18)).map(p => { const b = bendF(p); return [p[0] + b[0], p[1] + b[1]]; });
-      if (o.wobble > 0) q = q.map(p => { const w = wobF(p); return [p[0] + w[0], p[1] + w[1]]; });
-      q = clipRect(q, R);
-      if (q.length > 2 && areaOf(q) > Math.max(hole ? 3 : 6, hole ? 0 : target * 0.04)) { const z = q.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]); if (hole) z.hole = true; out.push(z); }
-    };
-    for (let pg of leaves) {
-      let bitten = false;
-      for (const c of circ) { const b = biteDisc(pg, c); if (b !== pg) bitten = true; pg = b; if (!pg) break; }
-      if (!pg) continue;
-      const A = areaOf(pg), B = obb(pg);
-      if (A < target * 0.1 || B.wid < wall * 2.2) continue;                     // slivers left by the street cuts
-      const whole = pg.every(p => p[0] > inner.x0 && p[0] < inner.x1 && p[1] > inner.y0 && p[1] < inner.y1);
-      if (curves > 0 && !bitten && whole) {
-        /* a round building now and then, in a small squarish plot */
-        if (A < target * 1.1 && B.len < B.wid * 1.35 && cr() < curves * 0.16) {
-          const c = centroid(pg), rad = minEdge(c, pg) * 0.9;
-          if (rad > wall * 2) { finish(circlePts(c[0], c[1], rad)); continue; }
-        }
-        /* a round courtyard, or a half-round one open to the street */
-        if (B.wid > wall * 6 && cr() < curves * o.yards * 0.5) {
-          const c = centroid(pg), rad = minEdge(c, pg) - wall * 1.6;
-          if (cr() < 0.5 && rad > wall * 1.5) { finish(pg); finish(circlePts(c[0], c[1], Math.min(rad, S * 0.45)), true); continue; }
-          const arc = notchArc(pg, cr, wall);
-          if (arc) { finish(arc); continue; }
-        }
+    const reach = (o.square ? 1 : 0) * (17 + B * 1.5), touches = pg => { const x = pg.map(p => p[0]), y = pg.map(p => p[1]), m = 20; return Math.max(...x) > R.x0 - m && Math.min(...x) < R.x1 + m && Math.max(...y) > R.y0 - m && Math.min(...y) < R.y1 + m; };
+    if (o.layout === 'rings') {
+      let r0 = o.square ? reach : main * .9 + B * .4, far = Math.max(...[[R.x0, R.y0], [R.x1, R.y0], [R.x0, R.y1], [R.x1, R.y1]].map(p => Math.hypot(p[0] - C[0], p[1] - C[1]))) + 20;
+      for (let n = 0; r0 < far; n++) {
+        const deep = W * some(.85, 1.15) * (n ? 1 : .8), rm = r0 + deep / 2;
+        for (const [a, b] of wedges) { const s0 = a + main / 2 / rm, s1 = b - main / 2 / rm, L = (s1 - s0) * rm; if (L < B * .8) continue; const k = Math.max(1, Math.round(L / (LEN * 1.25))), w = Array.from({length:k}, () => some(.75, 1.25)), S = w.reduce((x, y) => x + y, 0), room = L - (k - 1) * lane; let u = 0;
+          for (const x of w) { const l = x / S * room, from = s0 + u / rm, base = r0, M = p => { const t = from + p[0] / rm, q = base + p[1]; return [C[0] + Math.cos(t) * q, C[1] + Math.sin(t) * q]; }; u += l + lane; const pg = box(0, 0, l, deep); if (touches(densify(pg, 8).map(M))) fill(pg, M, n === (o.square ? 0 : 1)); } }
+        r0 += deep + (n % 2 ? lane : lane + (main - lane) * .55);
       }
-      if (!bitten && whole && B.wid > wall * 6 && r() < o.yards) pg = (r() < 0.6 ? notchU(pg, r, wall) || notchL(pg, r, wall) : notchL(pg, r, wall) || notchU(pg, r, wall)) || pg;
-      finish(pg);
+    } else for (const [a, b] of wedges) {
+      const na = [-Math.sin(a), Math.cos(a)], nb = [Math.sin(b), -Math.cos(b)]; let pg = box(R.x0 - pad, R.y0 - pad, R.x1 + pad, R.y1 + pad); pg = clipHalf(pg, na, dot(C, na) + main / 2); if (pg.length > 2) pg = clipHalf(pg, nb, dot(C, nb) + main / 2);
+      if (o.square) { const m = (a + b) / 2, n = [Math.cos(m), Math.sin(m)]; if (pg.length > 2) pg = clipHalf(pg, n, dot(C, n) + reach * Math.max(.45, Math.cos((b - a) / 2))); }
+      const step = (g, depth) => {
+        if (g.length < 3) return; const q = obb(g); if (q.wid < B * .5) return;
+        if (q.len <= LEN * 1.35 && q.wid <= W * 1.2) { const ax = q.ax, n = [-ax[1], ax[0]]; if (touches(g)) { const c = centroid(g); fill(g.map(p => [dot(p, ax), dot(p, n)]), ([u, v]) => [ax[0] * u + n[0] * v, ax[1] * u + n[1] * v], Math.hypot(c[0] - C[0], c[1] - C[1]) < reach + W * 1.6 && c[1] > R.y0 && c[0] > R.x0); } return; }
+        const t = (r() - .5) * (.06 + .5 * o.bend), n = [q.ax[0] * Math.cos(t) - q.ax[1] * Math.sin(t), q.ax[0] * Math.sin(t) + q.ax[1] * Math.cos(t)], ds = g.map(p => dot(p, n)), lo = Math.min(...ds), hi = Math.max(...ds), c = lo + (hi - lo) * (q.len > LEN * 3 ? some(.35, .65) : some(.42, .58)), h = Math.max(lane * some(.75, 1.2), main * .8 * Math.pow(.62, depth)) / 2;
+        step(clipHalf(g, n, c + h), depth + 1); step(clipHalf(g, [-n[0], -n[1]], h - c), depth + 1);
+      };
+      step(pg, 0);
     }
-    for (const e of extra) finish(e.pg, e.hole);
-    if (cache.size > 40) cache.clear();
-    cache.set(key, out);
-    return out;
-  }
-
-  /* does a block outline touch a box, or a line from a to b */
-  function touchesBox(pg, b) {
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const p of pg) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
-    if (x1 < b.x0 || x0 > b.x1 || y1 < b.y0 || y0 > b.y1) return false;
-    for (const p of pg) if (p[0] >= b.x0 && p[0] <= b.x1 && p[1] >= b.y0 && p[1] <= b.y1) return true;
-    for (let i = 0; i < pg.length; i++) if (G.segBox(pg[i], pg[(i + 1) % pg.length], b)) return true;
-    return inPoly([(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], pg);
-  }
-  function touchesLine(pg, pts) {
-    for (let k = 1; k < pts.length; k++) {
-      const a = pts[k - 1], b = pts[k];
-      if (inPoly(a, pg) || inPoly(b, pg)) return true;
-      for (let i = 0; i < pg.length; i++) if (G.polysCross([a, b], [pg[i], pg[(i + 1) % pg.length]])) return true;
+    if (o.square) {                                                       // the market: a cross or a well, and stalls round it
+      const t = r() * 3, turn = p => [C[0] + p[0] * Math.cos(t) - p[1] * Math.sin(t), C[1] + p[0] * Math.sin(t) + p[1] * Math.cos(t)], w = warp(C), c = [C[0] + w[0], C[1] + w[1]]; if (c[0] > R.x0 + 5 && c[0] < R.x1 - 5 && c[1] > R.y0 + 5 && c[1] < R.y1 - 5) marks.push([c[0], c[1], 3.6], [c[0], c[1], 1.5]);
+      const n = o.layout === 'rings' ? 1 : Math.min(...wedges.map(([a, b]) => Math.max(.45, Math.cos((b - a) / 2)))), e = reach * n - 5; for (let x = -e; x < e; x += 7.5) for (let y = -e; y < e; y += 6.5) if (Math.hypot(x + 2.2, y + 1.4) < e - 1 && Math.hypot(x + 2.2, y + 1.4) > 8 && r() < .6) put(houses, box(x, y, x + 4.4, y + 2.8), turn);
     }
-    return false;
+    /* a tree stands clear of the houses and of the next tree */
+    const clear = []; for (const t of trees) if (!clear.some(q => Math.hypot(q[0] - t[0], q[1] - t[1]) < q[2] + t[2] + .4) && !houses.some(h => inPoly(t, h) || h.some((a, i) => { const b = h[(i + 1) % h.length]; return Math.abs(a[0] - t[0]) < 40 && segDist(t, a, b) < t[2] + .5; }))) clear.push(t);
+    const got = {houses, trees:clear, marks}; if (cache.size > 40) cache.clear(); cache.set(key, got); return got;
   }
   /* ---------- V11 (Alex 15 Dec 2026): "an outline around the locations, that fits in with the rest of the buildings" ----------
      Each place becomes a building of its own. Its footprint follows its words: one band per line (the marker joins the
@@ -734,26 +607,7 @@ const BLOCKS = (() => {
     }
     return out;
   }
-  /* ---------- V12 (Alex 15 Dec): a marker that is a small building, like the blocks behind the map ----------
-     A plain block, an L (a corner taken out), a U (a yard in one side) or a T (both corners of one side taken out), at a
-     random quarter turn, a little off square, with the blocks' hand-drawn wobble. It always fits a box 2.3 x the marker
-     radius across, so labels sit as they do round a circle. The same number always gives the same building. */
-  function hashStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function markerShape(seed, rad, wobble = 0.35) {
-    const q = rng((seed >>> 0) || 1);
-    const W = rad * (1.7 + 0.5 * q()), H = rad * (1.3 + 0.5 * q()), k = q(), x0 = -W / 2, y0 = -H / 2, x1 = W / 2, y1 = H / 2;
-    let pg;
-    if (k < 0.22) pg = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-    else if (k < 0.52) { const nx = W * (0.3 + 0.12 * q()), ny = H * (0.3 + 0.12 * q()); pg = [[x0, y0], [x1 - nx, y0], [x1 - nx, y0 + ny], [x1, y0 + ny], [x1, y1], [x0, y1]]; }
-    else if (k < 0.78) { const nw = W * (0.28 + 0.14 * q()), nd = H * (0.22 + 0.1 * q()), c = (q() - 0.5) * (W - nw) * 0.4; pg = [[x0, y0], [c - nw / 2, y0], [c - nw / 2, y0 + nd], [c + nw / 2, y0 + nd], [c + nw / 2, y0], [x1, y0], [x1, y1], [x0, y1]]; }
-    else { const nw = W * (0.2 + 0.08 * q()), nd = H * (0.3 + 0.12 * q()); pg = [[x0, y0], [x1, y0], [x1, y1 - nd], [x1 - nw, y1 - nd], [x1 - nw, y1], [x0 + nw, y1], [x0 + nw, y1 - nd], [x0, y1 - nd]]; }
-    const turn = Math.floor(q() * 4), flip = q() < 0.5, th = (q() - 0.5) * 0.3, ct = Math.cos(th), st = Math.sin(th);
-    pg = pg.map(([x, y]) => { if (flip) x = -x; for (let i = 0; i < turn; i++) [x, y] = [-y, x]; return [x * ct - y * st, x * st + y * ct]; });
-    if (wobble > 0) { const f = field(q, 3, 6, 13, wobble * 0.6); pg = densify(pg, 2.5).map(p => { const d = f(p); return [p[0] + d[0], p[1] + d[1]]; }); }
-    const ext = Math.max(...pg.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1])))), sc = ext > rad * 1.15 ? rad * 1.15 / ext : 1;
-    return pg.map(p => [Math.round(p[0] * sc * 100) / 100, Math.round(p[1] * sc * 100) / 100]);
-  }
-  return {DEF, TONES, opts, generate, touchesBox, touchesLine, areaOf, plots, outline, segInside, inPoly, markerShape, hashStr};
+  return {DEF, RANGE, opts, town, middle, rng, areaOf, plots, outline, segInside, inPoly};
 })();
 
 /* ---------- the working map: terrain painted on small hexes, rivers and roads, landmarks (V15, Alex 22 Dec 2026) ----------
@@ -1241,7 +1095,7 @@ const Skyline = (() => {
 const U = 2, PW = 419.528, PH = 595.276, TW = 334, INSIDE = 51, OUTSIDE = PW - INSIDE - TW, TOP = 48, BOTTOM = 540;
 const NAV_ROW = 29, NAV_MID = 77, NAV_BOTTOM = 106, CT = 116.13;
 const INK = 'rgb(29,29,27)', NAVTEXT = 'rgb(85,85,79)', SOFT = 'rgb(138,138,134)', CURGREY = 'rgb(131,130,130)', CURFILL = 'rgb(223,222,221)',
-  RULE = 'rgb(196,196,191)', ICON = 'rgb(154,154,150)', CRY = 'rgb(60,60,56)', BOX = 'rgb(222,222,222)';
+  RULE = 'rgb(196,196,191)', ICON = 'rgb(154,154,150)', CRY = 'rgb(60,60,56)', TOWNFILL = 'rgb(240,240,238)', BOX = 'rgb(222,222,222)';
 const px = v => +(v * U).toFixed(3) + 'px';
 /* paragraph styles: name for Affinity, face, size, leading, tracking (em), caps, alignment, colour */
 const sty = (name, face, size, lead, track = 0, o = {}) => ({name, face, size, lead, track, caps:false, align:'left', color:INK, ...o});
@@ -1258,8 +1112,8 @@ const STY = {
   col:sty('Column Head d20', 'ML', 8.5, 10, .18, {caps:true, color:NAVTEXT}), cry:sty('Cry', 'MI', 8.5, 11.25, .01, {align:'center', color:CRY}),
   edge:sty('Map Exit', 'ML', 8.5, 10, .02, {color:NAVTEXT}), edgenum:sty('Map Exit Number', 'CR', 9, 10, 0, {color:SOFT}),
   mark:sty('Landmark', 'ML', 8.5, 9, 0, {align:'center', color:NAVTEXT}), point:sty('Compass Point', 'MS', 9.5, 9, 0, {align:'center', color:NAVTEXT}), point2:sty('Compass Point Small', 'ML', 8.5, 9, 0, {align:'center', color:SOFT}),
-  place:sty('Place Type', 'BB', 12.5, 13.5, .14, {caps:true}), pdesc:sty('Place Text', 'ML', 8.5, 11, .01), paddr:sty('Place Address', 'MI', 8.5, 11, .01, {color:NAVTEXT, run:true}),
-  powner:sty('Place Owner', 'MS', 8.5, 11, .01), rank:sty('Rank', 'BB', 12.5, 13.5, .14, {caps:true, align:'center'}), rname:sty('Rank Name', 'MS', 8.5, 11, .01, {align:'center'}), rnote:sty('Rank Text', 'ML', 8.5, 11, .01, {align:'center'}), hexlab:sty('Hex Label', 'ML', 8.5, 9.5, 0, {align:'center', color:NAVTEXT}), hexnum:sty('Hex Number', 'CR', 8.5, 10, 0, {align:'center', color:SOFT}),
+  place:sty('Place Type', 'BB', 12.5, 13.5, .14, {caps:true}), pdesc:sty('Place Text', 'ML', 8.5, 11, .01), pshop:sty('Place Shop', 'MI', 8.5, 11, .01, {run:true}), paddr:sty('Place Address', 'ML', 8.5, 11, .01, {run:true}),
+  powner:sty('Place Owner', 'MS', 8.5, 11, .01, {run:true}), pnote:sty('Place Notes', 'ML', 8.5, 11, .01, {run:true}), rank:sty('Rank', 'BB', 12.5, 13.5, .14, {caps:true, align:'center'}), rname:sty('Rank Name', 'MS', 8.5, 11, .01, {align:'center'}), rnote:sty('Rank Text', 'ML', 8.5, 11, .01, {align:'center'}), hexlab:sty('Hex Label', 'ML', 8.5, 9.5, 0, {align:'center', color:NAVTEXT}), hexnum:sty('Hex Number', 'CR', 8.5, 10, 0, {align:'center', color:SOFT}),
 };
 const FACE = {ML:['RB Montserrat', 300, 'normal', 'Montserrat-Light', .968, .251], MI:['RB Montserrat', 300, 'italic', 'Montserrat-LightItalic', .968, .251], MS:['RB Montserrat', 600, 'normal', 'Montserrat-SemiBold', .968, .251],
   BB:['RB Bebas', 400, 'normal', 'Bebas-Regular', .9, .25], CR:['RB Crimson', 400, 'normal', 'Crimson-Roman', .9, .25], CB:['RB Crimson', 700, 'normal', 'Crimson-Bold', .921, .256]};
@@ -1279,6 +1133,8 @@ const X0 = side => side === 'L' ? OUTSIDE : INSIDE;
 const at = (x, y, w, h, inner = '', style = '', attrs = '') => `<div ${attrs} style="position:absolute;left:${px(x)};top:${px(y)};width:${px(w)};${h == null ? '' : `height:${px(h)};`}box-sizing:border-box;${style}">${inner}</div>`;
 const fillBox = (x, y, w, h, color, attrs = '') => at(x, y, w, h, '', `background:${color};`, 'data-r ' + attrs);
 const hline = (x, y, w, t, color, attrs = '') => fillBox(x, y - t / 2, w, t, color, attrs);
+/* the mark beside a place on a map: a small house, inked like the buildings in Alex's own maps */
+const HOUSE = `<svg aria-hidden="true" width="${px(14.4)}" height="${px(14.4)}" viewBox="0 0 14.4 14.4" style="display:block;flex:none;overflow:visible"><g stroke="${INK}" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round"><path d="M10.6 3.2V.6H12.4V4.4Z" fill="#fff"/><path d="M1.2 7.1L4.2 2.4L7.2 7.1V13.8H1.2Z" fill="#fff"/><path d="M7.2 7.1H13.4V13.8H7.2Z" fill="rgb(219,219,219)"/><path d="M4.2 2.4H11L14.2 7.4H7.4Z" fill="rgb(120,120,120)"/><path d="M.4 8.1L4.2 2.4L7.6 7.7" fill="none"/><path d="M3.2 13.8V10.4H5.2V13.8Z" fill="${INK}"/><path d="M9.4 9.6H11.2V11.4H9.4Z" fill="#fff"/></g></svg>`;
 /* top of a line box that puts its first baseline on b */
 const topFor = (b, s) => { const f = FACE[STY[s].face], st = STY[s]; return b - ((st.lead - (f[4] + f[5]) * st.size) / 2 + f[4] * st.size); };
 const ring = (d, stroke = ICON, extra = '') => `<svg aria-hidden="true" width="${px(d)}" height="${px(d)}" viewBox="0 0 ${d} ${d}" style="display:block;flex:none;overflow:visible;${extra}"><circle cx="${d / 2}" cy="${d / 2}" r="${d / 2}" fill="none" stroke="${stroke}" stroke-width=".6"/></svg>`;
@@ -1417,11 +1273,12 @@ function Page(ix, entry, n, o = {}) {
       for (let r = 0; r < 5; r++) {
         const i = r * 2 + c, P = L.places[i], k = `places.${i}.`;
         if (!edit && !P.some(filled)) { g += '<div></div>'; continue; }
-        const room = kind === 'faction', [dx, dy] = L.pos[i], biz = F(k + '1', 'pdesc', 'Name', 'display:inline;', 'in'), ad = F(k + '2', 'paddr', 'Address', 'display:inline;', 'in');
-        g += `<div class="plc${P.some(filled) ? '' : ' none'}" data-place="${i}" style="position:relative${dx || dy ? `;transform:translate(${px(dx)},${px(dy)})` : ''}"><div${edit ? ` data-shift="${i}" title="Drag to move this on the map. Double-click to put it back"` : ''} style="position:absolute;left:${px(0)};top:${px(-.45)}">${ring(14.4, NAVTEXT)}</div>` +
+        const room = kind === 'faction', [dx, dy] = L.pos[i], biz = F(k + '1', 'pshop', 'Name', 'display:inline;', 'in'), ad = F(k + '2', 'paddr', 'Address', 'display:inline;', 'in');
+        g += `<div class="plc${P.some(filled) ? '' : ' none'}" data-place="${i}" style="position:relative${dx || dy ? `;transform:translate(${px(dx)},${px(dy)})` : ''}"><div${edit ? ` data-shift="${i}" title="Drag to move this on the map. Double-click to put it back"` : ''} style="position:absolute;left:${px(0)};top:${px(-.45)}">${room ? ring(14.4, NAVTEXT) : HOUSE}</div>` +
           `<div data-fr="Place ${i + 1}" style="margin-left:${px(18.7)}">${F(k + '0', 'place', room ? ROOM[0] : BOOK.placeFields[0])}</div>` +
           `<div data-fr="Place ${i + 1} details" style="margin-top:${px(3.9)}">${room ? '' : `<div class="s-pdesc" data-s="pdesc" data-runs>${filled(P[1]) || edit ? biz : ''}${(filled(P[1]) && filled(P[2])) ? '<span class="cm">, </span>' : edit ? '<span class="cm"> </span>' : ''}${filled(P[2]) || edit ? ad : ''}</div>`}` +
-          `${has(k + '3') ? F(k + '3', 'powner', room ? ROOM[3] : BOOK.placeFields[3]) : ''}${has(k + '4') ? F(k + '4', 'pdesc', room ? ROOM[4] : BOOK.placeFields[4]) : ''}</div></div>`;
+          (has(k + '3') || has(k + '4') ? `<div class="s-pdesc" data-s="pdesc" data-runs>${has(k + '3') ? F(k + '3', 'powner', room ? ROOM[3] : BOOK.placeFields[3], 'display:inline;', 'in') : ''}${filled(P[3]) && filled(P[4]) || edit ? '<span class="sp"> </span>' : ''}${has(k + '4') ? F(k + '4', 'pnote', room ? ROOM[4] : BOOK.placeFields[4], 'display:inline;', 'in') : ''}</div>` : '') +
+          `</div></div>`;
       }
       s += at(X + (c ? 168.7 : 20.85), 134.6, 136, 397, g, `display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(min-content,1fr));`, 'data-check="places"');
     }
@@ -1477,7 +1334,7 @@ function drawGround(pg, L) {
   const svg = pg.querySelector('svg.ground'); if (!svg) return;
   const side = +pg.dataset.page % 2 ? 'R' : 'L', X = X0(side), box = pg.getBoundingClientRect(), k = PW / box.width;
   const q = r => ({x0:(r.left - box.left) * k, y0:(r.top - box.top) * k, x1:(r.right - box.left) * k, y1:(r.bottom - box.top) * k});
-  const R = {x0:X + 2.5, y0:CT + 2.5, x1:X + TW - 2.5, y1:BOTTOM - 2.5}, S = 20, m = 4, gap = 3, city = L.ground === 'city';
+  const R = {x0:X, y0:CT, x1:X + TW, y1:BOTTOM}, m = 4, gap = 3, city = L.ground === 'city';
   if (L.ground === 'artonly') { svg.innerHTML = ''; return; }
   const places = [];
   for (const el of pg.querySelectorAll('.plc')) {
@@ -1489,26 +1346,27 @@ function drawGround(pg, L) {
   const f = v => Math.round(v * 100) / 100, W = '#fff', col = city ? 'rgb(138,138,134)' : NAVTEXT;
   const PL = BLOCKS.plots(places, R, m, gap, 18);
   let out = '';
-  const line = (a, b, cap) => `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${col}" stroke-width=".4" stroke-linecap="${cap}"/>`;
+  const line = (a, b, cap, c = col) => `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}" fill="none" stroke="${c}" stroke-width="${c === col ? .4 : .5}" stroke-linecap="${cap}"/>`;
   const rect = r => `<rect x="${f(r.x0)}" y="${f(r.y0)}" width="${f(r.x1 - r.x0)}" height="${f(r.y1 - r.y0)}" fill="${W}"/>`;
   let polys = [];
   if (city) {
-    polys = BLOCKS.generate(R, BLOCKS.opts({show:true, seed:L.seed, size:S, under:'plot', margin:m, tone:'mid'}));
-    const allK = PL.flatMap(p => p.K), scrap = S * S * .1;
-    polys = polys.filter(pg => {
+    const T = BLOCKS.town(R, L.seed, L.town, DIRS.filter(d => L.exits[d])), allK = PL.flatMap(p => p.K);
+    /* a house that a place leaves less than half of is gone, so nothing is left as a scrap along its walls */
+    polys = T.houses.filter(pg => {
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pg) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
       const ks = allK.filter(r => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0); if (!ks.length) return true;
-      let seen = 0; for (let y = y0 + .5; y < y1; y++) for (let x = x0 + .5; x < x1; x++) if (!ks.some(r => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1) && BLOCKS.inPoly([x, y], pg) && ++seen >= scrap) return true;
-      return false;
+      let seen = 0, all = 0; for (let y = y0 + .5; y < y1; y++) for (let x = x0 + .5; x < x1; x++) if (BLOCKS.inPoly([x, y], pg)) { all++; if (!ks.some(r => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1)) seen++; }
+      return seen > Math.max(8, all * .5);
     });
-    polys = polys.filter(p => !p.hole || polys.some(z => !z.hole && BLOCKS.inPoly(p[0], z)));
-    out += polys.map(p => `<path d="M${p.map(v => f(v[0]) + ' ' + f(v[1])).join('L')}Z" fill="none" stroke="${col}" stroke-width=".4" stroke-linejoin="round"/>`).join('');
+    const dots = (list, fill) => { const c = list.filter(([x, y, q]) => !allK.some(b => x + q > b.x0 && x - q < b.x1 && y + q > b.y0 && y - q < b.y1)); if (c.length) out += `<path d="${c.map(([x, y, q]) => `M${f(x + q)} ${f(y)}A${f(q)} ${f(q)} 0 1 1 ${f(x - q)} ${f(y)}A${f(q)} ${f(q)} 0 1 1 ${f(x + q)} ${f(y)}Z`).join('')}" fill="${fill}" stroke="${col}" stroke-width=".4"/>`; };
+    if (polys.length) out += `<path d="${polys.map(p => `M${p.map(v => f(v[0]) + ' ' + f(v[1])).join('L')}Z`).join('')}" fill="${TOWNFILL}" stroke="${col}" stroke-width=".4" stroke-linejoin="round"/>`;
+    dots(T.trees, W); dots(T.marks, W);
   }
   if (city || L.ground === 'art') out += PL.flatMap(p => (city ? p.K : p.I).map(rect)).join('');
   if (city || L.ground === 'art') PL.forEach(({I, K}, k) => {
     const edge = ([a, b]) => [[0, R.x0], [0, R.x1], [1, R.y0], [1, R.y1]].some(([i, v]) => Math.abs(a[i] - v) < .01 && Math.abs(b[i] - v) < .01);
-    for (const sg of BLOCKS.outline(I)) if (!edge(sg)) out += line(sg[0], sg[1], 'square');
-    if (city) for (const sg of BLOCKS.outline(K)) for (const p of polys) if (!p.hole) for (const [a, b] of BLOCKS.segInside(sg, p)) {
+    for (const sg of BLOCKS.outline(I)) if (!edge(sg)) out += line(sg[0], sg[1], 'square', NAVTEXT);
+    if (city) for (const sg of BLOCKS.outline(K)) for (const p of polys) for (const [a, b] of BLOCKS.segInside(sg, p)) {
       let iv = [[0, 1]]; const dx = b[0] - a[0], dy = b[1] - a[1];
       PL.forEach((o, j) => { if (j !== k) for (const r of o.K) { let t0 = 0, t1 = 1;
         for (const [p0, d, lo, hi] of [[a[0], dx, r.x0, r.x1], [a[1], dy, r.y0, r.y1]]) { if (Math.abs(d) < 1e-9) { if (p0 <= lo + 1e-6 || p0 >= hi - 1e-6) { t0 = 1; t1 = 0; } continue; } const u = (lo - p0) / d, v = (hi - p0) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
@@ -2488,7 +2346,7 @@ const Merge = {
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
     const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', lists:'Lists', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators'}[top] || 'Settings';
-    const known = {notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
+    const known = {notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
     const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
   },
   words(v) { if (v === undefined || v === null || v === '') return ''; if (typeof v === 'string') return /^img-\w+$/.test(v) ? 'a picture' : v; if (typeof v === 'number') return String(v); if (typeof v === 'boolean') return v ? 'on' : 'off'; if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.filter(filled).map(Merge.words).join(', '); return ''; },
@@ -2844,7 +2702,7 @@ App.panel = () => {
   const goals = title => sec('quests', title, `<div class="f"><span>How many</span>${seg('quests', l.questCount, upTo(6))}</div>${l.quests.slice(l.questCount).some(q => q.some(filled)) ? '<p class="hint">The hidden ones are kept, and come back if you raise the number.</p>' : ''}`);
   /* the boxes beside a single table, with their size as it is now */
   const roomPics = () => { const A = l.areas[0]; if (A.count !== 1 || !A.at) return ''; return [['roomArt', A.at === 'top' ? 'Picture under the table' : 'Picture above the table'], ...(A.at === 'middle' ? [['roomArt2', 'Picture under the table']] : [])].map(([k, n]) => { const b = $(`#pages [data-img="${k}"]`), g = b && b.closest('.pg'); return pic(n + (b ? `, 334 x ${Math.round(b.getBoundingClientRect().height * PW / g.getBoundingClientRect().width)}pt` : ''), k, l[k]); }).join(''); };
-  const map = title => sec('map', title, picker('Ground', 'ground', l.ground, [['city', 'City streets'], ['plain', 'Open ground'], ['art', `My map, with the ${K === 'faction' ? 'rooms' : 'places'} over it`], ['artonly', 'My map, with its own words']]) + (l.ground === 'city' ? '<div class="row"><button type="button" data-town>Draw other streets</button></div>' : l.ground === 'plain' ? '' : pic('Map, 334 x 424pt', 'mapArt', l.mapArt)) + (l.ground === 'artonly' ? '' : '<p class="hint">Drag a ring on the map to move its words.</p>') + `<div class="two">${DIRS.map(exit).join('')}</div>`);
+  const map = title => sec('map', title, picker('Ground', 'ground', l.ground, [['city', 'City streets'], ['plain', 'Open ground'], ['art', `My map, with the ${K === 'faction' ? 'rooms' : 'places'} over it`], ['artonly', 'My map, with its own words']]) + (l.ground === 'city' ? townSet(l) : l.ground === 'plain' ? '' : pic('Map, 334 x 424pt', 'mapArt', l.mapArt)) + (l.ground === 'artonly' ? '' : `<p class="hint">Drag a ${K === 'faction' ? 'ring' : 'building'} on the map to move its words.</p>`) + `<div class="two">${DIRS.map(exit).join('')}</div>`);
   const white = `<label class="c"><input type="checkbox" data-p="titleWhite"${l.titleWhite ? ' checked' : ''}> White title over the art</label>`, notes = () => sec('notes', 'Working notes' + (filled(l.notes) ? '' : ' (none)'), field('Never printed', 'notes', l.notes, {area:16}));
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
   const skyPanel = () => { const now = ['burial', 'line', 'none'].includes(l.sky) ? l.sky : 'own', M = Skyline.list(l), G = Skyline.layers(l);
@@ -2876,16 +2734,31 @@ App.mark = () => {
   const w = App.editing && App.editing.id === App.cur ? App.whereIs(App.editing.k) : null, n = $('#now'); if (!n) return;
   n.innerHTML = w && w[1] ? `<b>Editing</b> ${esc(w[1])}` : ''; $$('#panel details').forEach(d => d.classList.toggle('editing', !!w && d.dataset.s === w[0]));
 };
+/* the streets behind the places: the same choices as in the drawn map maker */
+const Town = {
+  /* a middle that the words leave open, of a dozen or so the seed offers, so a square or a ring of streets can be seen */
+  free(seed) {
+    const g = $('#pages svg.ground'), pg = g && g.closest('.pg'), first = BLOCKS.middle(seed); if (!pg) return first;
+    const b = pg.getBoundingClientRect(), k = PW / b.width, X = X0(+pg.dataset.page % 2 ? 'R' : 'L'), r = BLOCKS.rng(seed * 29 + 5), boxes = [...pg.querySelectorAll('.plc:not(.none)')].map(e => e.getBoundingClientRect()).map(q => [(q.left - b.left) * k, (q.top - b.top) * k, (q.right - b.left) * k, (q.bottom - b.top) * k]);
+    const cost = ([u, v]) => { const x = X + u * TW, y = CT + v * (BOTTOM - CT), h = 34; return boxes.reduce((s, q) => s + Math.max(0, Math.min(x + h, q[2]) - Math.max(x - h, q[0])) * Math.max(0, Math.min(y + h, q[3]) - Math.max(y - h, q[1])), 0) + Math.hypot(u - .5, v - .5) * 300; };
+    return [first, ...Array.from({length:16}, () => [.14 + .72 * r(), .14 + .72 * r()])].map(a => [cost(a), a.map(v => Math.round(v * 1000) / 1000)]).sort((a, b) => a[0] - b[0])[0][1];
+  },
+};
+const townSet = l => { const o = BLOCKS.opts(l.town), bar = (k, name) => `<label class="sl"><span>${name}</span><input type="range" data-townset="${k}" min="0" max="1" step=".05" value="${o[k]}"></label>`;
+  return `<label class="f"><span>Streets</span><select data-townset="layout"><option value="blocks"${o.layout === 'blocks' ? ' selected' : ''}>Blocks</option><option value="rings"${o.layout === 'rings' ? ' selected' : ''}>Rings round a middle</option></select></label><label class="c"><input type="checkbox" data-townset="square"${o.square ? ' checked' : ''}> A square in the middle</label>` +
+    bar('road', 'Street width') + bar('full', 'How built up') + bar('block', 'Block size') + bar('size', 'Building size') + bar('bend', 'Bends') + bar('trees', 'Trees') + '<div class="row"><button type="button" data-town>New layout</button></div>'; };
 App.panelSync = k => { const i = $(`#panel [data-p="${k}"]`); if (i && document.activeElement !== i) i.value = Book.get(App.ix.byId[App.cur].obj, k) ?? ''; };
 function wirePanel() {
   const P = $('#panel'), full = k => App.path(App.cur) + '.' + k;
   P.addEventListener('input', e => { const k = e.target.dataset.p; if (!k || e.target.localName === 'select' || e.target.type === 'checkbox') return; App.edit([[full(k), e.target.value]], {typing:true}); clearTimeout(App.tPanel); App.tPanel = setTimeout(() => { App.ix = Book.index(); App.pages(); App.list(); }, 250); });
+  P.addEventListener('input', e => { const k = e.target.dataset.townset; if (!k || e.target.type !== 'range') return; const w = App.path(App.cur) + '.town'; App.edit([[w, {...(Book.get(BOOK, w) || {}), [k]:+e.target.value}]], {typing:true}); clearTimeout(App.tPanel); App.tPanel = setTimeout(() => App.pages(), 60); });
   P.addEventListener('paste', e => { if (!('additem' in e.target.dataset)) return; const t = e.clipboardData.getData('text/plain'); if (/[\n\t]/.test(t.trim())) { e.preventDefault(); const r = itemRows(t); if (r.length) App.addItems(r); } });
   P.addEventListener('keydown', e => { if (e.key === 'Enter' && 'additem' in e.target.dataset) e.target.blur(); });
   P.addEventListener('change', async e => {
     const t = e.target, k = t.dataset.p, l = App.ix.byId[App.cur].obj;
     if ('additem' in t.dataset) { if (t.value.trim()) App.addItems([[t.value]]); return; }
     if (t.dataset.setup) { const [a, i] = t.dataset.setup.split('.'), src = setups()[t.value]; if (src) { App.edit(Object.entries(Book.setup(src.tab)).map(([k, v]) => [full(`areas.${a}.tabs.${i}.${k}`), v])); App.refresh(); } return; }
+    if (t.dataset.townset) { if (t.type === 'range') return; const v = {...(l.town || {}), [t.dataset.townset]:t.type === 'checkbox' ? t.checked : t.value}; if (!v.at && (v.square || v.layout === 'rings')) v.at = Town.free(l.seed); App.edit([[full('town'), v]]); App.pages(); return; }
     if ('footh' in t.dataset) { App.edit([[full('footH'), Math.max(20, Math.min(400, Math.round(+t.value) || 42))]]); App.refresh(); return; }
     if (t.dataset.addlist) { const [a, i, j] = t.dataset.addlist.split('.'); if (t.value) { App.edit([[full(`areas.${a}.tabs.${i}.lists.${j}`), [...l.areas[a].tabs[i].lists[j], t.value]]]); App.refresh(); } return; }
     if ('skynames' in t.dataset) { App.edit([['skyNames', t.checked]]); App.refresh(); const n = $('[data-skynames]'); if (n) n.focus(); return; }
@@ -2911,7 +2784,7 @@ function wirePanel() {
     if ('artsheet' in b.dataset) SkyArt.save(); if (b.dataset.artgone) SkyArt.drop(b.dataset.artgone);
     if ('artload' in b.dataset) { const f = await pickFile('.png,.jpg,.jpeg,.webp'); if (f[0]) await SkyArt.load(f[0]); }
     if ('markreset' in b.dataset) { App.edit([[full('marks'), []]]); App.refresh(); notice('Every landmark is back where the map puts it, and the added ones are gone.', [['Undo', () => App.step('undo', 'redo', 1)]]); }
-    if ('town' in b.dataset) { App.edit([[full('seed'), l.seed + 1]]); App.pages(); }
+    if ('town' in b.dataset) { App.edit([[full('seed'), l.seed + 1], ...(l.town && l.town.at ? [[full('town'), {...l.town, at:Town.free(l.seed + 1)}]] : [])]); App.pages(); }
     const home = r.back ? r.id : `regions.${BOOK.regions.indexOf(r)}.locs`;
     if (b.dataset.move) { const a = Book.get(BOOK, home), i = a.indexOf(l), j = i + +b.dataset.move; if (j < 0 || j >= a.length) return; const n = [...a]; [n[i], n[j]] = [n[j], n[i]]; App.edit([[home, n]]); App.refresh(); }
     if ('delete' in b.dataset) { const name = App.ix.byId[l.id].name, a = Book.get(BOOK, home), i = a.indexOf(l); App.edit([[home, a.filter(x => x !== l)]]); App.cur = (a[i + 1] || a[i - 1] || BOOK.regions[0]).id; App.refresh(); if ($('#pages')) $('#pages').scrollTop = 0; notice(`${name} is deleted.`, [['Undo', () => App.step('undo', 'redo', 1)]]); return; }
