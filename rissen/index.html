@@ -218,7 +218,7 @@ const Book = {
     b.lists = (Array.isArray(b.lists) ? b.lists : [{id:'factions', name:'Factions'}, {id:'npcs', name:'NPCs'}]).map(x => ({id:str(x.id) || slug(x.name), name:str(x.name), items:(x.items || []).map(str).filter(filled)}));
     const known = new Set(b.lists.map(x => x.id));
     /* the table areas of one page or another, whatever version they come from */
-    const areas = (src, n, die = 'd6', count = 2) => Array.from({length:n}, (_, a) => { const A = (src || [])[a] || {}; return {count:[1, 2].includes(+A.count) ? +A.count : count, tabs:[0, 1].map(i => {
+    const areas = (src, n, die = 'd6', count = 2) => Array.from({length:n}, (_, a) => { const A = (src || [])[a] || {}; return {...(['top', 'middle', 'bottom'].includes(A.at) ? {at:A.at} : {}), count:[1, 2].includes(+A.count) ? +A.count : count, tabs:[0, 1].map(i => {
       const t = (A.tabs || [])[i] || {}, w = Array.isArray(t.w) && t.w.length === (+t.cols || 3) && t.w.every(v => v > 0) ? t.w.map(Number) : null;
       if (t.die === 'd6>d6') t.die = +t.groups === 2 ? 'd12' : 'd20';                                                       /* V05's d6 to d6 */
       return {title:str(t.title), die:DICE.includes(t.die) ? t.die : die, cols:Math.max(1, Math.min(4, Math.round(+t.cols) || 3)), heads:row(t.heads, 4), lists:[0, 1, 2, 3].map(j => ((t.lists || [])[j] || []).filter(x => known.has(x))), w, rows:rows(t.rows, 20, 4)}; })}; });
@@ -1247,7 +1247,15 @@ function Page(ix, entry, n, o = {}) {
     return at(X, 0, TW, NAV_BOTTOM, cells, `display:grid;grid-template-columns:repeat(${cols},auto);grid-template-rows:${px(TOP)} ${px(NAV_ROW)} ${px(NAV_ROW)};`, 'class="navbar" data-check="nav"') + own +
       hline(X, NAV_MID, TW, .25, RULE, 'data-nav="all"') + hline(X, NAV_BOTTOM, TW, .4, INK, 'data-nav="all"');
   }
-  const column = (top, bottom, items, even = true) => at(X, top, TW, bottom - top, items.filter(Boolean).map((i, k, a) => `<div${!even && k && k === a.length - 1 ? ' style="margin-top:auto"' : ''}>${i}</div>`).join(''), `display:flex;flex-direction:column;${even ? 'justify-content:space-between;' : ''}`, 'data-check="column" lang="en-GB"');
+  const column = (top, bottom, items, even = true, ready = false) => at(X, top, TW, bottom - top, ready ? items.join('') : items.filter(Boolean).map((i, k, a) => `<div${!even && k && k === a.length - 1 ? ' style="margin-top:auto"' : ''}>${i}</div>`).join(''), `display:flex;flex-direction:column;${even ? 'justify-content:space-between;' : ''}`, 'data-check="column" lang="en-GB"');
+
+  /* a single table can sit at the top, middle or bottom of the room it has, leaving the rest in one piece for art. Until one is chosen each page keeps its own way.
+     The gap to its neighbour gives way first on a full page */
+  const placed = (a, top, items, t, even) => {
+    const A = L.areas[a], P = A.count === 1 && A.at; if (!P || !filled(t)) return column(top, 538, items, even);
+    const I = items.filter(Boolean), i = I.indexOf(t), gap = `<div style="flex:0 1 ${px(14)}"></div>`;
+    return column(top, 538, [I.map((x, k) => k !== i ? `<div>${x}</div>` : (P === 'top' && k ? gap : '') + `<div data-at="${P}" style="margin-top:${P === 'top' ? 0 : 'auto'};margin-bottom:${P === 'bottom' ? 0 : 'auto'}">${x}</div>` + (P === 'bottom' && k < I.length - 1 ? gap : '')).join('')], true, true);
+  };
 
   function splash(titleK, sufK, artK, artLabel) {
     const H = 167.87, mid = CT + H / 2, t = (Book.get(L, titleK) || '').length, ts = t <= 13 ? 'title' : t <= 20 ? 'title2' : 'title3', white = L.titleWhite ? 'color:#fff;' : '', art = L[artK];
@@ -1290,6 +1298,7 @@ function Page(ix, entry, n, o = {}) {
       if (!edit && !big && !filled(x.tab.title) && !x.tab.rows.slice(0, x.n).some(r => r.slice(0, x.tab.cols).some(filled))) return '';
       return (filled(x.tab.title) || (edit && !big) ? `<div data-fr="Table title ${x.t + 1}" style="margin-bottom:${px(5)}">${F(x.base + 'title', 'head', x.t ? 'Second table title' : 'Table title')}</div>` : '') + table(x, all);
     }); };
+  const stack = a => areaTables(a).filter(Boolean).map((x, i) => i ? `<div style="margin-top:${px(20)}">${x}</div>` : x).join('');
   function senses() {
     const it = L.senses.map((v, i) => (edit || filled(v)) ? `<div style="display:flex;align-items:center;gap:${px(7)}"><div data-slot="icon" ${edit ? `data-bookimg="senseIcons.${i}" title="Add the ${esc(BOOK.senseNames[i].toLowerCase())} icon (used on every page)" tabindex="0" role="button"` : ''}>${IMAGES.has(BOOK.senseIcons[i]) ? picture(BOOK.senseIcons[i], 12.6, 12.6, 'contain') : ring(12.6)}</div>` +
       `<div data-fr="${esc(BOOK.senseNames[i])}" style="flex:1 1 0;min-width:0">${F(`senses.${i}`, 'sense', BOOK.senseNames[i], 'text-wrap:balance;', 'keep', keepItems)}</div></div>` : '').join('');
@@ -1297,7 +1306,7 @@ function Page(ix, entry, n, o = {}) {
   }
   /* a drawing of Alex's own, or the stand-in, under the names of what can be seen */
   const sky = () => Skyline.draw(L, R, L.sky === 'burial' ? `<svg aria-hidden="true" width="${px(TW)}" height="${px(Skyline.high())}" viewBox="0 0 334 32" preserveAspectRatio="none" style="display:block;overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"><path d="${BURIAL_SKY}"/></svg>` : IMAGES.has(L.sky) ? picture(L.sky, TW, Skyline.high(), 'contain') : '', edit);
-  const p2 = () => column(NAV_BOTTOM + 14, 538, [senses(), ...areaTables(0), sky()]);
+  const p2 = () => { const T = areaTables(0); return placed(0, NAV_BOTTOM + 14, [senses(), ...T, sky()], T[0], true); };
 
   /* ---------- map: the ten places as buildings in the town, or on open ground, or over a drawn map ---------- */
   function exits() {
@@ -1338,8 +1347,8 @@ function Page(ix, entry, n, o = {}) {
     const cry = L.cries.map((c, i) => [c, i]).filter(([c]) => edit || filled(c));
     const foot = fillBlock(.5, NAVTEXT) + (L.foot === 'art' ? `<div data-slot="art" ${slot('footArt', 'Add a picture')} style="margin-top:${px(8)};height:${px(L.footH)};overflow:hidden;${IMAGES.has(L.footArt) ? '' : `background:${BOX}`}"${IMAGES.has(L.footArt) ? '' : ' data-r'} class="foot">${picture(L.footArt, TW, L.footH, 'cover')}</div>` : cry.length ? `<div style="display:flex;margin-top:${px(8)}">` + cry.map(([, i], k) => `<div style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 ${px(k === cry.length - 1 ? 0 : 6)} 0 ${px(k ? 6 : 0)}">` +
       (k ? `<div data-r style="position:absolute;left:0;top:0;bottom:0;width:${px(.25)};background:${RULE}"></div>` : '') + `<div data-fr="Cry ${i + 1}" style="width:100%">${F(`cries.${i}`, 'cry', 'Cry', 'text-wrap:balance;', '', keepHyphens)}</div></div>`).join('') + '</div>' : '');
-    const T = areaTables(1).filter(Boolean);
-    return column(NAV_BOTTOM + 14, 538, [T.map((x, i) => i ? `<div style="margin-top:${px(20)}">${x}</div>` : x).join('') || '<div></div>', foot], false);
+    const T = stack(1);
+    return placed(1, NAV_BOTTOM + 14, [T || '<div></div>', foot], T, false);
   }
   const fillBlock = (h, c) => `<div data-r style="height:${px(h)};background:${c}"></div>`;
 
@@ -1361,12 +1370,12 @@ function Page(ix, entry, n, o = {}) {
     return T.map((r, t) => { const m = mids(r.length), up = t ? mids(T[t - 1].length) : [], all = [...up, ...m], tree = t ? `<div style="position:relative;height:${px(17)}">${up.map(x => line(x - .2, 3, .4, 5.7)).join('')}${line(Math.min(...all) - .2, 8.3, Math.max(...all) - Math.min(...all) + .4, .4)}${m.map(x => line(x - .2, 8.3, .4, 5.7)).join('')}</div>` : '';
       return tree + `<div style="display:flex;justify-content:center;gap:${px(G)}">${r.map(([w, k]) => `<div data-fr="Rank ${t + 1}" style="width:${px(wide(r.length))};flex:none">${F(k + '0', 'rank', 'Rank')}${edit || filled(w[1]) ? F(k + '1', 'rname', 'Name') : ''}${edit || filled(w[2]) ? F(k + '2', 'rnote', 'Notes', 'text-wrap:balance;') : ''}</div>`).join('')}</div>`; }).join('');
   }
-  const f2 = () => column(NAV_BOTTOM + 14, 538, [hierarchy() || '<div></div>', areaTables(0).filter(Boolean).map((x, i) => i ? `<div style="margin-top:${px(20)}">${x}</div>` : x).join('')], false);
+  const f2 = () => { const T = stack(0); return placed(0, NAV_BOTTOM + 14, [hierarchy() || '<div></div>', T], T, false); };
   const f4 = () => column(NAV_BOTTOM + 14, 538, [(has('itemsTitle') ? `<div data-fr="Items title" style="margin-bottom:${px(8)}">${F('itemsTitle', 'head', 'Title')}</div>` : '') + Book.sorted(L.items).map(([x, i], k) => (k ? `<div data-r style="height:${px(.25)};background:${RULE}"></div>` : '') +
     `<div data-item="${i}" style="display:flex;gap:${px(10)};padding:${px(5)} 0"><div data-fr="Item" style="width:${px(110)};flex:none">${F(`items.${i}.name`, 'place', 'Item')}</div><div data-fr="Item text" style="flex:1 1 0;min-width:0;margin-top:${px(1.4)}">${F(`items.${i}.desc`, 'loc', 'Description')}</div></div>`).join('')], false);
   /* ---------- a generator: its name, then plain tables on one to four pages ---------- */
   const heading = (k, ph) => `<div data-fr="Title" style="margin-bottom:${px(8)}" data-check="line">${F(k, (L[k] || '').length > 24 ? 'title3' : 'title2', ph, 'white-space:nowrap;')}</div>`;
-  const g1 = () => column(n ? NAV_BOTTOM + 14 : NAV_BOTTOM + 8, 538, [(n ? '' : heading('name', 'Generator')) + areaTables(n).filter(Boolean).map((x, i) => i ? `<div style="margin-top:${px(20)}">${x}</div>` : x).join('')], false);
+  const g1 = () => { const T = stack(n), H = n ? '' : heading('name', 'Generator'), y = n ? NAV_BOTTOM + 14 : NAV_BOTTOM + 8; return L.areas[n].count === 1 && L.areas[n].at ? placed(n, y, [H, T], T, false) : column(y, 538, [H + T], false); };
   /* ---------- fauna and flora: alphabetical, a drawing and a few lines each ---------- */
   function entries() {
     const y0 = n ? CT + 4 : CT + 38, h = (538 - y0) / L.per, H = h - 12, W = Math.min(120, H * 1.25);
@@ -1429,7 +1438,7 @@ function drawGround(pg, L) {
 function alignTables(pgs) {
   for (const P of pgs) { P.querySelectorAll('.lift').forEach(x => x.remove()); P.querySelectorAll('[data-tr]').forEach(r => { r.style.minHeight = r.style.boxSizing = ''; }); }
   for (const A of pgs) {
-    const B = +A.dataset.page % 2 ? null : pgs.find(p => +p.dataset.page === +A.dataset.page + 1), C = B && [A, B].map(p => p.querySelector('[data-check="column"]')); if (!C || !C[0] || !C[1]) continue;
+    const B = +A.dataset.page % 2 ? null : pgs.find(p => +p.dataset.page === +A.dataset.page + 1), C = B && [A, B].map(p => p.querySelector('[data-check="column"]')); if (!C || !C[0] || !C[1] || C.some(c => c.querySelector('[data-at=middle],[data-at=bottom]'))) continue;
     const k = A.getBoundingClientRect().width / PW, top = (el, i) => (el.getBoundingClientRect().top - [A, B][i].getBoundingClientRect().top) / k, high = el => el.getBoundingClientRect().height / k;
     const fits = () => C.every(c => [...c.children].reduce((s, x) => s + high(x), 0) <= high(c) + .5), T = C.map(c => [...c.querySelectorAll('[data-tb]')]);
     for (let t = 0; t < Math.min(T[0].length, T[1].length); t++) {
@@ -2524,7 +2533,7 @@ App.panel = () => {
   const areaPanel = a => { const A = l.areas[a], T = Book.tabs(l).filter(x => x.a === a), S = setups();
     return `<div class="seg" role="group" aria-label="How many tables">${[[1, 'One table'], [2, 'Two tables']].map(([k, n]) => `<button type="button" data-count="${a}.${k}" aria-pressed="${A.count === k}">${n}</button>`).join('')}</div>` +
       T.map(({t, tab, n}) => { const kept = tab.rows.some((r, i) => r.some((v, j) => filled(v) && (i >= n || j >= tab.cols)));
-        return `<fieldset><legend>${T.length > 1 ? (t ? 'Second table' : 'First table') : 'Table'}</legend>${field('Title', `areas.${a}.tabs.${t}.title`, tab.title)}<div class="f"><span>Roll</span><div class="seg wrap">${DICE.map(d => `<button type="button" data-die="${a}.${t}.${d}" aria-pressed="${tab.die === d}">${d}</button>`).join('')}</div></div>` +
+        return `<fieldset><legend>${T.length > 1 ? (t ? 'Second table' : 'First table') : 'Table'}</legend>${T.length > 1 ? '' : `<div class="f"><span>Position on the page</span><div class="seg" role="group" aria-label="Position on the page">${[['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([k, n]) => `<button type="button" data-tableat="${a}.${k}" aria-pressed="${(A.at || (K === 'gen' || (K === 'loc' && a === 1) ? 'top' : K === 'faction' ? 'bottom' : 'middle')) === k}">${n}</button>`).join('')}</div></div>`}${field('Title', `areas.${a}.tabs.${t}.title`, tab.title)}<div class="f"><span>Roll</span><div class="seg wrap">${DICE.map(d => `<button type="button" data-die="${a}.${t}.${d}" aria-pressed="${tab.die === d}">${d}</button>`).join('')}</div></div>` +
           `<div class="f"><span>Columns</span><div class="seg">${[1, 2, 3, 4].map(c => `<button type="button" data-cols="${a}.${t}.${c}" aria-pressed="${tab.cols === c}">${c}</button>`).join('')}</div></div>${kept ? '<p class="hint">Some words are hidden, not lost. They come back with a bigger die or more columns.</p>' : ''}${[...Array(tab.cols).keys()].map(j => colRow(a, t, tab, j)).join('')}` +
           (S.length ? `<label class="f"><span>Use a set-up from the book</span><select data-setup="${a}.${t}"><option value="">Choose</option>${S.map((x, i) => `<option value="${i}">${esc(x.label)} (${x.n})</option>`).join('')}</select></label>` : '') + '</fieldset>'; }).join('') +
       (K === 'gen' ? '' : `<div class="row"><button type="button" data-spread="${a}">Set up this page’s tables the same way across ${K === 'faction' ? 'all factions' : esc(e.region.short || e.region.name)}</button></div>`); };
@@ -2607,13 +2616,14 @@ function wirePanel() {
     if (b.dataset.per) { App.edit([[full('per'), +b.dataset.per]]); App.refresh(); } if (b.dataset.pagecount) { App.edit([[full('pages'), +b.dataset.pagecount]]); App.refresh(); }
     if (b.dataset.quests) { App.edit([[full('questCount'), +b.dataset.quests]]); App.refresh(); }
     if (b.dataset.count) { const [a, n] = b.dataset.count.split('.'); App.edit([[full(`areas.${a}.count`), +n]]); App.refresh(); }
+    if (b.dataset.tableat) { const [a, k] = b.dataset.tableat.split('.'); App.edit([[full(`areas.${a}.at`), k]]); App.refresh(); }
     if (b.dataset.die) { const [a, i, d] = b.dataset.die.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.die`), d]]); App.refresh(); }
     if (b.dataset.foot) { App.edit([[full('foot'), b.dataset.foot]]); App.refresh(); }
-    if ('footfill' in b.dataset) { const col = $('#pages .pg[data-n="3"] [data-check="column"]'), k = PW / col.closest('.pg').getBoundingClientRect().width, free = (col.getBoundingClientRect().bottom - col.firstElementChild.getBoundingClientRect().bottom) * k - 8.5 - 6; if (free < 20) notice('The tables leave no room on this page.'); else { App.edit([[full('footH'), Math.min(400, Math.floor(free))]]); App.refresh(); } }
+    if ('footfill' in b.dataset) { const col = $('#pages .pg[data-n="3"] [data-check="column"]'), k = PW / col.closest('.pg').getBoundingClientRect().width, free = (col.getBoundingClientRect().height - (col.querySelector('[data-at]') || col.firstElementChild).getBoundingClientRect().height) * k - 8.5 - 6; if (free < 20) notice('The tables leave no room on this page.'); else { App.edit([[full('footH'), Math.min(400, Math.floor(free))]]); App.refresh(); } }
     if (b.dataset.cols) { const [a, i, n] = b.dataset.cols.split('.'); App.edit([[full(`areas.${a}.tabs.${i}`), {...clone(l.areas[a].tabs[i]), cols:+n, w:l.areas[a].tabs[i].cols === +n ? l.areas[a].tabs[i].w : null}]]); App.refresh(); }
     if (b.dataset.droplist) { const [a, i, j, ...id] = b.dataset.droplist.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.lists.${j}`), l.areas[a].tabs[i].lists[j].filter(x => x !== id.join('.'))]]); App.refresh(); }
     if (b.dataset.spread) {
-      const a = b.dataset.spread, src = l.areas[a], all = r.back ? BOOK[r.id] : r.locs, list = all.filter(x => x !== l).flatMap(x => [[`${App.path(x.id)}.areas.${a}.count`, src.count], ...src.tabs.flatMap((t, i) => Object.entries(Book.setup(t)).map(([k, v]) => [`${App.path(x.id)}.areas.${a}.tabs.${i}.${k}`, v]))]);
+      const a = b.dataset.spread, src = l.areas[a], all = r.back ? BOOK[r.id] : r.locs, list = all.filter(x => x !== l).flatMap(x => [[`${App.path(x.id)}.areas.${a}.count`, src.count], ...((x.areas[a].at || '') !== (src.at || '') ? [[`${App.path(x.id)}.areas.${a}.at`, src.at || '']] : []), ...src.tabs.flatMap((t, i) => Object.entries(Book.setup(t)).map(([k, v]) => [`${App.path(x.id)}.areas.${a}.tabs.${i}.${k}`, v]))]);
       if (App.edit(list)) { App.refresh(); notice(`${r.back ? `All ${all.length} factions` : `All ${all.length} places in ${r.name}`} now have these tables, titles, columns and lists. The words in the rows are untouched.`, [['Undo', () => App.step('undo', 'redo', 1)]]); } else notice(`${r.back ? 'Every faction' : `Every place in ${r.name}`} is already set up this way.`);
     }
   });
