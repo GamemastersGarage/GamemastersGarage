@@ -29,7 +29,7 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 .stage,.pg{color:#1d1d1b;color-scheme:light}.pg{position:relative;background:#fff;overflow:hidden}.warn{margin:.5rem 0 0;color:var(--bad);font-weight:600}.warn span{display:block}
 .pg [data-go]{cursor:pointer;pointer-events:auto}.pg a{text-decoration:none}.ed [data-k]{overflow-wrap:normal;line-break:auto;cursor:text;outline:0;border-radius:2px;min-width:1em}.ed [data-k]:hover{box-shadow:0 0 0 2px rgba(0,0,0,.09)}.ed [data-k]:focus{box-shadow:0 0 0 3px #8fb4c9;background:rgba(255,255,255,.85)}
 .ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed .plc.none{opacity:.75}.ed .in:empty{display:inline-block!important}
-.ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
+.ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
 #panel{border-left:1px solid var(--rule);overflow:auto;padding:.9rem}h2{font:22px/1.15 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}h3{font-size:14px;font-weight:600;margin:1.3rem 0 .35rem}
 #head{position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.9rem .9rem .3rem;background:var(--paper);z-index:2}#head h2{margin:0}#now{margin:.15rem 0 0;min-height:1.45em;font-size:12.5px;color:var(--mid)}#now b{font-weight:600;color:var(--ink)}#panel .editing>summary{background:var(--desk);box-shadow:-.9rem 0 0 var(--desk),.9rem 0 0 var(--desk),inset 0 0 0 0 #000}#panel .editing>summary::after{content:'Editing';float:right;font-size:12.5px;font-weight:300;color:var(--mid)}#list summary.here{background:var(--desk)}#panel details{border-top:1px solid var(--rule)}#panel summary{padding:.6rem 0}#panel details>div{padding-bottom:.9rem}
 .f{display:block;margin:0 0 .6rem}.f>span,.pic>span:first-child{display:block;color:var(--mid);font-size:12.5px;margin-bottom:.15rem}.f.half{max-width:9rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;align-items:end}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .4rem}
@@ -1227,11 +1227,11 @@ function Page(ix, entry, n, o = {}) {
   const has = k => edit || filled(Book.get(L, k));
   const slot = (k, label) => edit ? `data-img="${k}" title="${esc(label)}" tabindex="0" role="button"` : '';
   /* a picture: its own vector drawing, or the image itself */
-  const picture = (id, w, h, fit) => {
+  const picture = (id, w, h, fit) => {                              // no height: as tall as the box it is in
     const im = IMAGES.get(id); if (!im) return '';
-    if (im.vec) return `<svg aria-hidden="true" width="${px(w)}" height="${px(h)}" viewBox="0 0 ${im.vec.w} ${im.vec.h}" preserveAspectRatio="xMidYMid ${fit === 'cover' ? 'slice' : 'meet'}" style="display:block;overflow:${fit === 'cover' ? 'hidden' : 'visible'}">` +
+    if (im.vec) return `<svg aria-hidden="true" width="${px(w)}" height="${h == null ? '100%' : px(h)}" viewBox="0 0 ${im.vec.w} ${im.vec.h}" preserveAspectRatio="xMidYMid ${fit === 'cover' ? 'slice' : 'meet'}" style="display:block;overflow:${fit === 'cover' ? 'hidden' : 'visible'}">` +
       im.vec.shapes.map(q => `<path d="${q.d}" fill="${q.fill || 'none'}"${q.even ? ' fill-rule="evenodd"' : ''}${q.stroke ? ` stroke="${q.stroke}" stroke-width="${q.w}" stroke-linecap="${q.cap}" stroke-linejoin="${q.join}"` : ''}/>`).join('') + '</svg>';
-    return `<img alt="" data-image="${esc(id)}" src="${im.url}" style="display:block;width:${px(w)};height:${px(h)};object-fit:${fit}">`;
+    return `<img alt="" data-image="${esc(id)}" src="${im.url}" style="display:block;width:${px(w)};height:${h == null ? '100%' : px(h)};object-fit:${fit}">`;
   };
 
   /* ---------- contents bar: V17's two rows at 8.5pt, Rissenbeck at the outer edge on both pages ---------- */
@@ -1257,9 +1257,15 @@ function Page(ix, entry, n, o = {}) {
 
   /* a single table can sit at the top, middle or bottom of the room it has, leaving the rest in one piece for art. Until one is chosen each page keeps its own way.
      The gap to its neighbour gives way first on a full page */
-  const placed = (a, top, items, t, even) => {
+  const placed = (a, top, items, t, even, art) => {
     const A = L.areas[a], P = A.count === 1 && A.at; if (!P || !filled(t)) return column(top, 538, items, even);
     const I = items.filter(Boolean), i = I.indexOf(t), gap = `<div style="flex:0 1 ${px(14)}"></div>`;
+    /* on page 2 of a place the free room is a picture box, or two with the table in the middle. An empty one is only for the editor and never printed */
+    if (art) {
+      const room = k => { const m = IMAGES.has(L[k]), box = edit || m; return `<div${box ? ` data-slot="art" ${slot(k, 'Add a picture')}` : ''}${m || !box ? '' : ' data-r'} class="room" style="flex:1 1 0;min-height:0;overflow:hidden;${m || !box ? '' : `background:${BOX}`}">${m ? picture(L[k], TW, null, 'contain') : ''}</div>`; };
+      const rows = I.flatMap(x => x !== t ? [`<div>${x}</div>`] : [...(P === 'top' ? [] : [room('roomArt')]), `<div data-at="${P}">${x}</div>`, ...(P === 'bottom' ? [] : [room(P === 'middle' ? 'roomArt2' : 'roomArt')])]);
+      return column(top, 538, [rows.join(gap)], true, true);
+    }
     return column(top, 538, [I.map((x, k) => k !== i ? `<div>${x}</div>` : (P === 'top' && k ? gap : '') + `<div data-at="${P}" style="margin-top:${P === 'top' ? 0 : 'auto'};margin-bottom:${P === 'bottom' ? 0 : 'auto'}">${x}</div>` + (P === 'bottom' && k < I.length - 1 ? gap : '')).join('')], true, true);
   };
 
@@ -1312,7 +1318,7 @@ function Page(ix, entry, n, o = {}) {
   }
   /* a drawing of Alex's own, or the stand-in, under the names of what can be seen */
   const sky = () => Skyline.draw(L, R, L.sky === 'burial' ? `<svg aria-hidden="true" width="${px(TW)}" height="${px(Skyline.high())}" viewBox="0 0 334 32" preserveAspectRatio="none" style="display:block;overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"><path d="${BURIAL_SKY}"/></svg>` : IMAGES.has(L.sky) ? picture(L.sky, TW, Skyline.high(), 'contain') : '', edit);
-  const p2 = () => { const T = areaTables(0); return placed(0, NAV_BOTTOM + 14, [senses(), ...T, sky()], T[0], true); };
+  const p2 = () => { const T = areaTables(0); return placed(0, NAV_BOTTOM + 14, [senses(), ...T, sky()], T[0], true, true); };
 
   /* ---------- map: the ten places as buildings in the town, or on open ground, or over a drawn map ---------- */
   function exits() {
@@ -2022,7 +2028,7 @@ const Images = {
   async hash(buf) { let h1 = 0x811c9dc5, h2 = 5381; for (const b of new Uint8Array(buf)) { h1 = Math.imul(h1 ^ b, 16777619); h2 = Math.imul(h2, 33) ^ b; } return ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)); },
   ext(r) { return /svg/.test(r.type) ? 'svg' : {'image/jpeg':'jpg', 'image/webp':'webp', 'image/gif':'gif'}[r.type] || 'png'; },
   /* the most room a picture's place on the page can take, in points, and whether the picture fills it (true) or stands inside it */
-  room(path) { return /\.splash$|\.art$/.test(path) && !/items\./.test(path) ? [TW, 168, true] : /items\.\d+\.art$/.test(path) ? [120, 300, false] : /\.footArt$/.test(path) ? [TW, 250, true] : /\.sky$/.test(path) ? [TW, 60, true] : /quests\.|senseIcons\./.test(path) ? [22, 22, false] : [TW, BOTTOM - CT, true]; },
+  room(path) { return /\.splash$|\.art$/.test(path) && !/items\./.test(path) ? [TW, 168, true] : /items\.\d+\.art$/.test(path) ? [120, 300, false] : /\.(footArt|roomArt2?)$/.test(path) ? [TW, 250, true] : /\.sky$/.test(path) ? [TW, 60, true] : /quests\.|senseIcons\./.test(path) ? [22, 22, false] : [TW, BOTTOM - CT, true]; },
   /* pictures are kept at print size, 300 dots an inch where they stand, as PNG, which leaves black outlines clean. Never enlarged, never made a bigger file,
      and never under 1200 pixels on the long side, so a small drawing can still be given more room later. Answers null when the file is best as it is */
   async printSize(blob, [w, h, fill]) {
@@ -2327,7 +2333,7 @@ const Merge = {
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
     const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', lists:'Lists', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators'}[top] || 'Settings';
-    const known = {notes:'Working notes', status:'Status', splash:'Splash art', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
+    const known = {notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
     const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
   },
   words(v) { if (v === undefined || v === null || v === '') return ''; if (typeof v === 'string') return /^img-\w+$/.test(v) ? 'a picture' : v; if (typeof v === 'number') return String(v); if (typeof v === 'boolean') return v ? 'on' : 'off'; if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.filter(filled).map(Merge.words).join(', '); return ''; },
@@ -2680,6 +2686,8 @@ App.panel = () => {
   const head = `<div id="head"><h2>${esc(e.name)}</h2><p id="now" aria-live="polite"></p></div>`, status = () => picker('Status', 'status', l.status, [['', 'Not marked'], ['Draft', 'Draft'], ['Final', 'Final']]), move = del => `<div class="row"><button type="button" data-move="-1">Move earlier</button><button type="button" data-move="1">Move later</button>${del ? '<button type="button" data-delete>Delete</button>' : ''}</div>`;
   const seg = (attr, now, opts) => `<div class="seg">${opts.map(([k, n]) => `<button type="button" data-${attr}="${k}" aria-pressed="${now === k}">${n}</button>`).join('')}</div>`, upTo = n => Array.from({length:n}, (_, i) => [i + 1, i + 1]);
   const goals = title => sec('quests', title, `<div class="f"><span>How many</span>${seg('quests', l.questCount, upTo(6))}</div>${l.quests.slice(l.questCount).some(q => q.some(filled)) ? '<p class="hint">The hidden ones are kept, and come back if you raise the number.</p>' : ''}`);
+  /* the boxes beside a single table, with their size as it is now */
+  const roomPics = () => { const A = l.areas[0]; if (A.count !== 1 || !A.at) return ''; return [['roomArt', A.at === 'top' ? 'Picture under the table' : 'Picture above the table'], ...(A.at === 'middle' ? [['roomArt2', 'Picture under the table']] : [])].map(([k, n]) => { const b = $(`#pages [data-img="${k}"]`), g = b && b.closest('.pg'); return pic(n + (b ? `, 334 x ${Math.round(b.getBoundingClientRect().height * PW / g.getBoundingClientRect().width)}pt` : ''), k, l[k]); }).join(''); };
   const map = title => sec('map', title, picker('Ground', 'ground', l.ground, [['city', 'City streets'], ['plain', 'Open ground'], ['art', `My map, with the ${K === 'faction' ? 'rooms' : 'places'} over it`], ['artonly', 'My map, with its own words']]) + (l.ground === 'city' ? '<div class="row"><button type="button" data-town>Draw other streets</button></div>' : l.ground === 'plain' ? '' : pic('Map, 334 x 424pt', 'mapArt', l.mapArt)) + (l.ground === 'artonly' ? '' : '<p class="hint">Drag a ring on the map to move its words.</p>') + `<div class="two">${DIRS.map(exit).join('')}</div>`);
   const white = `<label class="c"><input type="checkbox" data-p="titleWhite"${l.titleWhite ? ' checked' : ''}> White title over the art</label>`, notes = () => sec('notes', 'Working notes' + (filled(l.notes) ? '' : ' (none)'), field('Never printed', 'notes', l.notes, {area:16}));
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
@@ -2693,7 +2701,7 @@ App.panel = () => {
     entries:() => sec('items', e.region.name, items('a name')) + sec('place', 'Page', field('Title', 'title', l.title) + `<div class="f"><span>How many to a page</span>${seg('per', l.per, [2, 3, 4, 5, 6].map(n => [n, n]))}</div>`),
     gen:() => sec('place', 'Generator', status() + field('Name', 'name', l.name) + `<div class="f"><span>Pages</span>${seg('pagecount', l.pages, upTo(4))}</div>${l.areas.slice(l.pages).some(A => A.tabs.some(t => t.rows.flat().some(filled))) ? '<p class="hint">The hidden pages are kept, and come back if you raise the number.</p>' : ''}` + move(true)) + Array.from({length:l.pages}, (_, a) => sec('tables' + a, `Tables on page ${e.page + a}`, areaPanel(a))).join('') + notes(),
     loc:() => sec('place', 'Place', status() + field('Name', 'name', l.name) + `<div class="two">${field('Title', 'title', l.title)}${field('Under the title', 'suffix', l.suffix)}</div>` + field('Contents bar name', 'nav', l.nav, {ph:navLines(l.name).join(' | ')}) + field('One-line description, not printed', 'oneLine', l.oneLine, {area:3}) + move()) + goals('Types of quest') +
-      sec('sky', 'Skyline', skyPanel()) + sec('tables', `Tables on page ${e.page + 1}`, areaPanel(0)) + sec('tables2', `Tables on page ${e.page + 3}`, areaPanel(1)) +
+      sec('sky', 'Skyline', skyPanel()) + sec('tables', `Tables on page ${e.page + 1}`, areaPanel(0) + roomPics()) + sec('tables2', `Tables on page ${e.page + 3}`, areaPanel(1)) +
       sec('foot', 'Cries or a picture', seg('foot', l.foot, [['cries', 'Cries'], ['art', 'Picture']]) + (l.foot === 'art' ? pic(`Picture, 334 x ${l.footH}pt`, 'footArt', l.footArt) + `<label class="f half"><span>Height in points</span><input type="number" min="20" max="400" data-footh value="${l.footH}"></label><div class="row"><button type="button" data-footfill>Fill the space under the tables</button></div>${l.cries.some(filled) ? '<p class="hint">The cries are kept, and come back if you switch.</p>' : ''}` : '')) +
       map('Map and ways out') + sec('art', 'Pictures', pic('Splash art', 'splash', l.splash) + white) + notes(),
   })[K](); App.mark();
