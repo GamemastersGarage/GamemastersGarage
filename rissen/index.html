@@ -607,7 +607,19 @@ const BLOCKS = (() => {
     }
     return out;
   }
-  return {DEF, RANGE, opts, town, middle, rng, areaOf, plots, outline, segInside, inPoly};
+  /* the mark beside a place: a building of the same kind as those on the map, seen from above, in a box d across. The same number always gives the same one */
+  function mark(seed, d) {
+    const q = rng(seed), some = (a, b) => a + (b - a) * q(), w = d * some(.36, .46), h = d * some(.3, .44), k = q(), a = some(.36, .52), b = some(.36, .52); let pg;
+    if (k < .14) pg = [[-w, -h], [w, -h], [w, h], [-w, h]];
+    else if (k < .5) pg = [[-w, -h], [w, -h], [w, h], [w - 2 * w * a, h], [w - 2 * w * a, h - 2 * h * b], [-w, h - 2 * h * b]];                 // a wing
+    else if (k < .74) { const g = w * some(.26, .38), c = w * some(-.16, .16); pg = [[-w, -h], [w, -h], [w, h], [c + g, h], [c + g, h - 2 * h * b], [c - g, h - 2 * h * b], [c - g, h], [-w, h]]; }      // round a yard
+    else if (k < .9) { const g = w * some(.34, .5), c = w * some(-.25, .25); pg = [[-w, -h], [w, -h], [w, h - 2 * h * b], [c + g, h - 2 * h * b], [c + g, h], [c - g, h], [c - g, h - 2 * h * b], [-w, h - 2 * h * b]]; }      // a wing in the middle
+    else { const x = w * some(.42, .56), y = h * some(-.1, .1); pg = [[-w, -h], [w * .1, -h], [w * .1, y - h * .3], [w, y - h * .3], [w, h], [x - w, h], [x - w, h * .45], [-w, h * .45]]; }      // two joined
+    const t = Math.floor(q() * 4) * Math.PI / 2 + some(-.2, .2), lean = some(-.1, .1), c = Math.cos(t), n = Math.sin(t); pg = pg.map(([x, y]) => [x + y * lean, y]).map(([x, y]) => [x * c - y * n, x * n + y * c]);
+    const xs = pg.map(p => p[0]), ys = pg.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.min(1.25, d / Math.max(x1 - x0, y1 - y0));
+    return pg.map(([x, y]) => [d / 2 + (x - (x0 + x1) / 2) * z, d / 2 + (y - (y0 + y1) / 2) * z].map(v => Math.round(v * 100) / 100));
+  }
+  return {DEF, RANGE, mark, opts, town, middle, rng, areaOf, plots, outline, segInside, inPoly};
 })();
 
 /* ---------- the working map: terrain painted on small hexes, rivers and roads, landmarks (V15, Alex 22 Dec 2026) ----------
@@ -1133,8 +1145,8 @@ const X0 = side => side === 'L' ? OUTSIDE : INSIDE;
 const at = (x, y, w, h, inner = '', style = '', attrs = '') => `<div ${attrs} style="position:absolute;left:${px(x)};top:${px(y)};width:${px(w)};${h == null ? '' : `height:${px(h)};`}box-sizing:border-box;${style}">${inner}</div>`;
 const fillBox = (x, y, w, h, color, attrs = '') => at(x, y, w, h, '', `background:${color};`, 'data-r ' + attrs);
 const hline = (x, y, w, t, color, attrs = '') => fillBox(x, y - t / 2, w, t, color, attrs);
-/* the mark beside a place on a map: a small house, inked like the buildings in Alex's own maps */
-const HOUSE = `<svg aria-hidden="true" width="${px(14.4)}" height="${px(14.4)}" viewBox="0 0 14.4 14.4" style="display:block;flex:none;overflow:visible"><g stroke="${INK}" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round"><path d="M10.6 3.2V.6H12.4V4.4Z" fill="#fff"/><path d="M1.2 7.1L4.2 2.4L7.2 7.1V13.8H1.2Z" fill="#fff"/><path d="M7.2 7.1H13.4V13.8H7.2Z" fill="rgb(219,219,219)"/><path d="M4.2 2.4H11L14.2 7.4H7.4Z" fill="rgb(120,120,120)"/><path d="M.4 8.1L4.2 2.4L7.6 7.7" fill="none"/><path d="M3.2 13.8V10.4H5.2V13.8Z" fill="${INK}"/><path d="M9.4 9.6H11.2V11.4H9.4Z" fill="#fff"/></g></svg>`;
+/* the mark beside a place on a map: a building from above, like the ones behind it. New layout draws new ones */
+const footprint = (id, seed, i) => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 1e6; return `<svg aria-hidden="true" width="${px(14.4)}" height="${px(14.4)}" viewBox="0 0 14.4 14.4" style="display:block;flex:none;overflow:visible"><path d="M${BLOCKS.mark(h * 97 + seed * 1009 + i * 7919, 14.4).map(q => q.join(' ')).join('L')}Z" fill="${TOWNFILL}" stroke="${NAVTEXT}" stroke-width=".6" stroke-linejoin="round"/></svg>`; };
 /* top of a line box that puts its first baseline on b */
 const topFor = (b, s) => { const f = FACE[STY[s].face], st = STY[s]; return b - ((st.lead - (f[4] + f[5]) * st.size) / 2 + f[4] * st.size); };
 const ring = (d, stroke = ICON, extra = '') => `<svg aria-hidden="true" width="${px(d)}" height="${px(d)}" viewBox="0 0 ${d} ${d}" style="display:block;flex:none;overflow:visible;${extra}"><circle cx="${d / 2}" cy="${d / 2}" r="${d / 2}" fill="none" stroke="${stroke}" stroke-width=".6"/></svg>`;
@@ -1274,7 +1286,7 @@ function Page(ix, entry, n, o = {}) {
         const i = r * 2 + c, P = L.places[i], k = `places.${i}.`;
         if (!edit && !P.some(filled)) { g += '<div></div>'; continue; }
         const room = kind === 'faction', [dx, dy] = L.pos[i], biz = F(k + '1', 'pshop', 'Name', 'display:inline;', 'in'), ad = F(k + '2', 'paddr', 'Address', 'display:inline;', 'in');
-        g += `<div class="plc${P.some(filled) ? '' : ' none'}" data-place="${i}" style="position:relative${dx || dy ? `;transform:translate(${px(dx)},${px(dy)})` : ''}"><div${edit ? ` data-shift="${i}" title="Drag to move this on the map. Double-click to put it back"` : ''} style="position:absolute;left:${px(0)};top:${px(-.45)}">${room ? ring(14.4, NAVTEXT) : HOUSE}</div>` +
+        g += `<div class="plc${P.some(filled) ? '' : ' none'}" data-place="${i}" style="position:relative${dx || dy ? `;transform:translate(${px(dx)},${px(dy)})` : ''}"><div${edit ? ` data-shift="${i}" title="Drag to move this on the map. Double-click to put it back"` : ''} style="position:absolute;left:${px(0)};top:${px(-.45)}">${room ? ring(14.4, NAVTEXT) : footprint(L.id, L.seed, i)}</div>` +
           `<div data-fr="Place ${i + 1}" style="margin-left:${px(18.7)}">${F(k + '0', 'place', room ? ROOM[0] : BOOK.placeFields[0])}</div>` +
           `<div data-fr="Place ${i + 1} details" style="margin-top:${px(3.9)}">${room ? '' : `<div class="s-pdesc" data-s="pdesc" data-runs>${filled(P[1]) || edit ? biz : ''}${(filled(P[1]) && filled(P[2])) ? '<span class="cm">, </span>' : edit ? '<span class="cm"> </span>' : ''}${filled(P[2]) || edit ? ad : ''}</div>`}` +
           (has(k + '3') || has(k + '4') ? `<div class="s-pdesc" data-s="pdesc" data-runs>${has(k + '3') ? F(k + '3', 'powner', room ? ROOM[3] : BOOK.placeFields[3], 'display:inline;', 'in') : ''}${filled(P[3]) && filled(P[4]) || edit ? '<span class="sp"> </span>' : ''}${has(k + '4') ? F(k + '4', 'pnote', room ? ROOM[4] : BOOK.placeFields[4], 'display:inline;', 'in') : ''}</div>` : '') +
