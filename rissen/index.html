@@ -938,7 +938,7 @@ const SkyArt = (() => {
     await fontsReady(); const c = document.createElement('canvas'), k = 3300 / W, g = c.getContext('2d'); c.width = 3300; c.height = Math.round(H * k); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(k, k);
     const say = (t, x, y, size, w = 400, al = 'left') => { g.font = `${w} ${size}px 'RB Montserrat'`; g.textAlign = al; g.fillStyle = INK; g.fillText(t, x, y); };
     g.fillStyle = '#000'; for (const [x, y] of [...DOTS, TELL]) g.fillRect(x - DOT / 2, y - DOT / 2, DOT, DOT);
-    say('Skyline pieces', LEFT, 62, 17, 600); say('Draw over the pale shapes in solid black. They only show the size, so change them as you like. Leave the black squares showing.', LEFT, 78, 9.5);
+    say('Skyline pieces', LEFT, 62, 17, 600); say('Draw over the pale shapes in black lines. The insides fill with grey for distance. They only show the size, so change them as you like.', LEFT, 78, 9.5);
     say('Everything here is three and a half times its printed size.', W - LEFT, 62, 9.5, 400, 'right');
     const ink = filled ? '#111' : TINT;
     for (const [key, name] of SHAPES) {
@@ -1038,13 +1038,75 @@ const SkyArt = (() => {
   return {sheet, read, save, load, drop, panel, shape, strip, missing, have, label, SHAPES};
 })();
 
+/* ---------- the inked skyline (V42, Alex 29 Dec 2026: "D4") ----------
+   Drawn to sit beside Alex's own art: black lines that swell and thin, short broken strokes, solid black doors. Every line is a closed
+   shape filled with its colour, so the PDF and the IDML get exactly what is on the screen. Sizes are points in print, feet on y 0. */
+const SkyInk = (() => {
+  const rnd = (i, q) => { const v = Math.sin(i * 127.1 + q * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const soft = (u, q) => { const i = Math.floor(u), f = u - i, k = f * f * (3 - 2 * f); return rnd(i, q) * (1 - k) + rnd(i + 1, q) * k; };
+  const f = v => +v.toFixed(2);
+  /* half the width, the height, then the parts from back to front: path, 'w' filled with the grey of its distance, 'k' solid, '' a line, and its weight */
+  const G = {
+    peak:[25.6, 28, [['M-25 1L-20 -5.5L-16.5 -6L-12 -14L-9.5 -14.3C-8 -20 -5.5 -25 .5 -28L2.6 -21.5L5 -22.6L8 -14L10.5 -14.6L15 -6.5L18 -7L25 1', 'w', 1.15], ['M-8.6 -15.5L-6 -12.6L-4 -16L-1 -11.6L1.6 -16.4L4 -13.2L7 -16', '', .75], ['M.3 -27L-2.6 -21.5L-.8 -19.6L-1.6 -23Z', 'k', .3], ['M-.8 -8L-3 -3.6', '', .75], ['M9 -9.5L11.4 -5.5', '', .75], ['M-13 -8.4L-15.4 -4.6', '', .75]]],
+    city:[25.1, 28, [['M-24.5 1L-22.4 -6L-20.4 -6.8L-19.4 -10.4C-10 -11 10 -11 19 -10.4L20.4 -7L22.4 -6L24.5 1', 'w', 1.1], ['M-18 -6.8L-16.6 -3', '', .7], ['M-9 -7.4L-10 -4.6', '', .7], ['M9.5 -7.2L8.4 -3.6', '', .7], ['M17 -6.6L18.2 -3.4', '', .7],
+      ['M-3.4 -10V-20.6H4.2V-10Z', 'w', 1], ['M-5.4 -20.2C-3.4 -22 -1.4 -25 .4 -28.4C2.2 -25 4.2 -22 6.2 -20.2Z', 'w', 1], ['M.4 -17.8V-15.8', '', 1.3],
+      ['M11 -10V-18H16V-10Z', 'w', 1], ['M9.6 -17.6C11.2 -19 12.4 -21 13.5 -23.6C14.6 -21 15.8 -19 17.4 -17.6Z', 'w', 1], ['M13.5 -15.4V-14', '', 1.2],
+      ['M-17 -10V-14.4H-6V-10Z', 'w', 1], ['M-19 -13.4C-17.4 -15 -16.6 -17.6 -15.6 -19.4C-12.6 -18.6 -10 -18.6 -7 -19.6C-6 -17.6 -5.2 -15 -3.8 -13.4C-8 -12.6 -15 -12.6 -19 -13.4Z', 'w', 1], ['M-16 -15.4L-15 -17.4', '', .7], ['M-13 -10.2V-12.6H-10.8V-10.2Z', 'k', .4],
+      ['M2.6 -10V-13.4H11V-10Z', 'w', 1], ['M1 -12.6C2.2 -14 3 -15.6 3.8 -17C6 -16.4 8 -16.4 10 -17C10.8 -15.6 11.6 -14 12.8 -12.6C9 -12 5 -12 1 -12.6Z', 'w', 1], ['M6 -10.2V-11.8H7.8V-10.2Z', 'k', .4]]],
+    temple:[23.4, 21.4, [['M-21.6 1V-5.4H-15.4V1Z', 'w', .9], ['M-22.8 -5L-18.5 -9L-14.2 -5Z', 'w', .9], ['M-19.5 .6V-3H-17.5V.6Z', 'k', .3], ['M15.4 1V-5.4H21.6V1Z', 'w', .9], ['M14.2 -5L18.5 -9L22.8 -5Z', 'w', .9], ['M17.5 .6V-3H19.5V.6Z', 'k', .3],
+      ['M-9 -3V-13H9V-3Z', 'k', 1], ...[-8, -2.9, 2.9, 8].map(x => [`M${x - 1.35} -3.4V-13H${x + 1.35}V-3.4Z`, 'w', .7]), ['M-13 1V-3.6H13V1Z', 'w', 1], ['M-12 -1.4H-4', '', .6], ['M1 -1.4H12', '', .6], ['M-12.6 -12.6C-8 -15 -4 -18 0 -21.4C4 -18 8 -15 12.6 -12.6Z', 'w', 1.1], ['M-5 -14.9L-1.4 -17.4', '', .7], ['M1.6 -14.9H4.6', '', .7]]],
+    isles:[23.6, 15, [['M-23 1C-21 -4.4 -15.6 -4.6 -12 1', 'w', 1], ['M12 1C15.6 -4.6 21 -4.4 23 1', 'w', 1], ['M-7.4 -5V-12.4H-3.4V-5Z', 'w', 1], ['M3.6 -5V-11.6H7.4V-5Z', 'w', 1], ['M-2 -5L-1.6 -15H2.2L2.4 -5Z', 'w', 1], ['M-14 1C-11 -6 -7 -7 0 -7C7 -7 11 -6 14 1', 'w', 1.1], ['M.3 -12.4V-10.6', '', 1.2], ['M-9 -3L-6.4 -4.2', '', .7], ['M5.6 -4L8.6 -2.4', '', .7]]],
+    lighthouse:[22.8, 27.4, [['M15 1L17 -12', '', 1.1], ['M13 -8L20 -9.2', '', .9], ['M20.4 1L21.6 -7', '', 1], ['M-7.2 -5L-5.2 -19.4H1.2L3.2 -5Z', 'w', 1.1], ['M-6 -13.4L-5.5 -16.6H1.5L2 -13.4Z', 'k', .5], ['M-4.4 -19V-23.4H.4V-19Z', 'k', .6], ['M-7 -19V-20.8H3V-19Z', 'w', .9], ['M-6 -23C-4.4 -24 -3 -25.6 -2 -27.4C-1 -25.6 .4 -24 2 -23Z', 'w', 1], ['M-20 1C-18 -4 -14 -3.6 -12 -5.8C-8 -8.4 3 -8 7 -5C9 -2.6 13 -3.4 14 1', 'w', 1.1], ['M-12 -2.6L-9.6 -3.8', '', .7], ['M3 -4.6L5 -2.6', '', .7]]],
+    mill:[15.6, 24.6, [['M-15 1C-12 -3.4 -7 -3.6 -4 -2', 'w', 1], ['M4 -2C8 -3.8 12 -3.2 15 1', 'w', 1], ['M-5 1L-3.4 -14H3.4L5 1Z', 'w', 1.1], ['M-4.6 -13.6C-3 -15 -1.4 -17 0 -19.4C1.4 -17 3 -15 4.6 -13.6Z', 'w', 1], ['M-1.4 .8V-3.6H1.4V.8Z', 'k', .5], ['M0 -14.5L-7.6 -23.4L-10 -21.2L-1 -13.5Z', 'w', .8], ['M0 -14.5L8.9 -22.1L6.7 -24.5L-1 -15.5Z', 'w', .8], ['M0 -14.5L7.6 -5.6L10 -7.8L1 -15.5Z', 'w', .8], ['M0 -14.5L-8.9 -6.9L-6.7 -4.5L1 -13.5Z', 'w', .8], ['M-.6 -14.5H.6', '', 1.8]]],
+    stone:[4.8, 15, [['M-4 1L-3 -12L.6 -15L3.2 -11.4L4 1Z', 'w', 1.1], ['M-.6 -10L-1 -6', '', .8]]],
+    /* what stands on the ground */
+    pine:[5.2, 11, [['M0 -11C-1 -8.6 -2.4 -6.6 -4 -5L-2.2 -4.9C-3 -3 -4 -1.2 -5.2 .5H5.2C4 -1.2 3 -3 2.2 -4.9L4 -5C2.4 -6.6 1 -8.6 0 -11Z', 'w', 1]]],
+    grave:[2, 6, [['M-1.9 .8V-3.8C-1.9 -6.6 1.9 -6.6 1.9 -3.8V.8Z', 'w', 1], ['M-.5 -3.4H.6', '', .8]]],
+    tomb:[4.6, 8, [['M-3.2 .8V-4.4H3.2V.8Z', 'w', 1], ['M-4.6 -4L0 -8.2L4.6 -4Z', 'w', 1], ['M-.9 .4V-2.2H.9V.4Z', 'k', .5]]],
+    rock:[9, 9, [['M-9 .8L-5.4 -4.4L-3.4 -4.2L.4 -9L3 -5.2L4.6 -5.8L9 .8', 'w', 1], ['M.4 -8.6L-.8 -5.6L.8 -3.4', '', .7], ['M4.4 -3.6L5.6 -1.8', '', .7]]],
+    isle:[8, 4, [['M-8 .8C-5 -4.6 4 -5 8 .8', 'w', 1], ['M-3.4 -1.8L-1 -2.4', '', .7]]],
+    tuft:[2, 2.6, [['M-1.3 .4L-1.8 -1.4', '', .8], ['M0 .4V-2.4', '', .8], ['M1.3 .4L1.9 -1.6', '', .8]]],
+  };
+  /* a path as points about one unit apart, with every corner kept */
+  function flat(d) {
+    const P = []; let x = 0, y = 0, open = true, z = null;
+    for (const [c, ...v] of Path.parse(d)) {
+      if (c === 'M') { [x, y] = v; z = [x, y]; P.push(z); continue; } if (c === 'Z') open = false; const e = c === 'Z' ? z : v.slice(-2), n = Math.max(1, Math.round(Math.hypot(e[0] - x, e[1] - y)));
+      for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; P.push(c === 'C' ? [0, 1].map(j => u * u * u * [x, y][j] + 3 * u * u * t * v[j] + 3 * u * t * t * v[2 + j] + t * t * t * v[4 + j]) : [x + (e[0] - x) * t, y + (e[1] - y) * t]); } [x, y] = e;
+    }
+    const Q = P.filter((p, i) => !i || Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) > .02); return {P:Q, open};
+  }
+  const kept = {}, parts = k => kept[k] || (kept[k] = G[k][2].map(([d, fill, w]) => ({...flat(d), fill, w})));
+  /* the shape of one brush stroke along these points. A closed one runs a little past its start */
+  function ribbon(P, W, q, vary, open) {
+    const n = P.length, len = [0]; for (let i = 1; i < n; i++) len.push(len[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const T = len[n - 1], A = [], B = [];
+    const dir = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+    for (let i = 0; i < n; i++) {
+      const a = i ? dir(P[i - 1], P[i]) : open ? null : dir(P[n - 2], P[n - 1]), b = i < n - 1 ? dir(P[i], P[i + 1]) : open ? null : dir(P[0], P[1]), u = a || b, v = b || a; let x = u[0] + v[0], y = u[1] + v[1]; const l = Math.hypot(x, y); if (l < .2) { x = -u[1]; y = u[0]; } else { x /= l; y /= l; }
+      let w = W / 2 * (1 + vary * 2 * (soft(len[i] / 5, q) - .5)); if (open) w *= Math.min(1, .5 + Math.min(len[i], T - len[i]) / 1.6); else if (T - len[i] < 2) { const z = (T - len[i]) / 2; w = w * z + (1 - z) * W / 2 * (1 + vary * 2 * (soft(0, q) - .5)); }
+      const m = w * Math.min(1.7, 1 / Math.max(.3, l / 2)), e = open && (!i || i === n - 1) ? (i ? 1 : -1) * w * .7 : 0; A.push([P[i][0] - y * m + x * e, P[i][1] + x * m + y * e]); B.push([P[i][0] + y * m + x * e, P[i][1] - x * m + y * e]);
+    }
+    const s = L => L.map(p => f(p[0]) + ' ' + f(p[1])).join('L'); return open ? `M${s(A)}L${s(B.reverse())}Z` : `M${s(A)}ZM${s(B.reverse())}Z`;
+  }
+  const line = (P, W, ink, q, vary, open = true) => `<path d="${ribbon(P, W, q, vary, open)}" fill="${ink}"/>`;
+  /* one drawing with its foot at x, y */
+  function glyph(k, x, y, s, {ink, paper, W, lean = 0, q = 1}) {
+    return parts(k).map((o, j) => {
+      const P = o.P.map(([a, b]) => [x + (a + lean * b) * s, y + b * s]), d = 'M' + P.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'Z';
+      if (o.fill === 'k') return `<path d="${d}" fill="${ink}"/>` + (o.w > .6 ? line(P, W * o.w, ink, q + j, .25, false) : '');
+      return (o.fill ? `<path d="${d}" fill="${paper}"/>` : '') + line(P, W * o.w, ink, q + j, .25, o.open);
+    }).join('');
+  }
+  return {G, glyph, line, rnd};
+})();
+
 /* ---------- the skyline: what can be seen from a place, all the way round (V09, V15, Alex 22 Dec 2026) ----------
    The strip is the whole horizon with the page's left edge halfway between NW and N, so all eight points sit inside it.
-   Two kinds of silhouette, both read from the map (land.js): five lines of ground, each shaped by the terrain that far out in every direction,
+   Two kinds of silhouette, both read from the map (land.js): three lines of ground, each shaped by the terrain that far out in every direction,
    and the landmarks that stand above them. place.xy is where you stand. place.marks holds only what was changed by hand:
    [{id, name, at, off, kind, far}], where an id of mark-1, mark-2 is a landmark of this place alone. */
 const Skyline = (() => {
-  /* stand-ins until Alex's drawings are in: the outline from its left foot to its right one, half its width, its height, then the lines inside it */
+  /* the pale shapes on Alex's drawing sheet and the marks on the Map tab (the page itself is drawn from skyink.js): the outline from its left foot to its right one, half its width, its height, then the lines inside it */
   const KIND = {
     peak:['Mountain', 24, 27, 'M-24 0L-19 -4L-16 -3.5L-11 -12L-9 -11L-5 -20L-3.5 -19L-1.5 -27L.5 -21L1.5 -22.5L3 -16.5L5 -18L7 -12L9 -13L14 -5L17 -6L24 0', 'M-1.5 -27L-2.8 -20L-.8 -16L-2 -12'],
     city:['City on a cliff', 24, 27, 'M-24 0L-22.5 -5L-21 -6L-19.5 -11L-17 -11.5V-15H-13V-17L-11 -20L-9 -17V-15H-6V-20.5H-4.8V-19.5H-3.4V-20.5H-2.2V-19.5H-1V-23L1 -27L3 -23V-17H6L8 -20L10 -17V-14.5H13V-18L15 -21L17 -18V-11.5L20 -11L21 -7L22.5 -6L24 0', ''],
@@ -1064,7 +1126,7 @@ const Skyline = (() => {
   /* one row of points: a pointed shape in every cell, some taller, none quite in the middle */
   const teeth = (u, w, lo, hi, q) => { const i = Math.floor(u / w), f = u / w - i, top = .38 + .24 * rnd(i, q + 1), h = lo + (hi - lo) * rnd(i, q); return h * (f < top ? f / top : (1 - f) / (1 - top)); };
   const pine = (u, w, h, q) => { const i = Math.floor(u / w), a = Math.abs(u / w - i - .5 - .12 * (rnd(i, q + 1) - .5)) * 2, t = a * 3, k = Math.floor(t), f = t - k; return a >= 1 ? 0 : h * (.86 + .26 * rnd(i, q)) * (1 - (k + (f < .5 ? f * 1.7 : .85 + (f - .5) * .3)) / 3); };
-  /* the outline of each terrain, in points above the line of ground, s its size at that distance */
+  /* the outline of each terrain on the drawing sheet, in points above the line of ground, s its size at that distance */
   const SHAPE = {
     /* pines: upright, evenly spaced and nearly one height, with stepped branches */
     w:(u, s, q) => 1.6 * s + pine(u, 5.4 * s, 6.8 * s, q),
@@ -1073,11 +1135,10 @@ const Skyline = (() => {
     g:(u, s, q) => { const hill = 1.1 * s * (1 + Math.sin(u / (8 * s) + q)), w = 7 * s, i = Math.floor(u / w), k = rnd(i, q), x = (u / w - i - .5) * w / s, a = Math.abs(x); return hill + (k > .86 ? (a < 2.3 ? 3 + (2.3 - a) * .8 : 0) : k > .3 ? (a < 1.05 ? 2.2 + k + Math.sqrt(Math.max(0, 1.11 - a * a)) : 0) : 0) * s; },
     p:(u, s, q) => .9 * s * (1 + Math.sin(u / 27 + q)) + .3 * s * Math.sin(u / 11 + q * 1.7),
     /* islands: separate humps with the sea between them */
-    i:(u, s, q) => { const w = 24 * s, n = Math.floor(u / w), x = (u / w - n - .5) * 2 / (.62 + .3 * rnd(n, q)); return Math.max(soil('s')(u, s, q), Math.abs(x) < 1 ? (3 + 3.4 * rnd(n, q + 3)) * s * Math.pow(1 - x * x, .7) + .3 * s * Math.sin(u / (1.3 * s)) : 0); },
+    i:(u, s, q) => { const w = 24 * s, n = Math.floor(u / w), x = (u / w - n - .5) * 2 / (.62 + .3 * rnd(n, q)); return Math.max(SHAPE.s(u, s, q), Math.abs(x) < 1 ? (3 + 3.4 * rnd(n, q + 3)) * s * Math.pow(1 - x * x, .7) + .3 * s * Math.sin(u / (1.3 * s)) : 0); },
     s:(u, s) => (1.35 * s + .1) * (1 - 2 * Math.abs(Math.sin(u / 7.2 * Math.PI))) + .8 * s,
   };
-  /* Alex's own strip of ground where there is one */
-  const soil = k => SkyArt.strip(k) || SHAPE[k] || SHAPE.p, ripple = (u, s) => .9 * s + (1.776 * s - .776) * Math.sin(u / 6 * 2 * Math.PI), stand = k => k === 'river' ? ripple : SHAPE[k];
+  const ripple = (u, s) => .9 * s + (1.776 * s - .776) * Math.sin(u / 6 * 2 * Math.PI), stand = k => k === 'river' ? ripple : SHAPE[k];
   /* every landmark a place could show: those on the map, then the ones added here. The ground and each river and road can be switched off too */
   function list(l) {
     const set = Object.fromEntries((l.marks || []).map(m => [m.id, m])), out = [], M = Land.map();
@@ -1119,40 +1180,51 @@ const Skyline = (() => {
     const svg = (y, h, inner) => `<svg aria-hidden="true" width="${px(TW)}" height="${px(h)}" viewBox="0 0 ${TW} ${h}" style="position:absolute;left:0;top:${px(y)};overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
     let pic = art, grips = [];
     if (!art) {
-      /* five lines of ground at set distances, the furthest first, each higher, smaller and paler than the one in front. A landmark stands
-         just behind the line nearer than itself, so its feet are hidden. The grey says how far away a thing is, the same on every page */
-      const land = !!l.xy && Land.has() && !layers(l)[0].off, hid = new Set(layers(l).filter(x => x.off).map(x => x.id)), RING = land ? [80, 220, 420, 680, 1050] : [], N = 334, base = C + H - 3.4, step = named() ? 2.15 : 3.1;
-      const grey = d => { const v = Math.round(72 + 133 * Math.pow(Math.min(1, d / 1100), .8)); return `rgb(${v},${v},${v - 4})`; }, move = (d, s, x, y) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, y + b * s]));
+      /* three lines of ground at set distances, the furthest first, each higher, smaller and paler than the one in front, with trees, graves and
+         rocks standing on it (skyink.js). A landmark stands just behind the line nearer than itself, in black line, filled with a light grey that
+         says how far away it is, the same on every page */
+      const land = !!l.xy && Land.has() && !layers(l)[0].off, hid = new Set(layers(l).filter(x => x.off).map(x => x.id)), RING = land ? [80, 330, 850] : [], N = 334, base = C + H - 3.6, step = named() ? 4 : 5.6, grown = named() ? 1 : 1.25;
+      const tone = v => `rgb(${Math.round(v)},${Math.round(v)},${Math.round(v)})`, grey = d => tone(198 + 52 * Math.max(0, Math.min(1, (d - 200) / 900))), INK = [92, 128, 164].map(tone), FILL = [158, 200, 232].map(tone), WT = [.75, .65, .55], move = (d, s, x, y) => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * s, y + b * s]));
       /* where a river or road crosses the circle of this distance, as places along the strip */
       const cross = (x, D) => { const P = Land.course(x), o = []; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]].map(p => [p[0] - l.xy[0], p[1] - l.xy[1]]), da = Math.hypot(...a), db = Math.hypot(...b); if ((da < D) === (db < D)) continue; const t = (D - da) / (db - da), u = toX(turn(Math.atan2(a[0] + t * (b[0] - a[0]), -(a[1] + t * (b[1] - a[1]))) * 180 / Math.PI)); if (!o.some(q => Math.abs(q - u) < 16)) o.push(u); } return o; };
-      const LINES = land ? Land.map().lines.filter(x => !hid.has(x.id)) : [], before = {};
+      const LINES = land ? Land.map().lines.filter(x => !hid.has(x.id)) : [];
+      const S = [...all].sort((a, b) => a.km - b.km).map((m, j) => {
+        const mine = SkyArt.shape(m.kind), [w0, h0] = mine ? [mine[1], mine[2]] : SkyInk.G[m.kind] || SkyInk.G.stone, i = Math.max(0, RING.filter(D => D < m.km).length - 1), foot = RING.length ? base - i * step + .6 : G - .7, k = Math.min(size(m) * 1.05, (foot - C - 1.1) / h0), w = w0 * k, x = Math.max(w + .5, Math.min(TW - w - .5, m.x));
+        if (edit) grips.push(at(x - w, foot - h0 * k, w * 2, h0 * k, '', 'cursor:ew-resize;touch-action:none;', `data-land data-mark="${esc(m.id)}" title="${esc(name(m))}. Drag to turn it. Double-click to put it back"`));
+        return {m, mine, i, j, k, foot, x, w};
+      });
+      /* where two landmarks overlap, a thin white edge keeps the nearer one apart */
+      S.forEach((a, j) => {
+        const {m, mine, k, foot, x, w} = a, apart = S.slice(j + 1).some(b => Math.abs(b.x - x) < b.w + w), edge = d => `<path d="${move(d, k, x, foot)}" fill="#fff" stroke="#fff" stroke-width="2"/>`, halo = !apart ? '' : mine ? edge(mine[5]) : SkyInk.G[SkyInk.G[m.kind] ? m.kind : 'stone'][2].filter(p => p[1] === 'w').map(p => edge(p[0])).join('');
+        /* Alex's own drawing: the ink as drawn, over its outline filled with the grey */
+        const pic = halo + (mine ? `<path d="${move(mine[5], k, x, foot + .3)}" fill="${grey(m.km)}"/><path d="${move(mine[3], k, x, foot + .3)}"/>` : SkyInk.glyph(SkyInk.G[m.kind] ? m.kind : 'stone', x, foot, k, {ink:'rgb(0,0,0)', paper:grey(m.km), W:1.05, q:j * 40 + 9}));
+        a.svg = `<g data-spot="${esc(m.id)}" fill="rgb(0,0,0)" stroke="none">${pic}</g>`;
+      });
+      const ON = {w:'pine', g:'grave', r:'rock', i:'isle', p:'tuft', h:'tuft'}, GAP = {w:10.8, g:9.5, r:15, i:21, p:34, h:26};
       const ring = (D, i) => {
-        const t = i / (RING.length - 1), s = (1 - .42 * t) * (named() ? 1 : 1.25), y = base - i * step, w = {}, ink = grey(D), q = i * 2.3 + 1;
-        for (let n = 0; n < N; n++) { const a = (n / N * 360 - 22.5) * Math.PI / 180, k = Land.at(l.xy[0] + D * Math.sin(a), l.xy[1] - D * Math.cos(a)); (w[k] = w[k] || Array(N).fill(0))[n] = 1; }
+        const s = (1 - .2 * i) * grown, y = base - i * step, w = {}, o = {ink:INK[i], paper:FILL[i], W:WT[i]}, kind = [], q = i * 2;
+        for (let n = 0; n < N; n++) { const a = (n / N * 360 - 22.5) * Math.PI / 180, k = Land.at(l.xy[0] + D * Math.sin(a), l.xy[1] - D * Math.cos(a)); kind.push(k); (w[k] = w[k] || Array(N).fill(0))[n] = 1; }
         for (const k in w) { const o = w[k]; if (o.every(v => v)) continue; w[k] = o.map((_, n) => { let v = 0; for (let j = -3; j <= 3; j++) v += o[(n + j + N) % N]; return v / 7; }); }
-        const water = LINES.filter(x => x.kind === 'river' && D <= 800).flatMap(x => cross(x, D)).map(x => ({x, w:15 - 10 * t})), roads = LINES.filter(x => x.kind === 'road' && D <= 520).flatMap(x => cross(x, D).map(u => ({id:x.id, x:u, w:2.6 - 1.9 * t})));
-        const near = (R, u, m) => R.reduce((z, r) => Math.max(z, Math.min(1, (r.w + m - Math.abs(u - r.x)) / m)), 0);
-        const form = Object.fromEntries(Object.keys(w).map(k => [k, soil(k)])), wave = SkyArt.strip('river');
-        const up = u => { const n = Math.min(N - 1, Math.floor(u / TW * N)); let h = 0; for (const k in w) if (w[k][n]) h += w[k][n] * form[k](u, s, q); const f = water.length ? near(water, u, 5) : 0, sea = Math.min(1, (w.s ? w.s[n] : 0) + (w.i ? w.i[n] : 0)); if (f) { const z = f * (1 - sea); h = h * (1 - z) + z * (wave ? wave(u, s, q) : .9 * s + (1 - .45 * t) * Math.sin(u / 6 * 2 * Math.PI)); } const g = roads.length ? near(roads, u, 4) : 0; if (g) h = h * (1 - g) + g * .5 * s; return y - h; };
-        const fine = w.w && i < 3 ? .15 : Object.keys(w).some(k => SkyArt.strip(k)) ? .2 : .3; let P = []; for (let m = 0; m < TW / fine + 1; m++) { const u = Math.min(TW, m * fine), v = up(u), a = P[P.length - 1], b = P[P.length - 2]; if (b && Math.abs((a[1] - b[1]) * (u - a[0]) - (v - a[1]) * (a[0] - b[0])) < .004) P.pop(); P.push([u, v]); }
-        const line = 'M' + P.map(p => f(p[0]) + ' ' + f(p[1])).join('L'), ground = `<path d="${line}V${f(C + H)}H0Z"/>`;
-        /* a road is a pale track up each stretch of ground, wide nearby and thin far off, joined to where it leaves the next line */
-        const track = roads.map(r => { const a = (before[r.id] || []).reduce((z, u) => Math.abs(u - r.x) < Math.abs((z ?? 1e9) - r.x) ? u : z, null), x0 = a !== null && Math.abs(a - r.x) < 30 ? a : r.x, y1 = up(r.x) - .1, y0 = Math.min(C + H, y + step + 1.2), mine = SkyArt.shape('road');
-          if (mine) return `<path d="${Path.toD(Path.map(Path.parse(mine[3]), (a, b) => { const v = -b / mine[2]; return [x0 + (r.x - x0) * v + a / mine[1] * r.w * .75, y0 + (y1 - y0) * v]; }))}" fill="#fff"/>`;
-          return `<path d="M${f(r.x - r.w / 2)} ${f(y1)}H${f(r.x + r.w / 2)}L${f(x0 + r.w * .75)} ${f(y0)}H${f(x0 - r.w * .75)}Z" fill="#fff"/>`; }).join('');
-        for (const x of LINES) if (x.kind === 'road') before[x.id] = roads.filter(r => r.id === x.id).map(r => r.x);
-        return {up, svg:`<g data-ring="${D}" fill="${ink}" stroke="none"><g stroke="#fff" stroke-width="${f(1 - .35 * t)}">${ground}</g>${ground}${track}</g>`};
+        const water = LINES.filter(x => x.kind === 'river' && D <= 800).flatMap(x => cross(x, D)), roads = LINES.filter(x => x.kind === 'road' && D <= 520).flatMap(x => cross(x, D));
+        const near = (R, u, full, m) => R.reduce((z, r) => Math.max(z, Math.min(1, (full + m - Math.abs(u - r)) / m)), 0);
+        const roll = (u, k) => (k === 'h' ? 1.6 : .7) * s * (1 + Math.sin(u / (k === 'h' ? 9 : 21) + q)), crest = u => 1.7 * s * (1 - 2 * Math.abs(Math.sin(u / (9.2 * s) * Math.PI))), wave = SkyArt.strip('river'), own = Object.fromEntries(Object.keys(w).map(k => [k, SkyArt.strip(k)]));
+        const up = u => { const n = Math.max(0, Math.min(N - 1, Math.floor(u / TW * N))); let h = 0; for (const k in w) if (w[k][n]) h += w[k][n] * (own[k] ? own[k](u, s, q) : 'si'.includes(k) ? crest(u) : roll(u, k)); const wet = near(water, u, 8 - 2 * i, 3) * (1 - Math.min(1, (w.s ? w.s[n] : 0) + (w.i ? w.i[n] : 0))); if (wet) h = h * (1 - wet) + wet * (wave ? wave(u, s, q) : 1.1 * s * Math.sin(u / 6 * 2 * Math.PI)); return Math.min(C + H - .6, y - h); };
+        const fine = Object.values(own).some(Boolean) || (wave && water.length) ? .25 : .5, P = []; for (let m = 0; m <= Math.round(TW / fine); m++) { const u = m * fine, v = up(u), a = P[P.length - 1], b = P[P.length - 2]; if (b && u - b[0] < 3 && Math.abs((a[1] - b[1]) * (u - a[0]) - (v - a[1]) * (a[0] - b[0])) < .004) P.pop(); P.push([u, v]); }
+        /* nothing on the ground stands in front of a landmark, in the river or on a road */
+        let things = ''; const clear = (u, r) => S.every(m => m.i < i || Math.abs(m.x - u) > m.w * .82 + r);
+        for (let u = 3, j = 0; u < TW - 3; j++) {
+          const k = kind[Math.floor(u / TW * N)], a = SkyInk.rnd(j, i * 9 + 3), b = SkyInk.rnd(j, i * 9 + 4), t = own[k] ? '' : k === 'g' ? a > .78 ? 'tomb' : a > .22 ? 'grave' : '' : ON[k] || '', z = !t ? 0 : t === 'tuft' ? 2 : SkyInk.G[t][0] * s;
+          if (t && !(t === 'tuft' && i) && !near(water, u, 9 - 2 * i, .01) && !roads.some(r => Math.abs(r - u) < 4 + z) && u > z + .6 && u < TW - z - .6 && clear(u, z)) things += `<g data-on="${t}">` + SkyInk.glyph(t, u, up(u) + (t === 'tuft' ? -.3 : .5), s * (.86 + .28 * b), {...o, q:j * 7 + i, lean:t === 'grave' ? (a - .5) * .3 : t === 'pine' ? (a - .5) * .08 : 0}) + '</g>';
+          u += (GAP[k] || 8) * s * (.88 + .24 * b);
+        }
+        /* short loose strokes on the nearest ground */
+        let loose = ''; if (!i) for (let j = 0; j < 15; j++) { const u = 8 + (j + .7 * SkyInk.rnd(j, 41)) * 21.5, len = 2.5 + 4 * SkyInk.rnd(j, 42), v = Math.min(C + H - .7, up(u) + 2 + .9 * SkyInk.rnd(j, 43)); if (u + len > TW - 2 || roads.some(r => Math.abs(r - u) < 8) || v - up(u) < 1.4 || v - up(u + len) < 1.2) continue; loose += SkyInk.line([0, .25, .5, .75, 1].map(t => [u + len * t, v - .25 * Math.sin(t * 3)]), WT[0] * .7, o.ink, j, .2); }
+        /* a road is a pale track up each stretch of ground */
+        const mine = SkyArt.shape('road'), y0 = Math.min(C + H, y + (i ? step : 4)), sides = [], track = roads.map(r => { const y1 = up(r) + WT[i] / 2, a = 2 - .5 * i, b = 3.4 - i; if (mine) return `<path d="${Path.toD(Path.map(Path.parse(mine[3]), (p, t) => [r + p / mine[1] * b, y0 + (y1 - y0) * -t / mine[2]]))}" fill="#fff"/>`; for (const e of [-1, 1]) sides.push(SkyInk.line([[r + e * a, y1], [r + e * b, y0]], WT[i] * .8, o.ink, 3, .1)); return `<path d="M${f(r - a)} ${f(y1)}H${f(r + a)}L${f(r + b)} ${f(y0)}H${f(r - b)}Z" fill="#fff"/>`; }).join('');
+        return `<g fill="${o.ink}" stroke="none">${things}</g><g data-ring="${D}" fill="${o.paper}" stroke="none"><path d="M${P.map(p => f(p[0]) + ' ' + f(p[1])).join('L')}V${f(C + H)}H0Z"/>${track}<g>${SkyInk.line(P, WT[i] * 1.05, o.ink, i + 5, .22)}${loose}${sides.join('')}</g></g>`;
       };
-      const R = RING.map(ring);
-      const stand = m => {
-        const [, w0, h0, d, more, out] = shape(m.kind), i = Math.max(0, RING.filter(D => D < m.km).length - 1), foot = R[i] ? base - i * step : G, k = Math.min(size(m), (foot - C - .5) / h0), w = w0 * k, x = Math.max(w, Math.min(TW - w, m.x)), y = foot + .3, ink = grey(m.km), body = `<path d="${move(d, k, x, y)}"/>`;
-        /* sails and masts stand clear of the outline, so they take the grey; lines inside a shape are cut out of it in white */
-        const inner = more ? `<path d="${move(more, k, x, y)}" fill="none" stroke="${m.kind === 'mill' || m.kind === 'lighthouse' ? ink : '#fff'}" stroke-width=".7"/>` : '';
-        if (edit) grips.push(at(x - w, y - h0 * k, w * 2, h0 * k, '', 'cursor:ew-resize;touch-action:none;', `data-land data-mark="${esc(m.id)}" title="${esc(name(m))}. Drag to turn it. Double-click to put it back"`));
-        return {i, km:m.km, svg:`<g data-spot="${esc(m.id)}" fill="${ink}" stroke="none"><g stroke="#fff" stroke-width="1.1">${out ? `<path fill="#fff" d="${move(out, k, x, y)}"/>` : body}</g>${body}${inner}</g>`};
-      };
-      const S = [...all].sort((a, b) => a.km - b.km).map(stand), out = R.flatMap((r, i) => [r.svg, ...S.filter(s => s.i === i).map(s => s.svg)]);
-      pic = svg(0, C + H, R.length ? out.reverse().join('') : S.map(s => s.svg).reverse().join('') + `<path d="M0 ${G + .3}H${TW}"/>`);
+      const R = RING.map(ring), spots = i => S.filter(s => s.i === i).map(s => s.svg).reverse().join('');
+      pic = svg(0, C + H, R.length ? R.map((r, i) => spots(i) + r).reverse().join('') : S.map(s => s.svg).reverse().join('') + `<path d="M0 ${G + .3}H${TW}"/>`);
     } else pic = `<div style="position:absolute;left:0;top:${px(C)};width:${px(TW)};height:${px(H)}">${art}</div>`;
     /* from the ground down to the name */
     const y0 = C + H + .8, y1 = top - .5, lines = (!tied || y1 - y0 < 2 ? [] : M).map(m => `<path d="M${f(m.x)} ${f(y0)}${m.bend ? `V${f(y0 + 1.5 + m.lane * 2.4)}H${f(m.lx)}` : ''}V${f(y1)}"/>`).join('');
