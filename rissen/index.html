@@ -26,10 +26,11 @@ input:not([type]),input[type=search],select,textarea{width:100%;padding:.4rem .5
 summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:inside}#list summary small{float:right;font-weight:300}#list button{display:flex;width:100%;text-align:left;border:0;padding:.35rem .5rem .35rem 1.35rem;gap:.5rem;justify-content:space-between}#list button:hover{background:var(--fill)}#list [aria-current]{background:var(--desk)}#list em{display:block;font-style:normal;font-size:12px;color:var(--mid)}small{font-size:12.5px;color:var(--mid);font-variant-numeric:tabular-nums}.none{padding:.5rem}
 #v-pages{display:grid;grid-template-columns:minmax(0,1fr) 19rem;min-height:0}#stagebox{position:relative;min-width:0;min-height:0}#zoombox{position:absolute;right:22px;bottom:18px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.16)}#zoombox>*{border-radius:0;margin-left:-1px}#zoombox select{width:6.6rem}#zoombox button{width:2.3rem;padding:.3rem 0;font-size:17px}#pages{height:100%;overflow:auto;background:var(--desk);padding:24px}
 .spread{margin:0 auto 28px;position:relative}.sheet{display:flex;transform-origin:0 0;height:var(--h);width:max-content}.spread .pg{flex:none}.spread .pg+.pg{box-shadow:-1px 0 0 #ddd}
-.stage,.pg{color:#1d1d1b;color-scheme:light}.pg{position:relative;background:#fff;overflow:hidden}.warn{margin:.5rem 0 0;color:var(--bad);font-weight:600}.warn span{display:block}
+.stage,.pg{color:#1d1d1b;color-scheme:light}.pg{position:relative;background:#fff;overflow:clip}.warn{margin:.5rem 0 0;color:var(--bad);font-weight:600}.warn span{display:block}
 .pg [data-go]{cursor:pointer;pointer-events:auto}.pg a{text-decoration:none}.ed [data-k]{overflow-wrap:normal;line-break:auto;cursor:text;outline:0;border-radius:2px;min-width:1em}.ed [data-k]:hover{box-shadow:0 0 0 2px rgba(0,0,0,.09)}.ed [data-k]:focus{box-shadow:0 0 0 3px #8fb4c9;background:rgba(255,255,255,.85)}
 .ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed .plc.none{opacity:.75}.ed .in:empty{display:inline-block!important}
-.ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
+.ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.cut{overflow:hidden;text-wrap-style:auto!important}.full{overflow:clip}.ed .cut[data-cut]:not(.opened):not(:hover){-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat}
+.cut.opened{overflow:visible;position:relative;z-index:6;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 8px #8fb4c9}.cut.opened:focus,.cut.opened [data-k]:focus{background:#fff}.full:has(.opened){overflow:visible}.plc:has(.opened){z-index:6}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
 #panel{border-left:1px solid var(--rule);overflow:auto;padding:.9rem}h2{font:22px/1.15 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}h3{font-size:14px;font-weight:600;margin:1.3rem 0 .35rem}
 #head{position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.9rem .9rem .3rem;background:var(--paper);z-index:2}#head h2{margin:0}#now{margin:.15rem 0 0;min-height:1.45em;font-size:12.5px;color:var(--mid)}#now b{font-weight:600;color:var(--ink)}#panel .editing>summary{background:var(--desk);box-shadow:-.9rem 0 0 var(--desk),.9rem 0 0 var(--desk),inset 0 0 0 0 #000}#panel .editing>summary::after{content:'Editing';float:right;font-size:12.5px;font-weight:300;color:var(--mid)}#list summary.here{background:var(--desk)}#panel details{border-top:1px solid var(--rule)}#panel summary{padding:.6rem 0}#panel details>div{padding-bottom:.9rem}
 .f{display:block;margin:0 0 .6rem}.f>span,.pic>span:first-child{display:block;color:var(--mid);font-size:12.5px;margin-bottom:.15rem}.f.half{max-width:9rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;align-items:end}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .4rem}
@@ -1350,7 +1351,7 @@ function Page(ix, entry, n, o = {}) {
           `<div data-fr="Place ${i + 1} details" style="margin-top:${px(3.9)}">${room ? '' : `<div class="s-pdesc" data-s="pdesc" data-runs>${filled(P[1]) || edit ? biz : ''}${(filled(P[1]) && filled(P[2])) ? '<span class="cm">, </span>' : edit ? '<span class="cm"> </span>' : ''}${filled(P[2]) || edit ? ad : ''}</div>`}` +
           `${has(k + '3') ? F(k + '3', 'powner', room ? ROOM[3] : BOOK.placeFields[3]) : ''}${has(k + '4') ? F(k + '4', 'pdesc', room ? ROOM[4] : BOOK.placeFields[4]) : ''}</div></div>`;
       }
-      s += at(X + (c ? 168.7 : 20.85), 134.6, 136, 397, g, `display:grid;grid-template-rows:repeat(5,minmax(min-content,1fr));`, 'data-check="places"');
+      s += at(X + (c ? 168.7 : 20.85), 134.6, 136, 397, g, `display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(min-content,1fr));`, 'data-check="places"');
     }
     return s + exits();
   }
@@ -1410,7 +1411,7 @@ function drawGround(pg, L) {
   for (const el of pg.querySelectorAll('.plc')) {
     if (!L.places[+el.dataset.place].some(filled)) continue;
     const rects = [q(el.querySelector('svg').getBoundingClientRect())];
-    for (const t of el.querySelectorAll('[data-s]')) if (t.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(t); for (const c of r.getClientRects()) if (c.width > .5) { const z = q(c), mid = (z.y0 + z.y1) / 2, hh = t.dataset.s === 'place' ? 6.2 : 5; rects.push({x0:z.x0, x1:z.x1, y0:mid - hh, y1:mid + hh}); } }
+    for (const t of el.querySelectorAll('[data-s]')) if (t.textContent.trim()) { const r = document.createRange(), cut = Cut.edge(t); r.selectNodeContents(t); for (let c of r.getClientRects()) if (c.width > .5 && !(cut && c.top + c.height / 2 > cut.bottom)) { if (cut) c = {left:c.left, right:Math.min(c.right, cut.right), top:c.top, bottom:c.bottom}; const z = q(c), mid = (z.y0 + z.y1) / 2, hh = t.dataset.s === 'place' ? 6.2 : 5; rects.push({x0:z.x0, x1:z.x1, y0:mid - hh, y1:mid + hh}); } }
     places.push({rects, box:rects.reduce((a, b) => ({x0:Math.min(a.x0, b.x0), y0:Math.min(a.y0, b.y0), x1:Math.max(a.x1, b.x1), y1:Math.max(a.y1, b.y1)}))});
   }
   const f = v => Math.round(v * 100) / 100, W = '#fff', col = city ? 'rgb(138,138,134)' : NAVTEXT;
@@ -1461,6 +1462,67 @@ function alignTables(pgs) {
       if (!fits()) { for (const [r] of set) r.style.minHeight = r.style.boxSizing = ''; break; }
     }
   }
+}
+
+/* ---------- words stay inside their own space ----------
+   When a column, a map key or an entry holds more than its room, the longest texts lose their last lines, one line at a time, until everything fits: every row
+   keeps at least one line. Text wider than its column is cut at the column's edge. Only the look is cut, never the words: the field being edited shows them all
+   (Cut.open), on top of its neighbours. checkPage measures the pages before this, so the warnings give the true amount. */
+const Cut = {
+  clear(pg) { for (const el of pg.querySelectorAll('.cut')) { el.classList.remove('cut', 'opened'); for (const k of ['maxHeight', 'maxWidth', 'marginBottom', 'top', 'left', 'minWidth']) el.style[k] = ''; el.style.removeProperty('--last'); el.style.removeProperty('--end'); delete el.dataset.cut; } pg.querySelectorAll('.full').forEach(x => x.classList.remove('full')); },
+  over(box) {
+    const b = box.getBoundingClientRect(), k = PW / box.closest('.pg').getBoundingClientRect().width, kind = box.dataset.check; let bot = b.top, sum = 0;
+    if (kind === 'entry') return (Math.max(...[...box.querySelectorAll('[data-s]')].map(c => c.getBoundingClientRect().bottom)) - b.bottom) * k - 10;
+    for (const c of box.children) { const r = c.getBoundingClientRect(); bot = Math.max(bot, r.bottom); sum += r.height; }
+    return (Math.max(bot, kind === 'column' ? b.top + sum : 0) - b.bottom) * k;
+  },
+  /* the texts that stand side by side in one row are cut to the same number of lines */
+  groups(box) {
+    const by = new Map();
+    for (const el of box.querySelectorAll('.t, [data-runs]')) {
+      if (el.parentElement.closest('[data-runs]')) continue;
+      const fr = el.closest('[data-fr]'), row = el.closest('[data-tr]') || (fr && /^(Cry|Rank) /.test(fr.dataset.fr) ? fr.parentElement.closest('div[style*="display:flex"]') : null), key = row ? row : el;
+      const lead = parseFloat(getComputedStyle(el).lineHeight), n = Math.max(1, Math.round(el.offsetHeight / lead)), g = by.get(key) || {els:[], lead, n:0, small:!!el.closest('[data-fr^="Cry"]') || /^(sense|head|tagline)$/.test(el.dataset.s)};
+      g.els.push([el, n]); g.n = Math.max(g.n, n); by.set(key, g);
+    }
+    return [...by.values()].map(g => ({...g, cap:g.n}));
+  },
+  set(el, h) { el.classList.add('cut'); if (h) { el.dataset.cut = h; el.style.maxHeight = h + 'px'; el.style.setProperty('--last', getComputedStyle(el).lineHeight); } el.scrollTop = el.scrollLeft = 0; },
+  page(pg) {
+    Cut.clear(pg);
+    for (const box of pg.querySelectorAll('[data-check="column"],[data-check="places"],[data-check="entry"]')) {
+      let over = Cut.over(box); if (over <= .75) continue; const G = Cut.groups(box);
+      for (let go = 0; go < 8 && over > .75; go++) {
+        let left = over, did = false;
+        while (left > .3) { let m = null; for (const g of G) if (g.cap > 1 && (!m || g.cap - (g.small ? 2 : 0) >= m.cap - (m.small ? 2 : 0))) m = g; if (!m) break; m.cap--; left -= m.lead / U; did = true; }
+        if (!did) break; for (const g of G) for (const [el, n] of g.els) if (n > g.cap) Cut.set(el, g.cap * g.lead);
+        over = Cut.over(box);
+      }
+      if (over > .75) box.classList.add('full');
+    }
+    /* too wide */
+    for (const row of pg.querySelectorAll('[data-check="row"]')) if (row.scrollWidth > row.clientWidth + 2) { const w = Math.floor(row.clientWidth / row.children.length) - 6; for (const el of row.querySelectorAll('.t')) if (el.offsetWidth > w) { Cut.set(el); el.style.maxWidth = w + 'px'; } }
+    for (const el of pg.querySelectorAll('[data-check="line"] .t')) if (el.offsetWidth > TW * U + 2) el.style.maxWidth = TW * U + 'px';
+    for (const el of pg.querySelectorAll('.t, [data-runs]')) if (el.clientWidth && el.scrollWidth > el.clientWidth + 2) Cut.set(el);
+    /* on the screen the last words left fade out, wherever they end */
+    if (pg.classList.contains('ed')) for (const el of pg.querySelectorAll('.cut[data-cut]')) { const b = el.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(el); let x = 0; for (const c of r.getClientRects()) { const y = c.top + c.height / 2; if (y < b.bottom && y > b.bottom - b.height / +el.dataset.cut * parseFloat(getComputedStyle(el).lineHeight)) x = Math.max(x, c.right - b.left); } el.style.setProperty('--end', Math.min(100, x / b.width * 100).toFixed(1) + '%'); }
+    const a = document.activeElement; if (a && a.dataset.k && pg.contains(a)) Cut.open(a);
+  },
+  /* the whole text, without moving anything around it */
+  open(f) {
+    const el = f.closest('.cut'), pg = f.closest('.pg'); if (!el) return; const cap = +el.dataset.cut || 0; el.classList.add('opened'); for (const k of ['top', 'left', 'marginBottom', 'minWidth']) el.style[k] = ''; el.style.maxHeight = 'none';
+    if (el.scrollWidth > el.clientWidth + 2) el.style.minWidth = el.scrollWidth + 'px';
+    const s = PW * U / pg.getBoundingClientRect().width; if (cap) el.style.marginBottom = -Math.max(0, el.getBoundingClientRect().height * s - cap) + 'px';
+    const p = pg.getBoundingClientRect(), k = PW * U / p.width, r = el.getBoundingClientRect(), low = (r.bottom - p.bottom) * k + 12, wide = (r.right - p.right) * k + 12; if (low > 0) el.style.top = -low + 'px'; if (wide > 0) el.style.left = -wide + 'px';
+  },
+  close(f) { const el = f.closest('.opened'); if (!el) return; el.classList.remove('opened'); for (const k of ['top', 'left', 'marginBottom', 'minWidth']) el.style[k] = ''; el.style.maxHeight = el.dataset.cut ? el.dataset.cut + 'px' : ''; el.scrollTop = el.scrollLeft = 0; },
+  /* where a cut text ends, for reading words back off the page */
+  edge(el) { const c = el.closest('.cut:not(.opened)'); return c && c.getBoundingClientRect(); },
+};
+/* everything that is done to the pages of one place once they are set */
+function finishPages(pgs, e, cut) {
+  if (e.kind === 'gen') { pgs.forEach(Cut.clear); alignTables(pgs); } if (cut) { pgs.forEach(Cut.page); if (e.kind === 'gen' && pgs.some(p => p.querySelector('.cut'))) alignTables(pgs); }
+  pgs.forEach(p => drawGround(p, e.obj));
 }
 
 /* ---------- does the page hold its words? returns plain sentences ---------- */
@@ -1536,6 +1598,12 @@ const Collect = (() => {
     return out;
   }
 
+  /* words past the edge of a cut text are left out, letter by letter at the side, as on the screen */
+  function seen(W, O) {
+    return W.flatMap(w => { const c = Cut.edge(w.el); if (!c) return [w]; const right = (c.right - O.x) / U, y = (c.bottom - O.y) / U; if (w.y > y + .5) return []; if (w.x + w.w <= right + .5) return [w];
+      const n = Math.floor(w.t.length * Math.max(0, right - w.x) / w.w); return n ? [{...w, t:w.t.slice(0, n), w:w.w * n / w.t.length, sp:false}] : []; });
+  }
+
   function page(pg) {
     const B = pg.getBoundingClientRect(), O = {x:B.left, y:B.top, host:pg}, ops = [], links = [];
     const box = el => { const q = el.getBoundingClientRect(); return {x:(q.left - O.x) / U, y:(q.top - O.y) / U, w:q.width / U, h:q.height / U}; };
@@ -1550,7 +1618,7 @@ const Collect = (() => {
       if ('grad' in el.dataset) ops.push({k:'grad', ...box(el), from:rgb(ICON), nav:el.dataset.nav});
       else if ('r' in el.dataset) { const b = box(el); if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ops.push({k:'rect', ...b, color:rgb(cs.backgroundColor), nav:el.dataset.nav, slot:el.dataset.slot}); }
       if (el.localName === 'img') { const f = getComputedStyle(el).objectFit; ops.push({k:'img', ...box(el), id:el.dataset.image, fit:f}); return; }
-      if (el.dataset.s) { ops.push(...words(el, O).map(w => ({k:'text', ...w}))); return; }
+      if (el.dataset.s) { ops.push(...seen(words(el, O), O).map(w => ({k:'text', ...w}))); return; }
       for (const c of el.children) walk(c);
       if (el.dataset.tr && el.parentElement.dataset.rules === '1' && el.dataset.tr !== 'head' && el.nextElementSibling) { const b = box(el); ops.push({k:'rect', x:b.x, y:b.y + b.h - .5, w:b.w, h:.5, color:rgb(getComputedStyle(el).borderBottomColor)}); }
     })(pg);
@@ -1566,7 +1634,7 @@ const Collect = (() => {
   async function set(ix, e) {                                       // every page of one place or region, as it prints
     const pgs = stage(Array.from({length:e.pages}, (_, i) => Page(ix, e, i, {edit:false})).join(''));
     await Promise.all([...host.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
-    pgs.forEach(p => drawGround(p, e.obj)); if (e.kind === 'gen') alignTables(pgs); return pgs;
+    finishPages(pgs, e); return pgs;
   }
   /* what does not fit, measured on the pages as they print: the grey prompts on the screen take room that the book does not need */
   let own = null;
@@ -1651,8 +1719,9 @@ async function exportPDF({entries, spreads, booklet, onStep, onWarn, cancelled})
   for (const e of entries) {
     if (cancelled && cancelled()) { Collect.clear(); return null; }
     const pgs = await Collect.set(ix, e);
+    /* cut as on the screen, once what does not fit is noted. The IDML, Markdown and spreadsheet keep every word */
+    if (onWarn) pgs.forEach(pg => checkPage(pg).forEach(onWarn)); finishPages(pgs, e, true);
     for (const pg of pgs) {
-      if (onWarn) checkPage(pg).forEach(onWarn);
       const P = Collect.page(pg), left = P.no % 2 === 0;
       if (booklet) cur = seat[at][0]; else if (!spreads) { cur = doc.addPage([PW, PH]); } else if (left || !cur) cur = doc.addPage([2 * PW, PH]);
       const dx = booklet ? seat[at++][1] : spreads && !left ? PW : 0;
@@ -2104,18 +2173,32 @@ const Folder = {
     try {
       /* the book as each file last had it, so an outside edit can be told apart from an older line */
       if (!Folder.first) { const f = await Folder.read('rissen-book.json'); try { Folder.first = f ? Book.normalize(JSON.parse(await f.text())) : clone(BOOK); } catch (e) { Folder.first = clone(BOOK); } }
-      const now = clone(BOOK), files = bookFiles(), outside = [], xl = 'Rissen_Book.xlsx', textSum = Folder.sum(fflate.strToU8(files['rissen-book.json']));
+      let old = null; const now = clone(BOOK), files = bookFiles(), outside = [], xl = 'Rissen_Book.xlsx', textSum = Folder.sum(fflate.strToU8(files['rissen-book.json']));
+      /* is a file what the editor would write now ('same'), or what the editor itself wrote before, here or in another window ('ours')? The words decide, not the date:
+         a reload in the middle of writing, or a second window, leaves dates this window never saw */
+      const text = (path, b) => { if (path !== xl) return fflate.strFromU8(b); try { return JSON.stringify(Sheet.read(b)); } catch (e) { return null; } };
+      const whose = async (path, cur, by) => {
+        const b = new Uint8Array(await cur.arrayBuffer()), s = Folder.sum(b); if (s === Folder.sum(by)) return 'same';
+        const t = text(path, b); if (t !== null && t === text(path, by)) return 'same'; if ((await DB.get('wrote:' + path) || []).includes(s)) return 'ours'; if (t === null) return '';
+        if (!old) { const b = BOOK; try { BOOK = clone(Folder.first); old = bookFiles(); } catch (e) { old = {}; } finally { BOOK = b; } }
+        return old[path] !== undefined && t === text(path, await toBytes(old[path])) ? 'ours' : '';
+      };
       for (const [path, v] of Object.entries(files)) {
         if (Folder.sums[path] && /^images\//.test(path)) continue;
         const by = await toBytes(v), s = path === xl ? textSum : Folder.sum(by), guard = path === xl || path.startsWith('markdown/');
         if (Folder.sums[path] === s && !guard) continue;
         const cur = await Folder.read(path), was = Folder.seen[path];
-        if (guard && cur && !force) { if (cur.lastModified > (was ?? Folder.base) + 1) { outside.push(path); Folder.bases[path] = Folder.bases[path] || Folder.wrote[path] || Folder.first; continue; } }
+        if (cur && !force) {
+          const later = guard && cur.lastModified > (was ?? Folder.base) + 1, who = !later && Folder.sums[path] ? '' : /^images\//.test(path) ? cur.size === by.length ? 'same' : '' : await whose(path, cur, by);
+          if (who === 'same') { Folder.sums[path] = s; Folder.seen[path] = cur.lastModified; if (guard) { Folder.wrote[path] = now; delete Folder.bases[path]; } continue; }
+          if (later && !who) { outside.push(path); Folder.bases[path] = Folder.bases[path] || Folder.wrote[path] || Folder.first; continue; }
+        }
         if (Folder.sums[path] === s && cur) { if (guard) Folder.wrote[path] = now; continue; }
         const parts = path.split('/'), name = parts.pop();
         try {
+          if (guard) await DB.set('wrote:' + path, [Folder.sum(by), ...(await DB.get('wrote:' + path) || [])].slice(0, 3));
           const f = await (await Folder.dir(parts, true)).getFileHandle(name, {create:true}), w = await f.createWritable(); await w.write(by); await w.close();
-          Folder.sums[path] = s; if (guard) { Folder.wrote[path] = now; delete Folder.bases[path]; } Folder.seen[path] = (await f.getFile()).lastModified;
+          Folder.sums[path] = s; if (guard) { Folder.wrote[path] = now; delete Folder.bases[path]; } Folder.seen[path] = (await f.getFile()).lastModified; await DB.set('seen', Folder.seen);
         } catch (e) { if (path === xl && /NoModification|InvalidState|NotReadable/.test(e.name)) locked = 'The spreadsheet is open in another program, so it was not updated. Close it there and it will catch up.'; else throw e; }
       }
       /* pages and files whose place was renamed or unpublished are taken away again: only ones this editor wrote */
@@ -2575,7 +2658,7 @@ const App = {
   percent:() => App.scale() * U / (96 / 72) * 100,
   zoomStep(d) { const L = [25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400], p = App.percent(); App.zoomTo(d > 0 ? L.find(v => v > p + 1) || 400 : [...L].reverse().find(v => v < p - 1) || 25); },
   zoomLabel() { const o = $('#zoom option[data-now]'), v = String(App.zoom), have = [...$('#zoom').options].some(x => x !== o && x.value === v); o.hidden = have; o.value = have ? '' : v; o.textContent = have ? '' : Math.round(App.zoom) + '%'; $('#zoom').value = v; },
-  after() { if (!App.ix.byId[App.cur].pages) return; const l = App.ix.byId[App.cur].obj; $$('#pages .pg').forEach(p => drawGround(p, l)); if (App.ix.byId[App.cur].kind === 'gen') alignTables($$('#pages .pg')); App.warnings(); },
+  after() { if (!App.ix.byId[App.cur].pages) return; finishPages($$('#pages .pg'), App.ix.byId[App.cur], true); App.warnings(); },
   warnings() { const by = Collect.warnings(App.ix, App.ix.byId[App.cur]); $$('#pages .warn').forEach(w => { const t = w.dataset.for.split(',').flatMap(n => by[n] || []); w.innerHTML = t.map(x => `<span>${esc(x)}</span>`).join(''); }); },
 };
 function caretEnd(el) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
@@ -2592,6 +2675,7 @@ function typed(el) {
   App.edit([[App.path(App.cur) + '.' + k, v]], {typing:true});
   const p = /^places\.(\d+)\.([12])$/.exec(k); if (p) { const a = App.ix.byId[App.cur].obj.places[p[1]], c = el.parentElement.querySelector('.cm'); if (c) c.textContent = filled(a[1]) && filled(a[2]) ? ', ' : ' '; }
   if (k.startsWith('places.')) { const pl = el.closest('.plc'); pl.classList.toggle('none', !App.ix.byId[App.cur].obj.places[+pl.dataset.place].some(filled)); }
+  if (el === document.activeElement) Cut.open(el);
   clearTimeout(App.tAfter); App.tAfter = setTimeout(() => { App.after(); App.panelSync(k); }, 160);
   clearTimeout(App.tList); App.tList = setTimeout(() => App.list(), 900);
 }
@@ -2619,8 +2703,8 @@ function pasteInto(el, text) {
 function wirePages() {
   const P = $('#pages');
   P.addEventListener('input', e => { const el = e.target.closest('[data-k]'); if (el) typed(el); });
-  P.addEventListener('focusin', e => { const el = e.target.closest('[data-k]'); if (el) { App.editing = {id:App.cur, k:el.dataset.k}; App.mark(); } });
-  P.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('[data-k]'); if (!el) return; const v = Book.get(BOOK, App.path(App.cur) + '.' + el.dataset.k) || ''; if (v !== v.trim()) App.edit([[App.path(App.cur) + '.' + el.dataset.k, v.trim()]], {typing:true}); if (el.dataset.fmt) { const h = (el.dataset.fmt === 'items' ? keepItems : keepHyphens)(v.trim()); if (el.innerHTML !== h) el.innerHTML = h; } else if (v !== v.trim()) el.textContent = v.trim(); if (/^(name|short|items\.\d+\.name)$/.test(el.dataset.k)) setTimeout(() => { if (el.isConnected) App.refresh(); }); });
+  P.addEventListener('focusin', e => { const el = e.target.closest('[data-k]'); if (el) { App.editing = {id:App.cur, k:el.dataset.k}; App.mark(); Cut.open(el); } });
+  P.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('[data-k]'); if (!el) return; Cut.close(el); const v = Book.get(BOOK, App.path(App.cur) + '.' + el.dataset.k) || ''; if (v !== v.trim()) App.edit([[App.path(App.cur) + '.' + el.dataset.k, v.trim()]], {typing:true}); if (el.dataset.fmt) { const h = (el.dataset.fmt === 'items' ? keepItems : keepHyphens)(v.trim()); if (el.innerHTML !== h) el.innerHTML = h; } else if (v !== v.trim()) el.textContent = v.trim(); if (/^(name|short|items\.\d+\.name)$/.test(el.dataset.k)) setTimeout(() => { if (el.isConnected) App.refresh(); }); });
   P.addEventListener('paste', e => { const el = e.target.closest('[data-k]'); if (!el) return; e.preventDefault(); pasteInto(el, e.clipboardData.getData('text/plain')); });
   P.addEventListener('keydown', e => {
     const el = e.target.closest('[data-k]');
