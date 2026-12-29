@@ -2021,11 +2021,25 @@ const Images = {
     rec.url = URL.createObjectURL(rec.vec ? new Blob(['']) : rec.blob); IMAGES.set(rec.id, rec); return rec; },
   async hash(buf) { let h1 = 0x811c9dc5, h2 = 5381; for (const b of new Uint8Array(buf)) { h1 = Math.imul(h1 ^ b, 16777619); h2 = Math.imul(h2, 33) ^ b; } return ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)); },
   ext(r) { return /svg/.test(r.type) ? 'svg' : {'image/jpeg':'jpg', 'image/webp':'webp', 'image/gif':'gif'}[r.type] || 'png'; },
-  async fromFile(file) {
-    const type = file.type || ({svg:'image/svg+xml', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif'}[(file.name.split('.').pop() || '').toLowerCase()] || '');
+  /* the most room a picture's place on the page can take, in points, and whether the picture fills it (true) or stands inside it */
+  room(path) { return /\.splash$|\.art$/.test(path) && !/items\./.test(path) ? [TW, 168, true] : /items\.\d+\.art$/.test(path) ? [120, 300, false] : /\.footArt$/.test(path) ? [TW, 250, true] : /\.sky$/.test(path) ? [TW, 60, true] : /quests\.|senseIcons\./.test(path) ? [22, 22, false] : [TW, BOTTOM - CT, true]; },
+  /* pictures are kept at print size, 300 dots an inch where they stand, as PNG, which leaves black outlines clean. Never enlarged, never made a bigger file,
+     and never under 1200 pixels on the long side, so a small drawing can still be given more room later. Answers null when the file is best as it is */
+  async printSize(blob, [w, h, fill]) {
+    const bmp = await createImageBitmap(blob), W = bmp.width, H = bmp.height, k = Math.max((fill ? Math.max : Math.min)(w / W, h / H) * 300 / 72, 1200 / Math.max(W, H)); if (k > .9) { bmp.close(); return null; }
+    const tw = Math.round(W * k), th = Math.round(H * k), draw = (from, w, h, solid) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', {alpha:!solid}); g.imageSmoothingQuality = 'high'; g.drawImage(from, 0, 0, w, h); return c; };
+    /* halved step by step, so thin lines do not break up */
+    let c = bmp, cw = W, ch = H; while (cw > tw * 2) { cw = Math.ceil(cw / 2); ch = Math.ceil(ch / 2); c = draw(c, cw, ch); } c = draw(c, tw, th); bmp.close();
+    const px = c.getContext('2d').getImageData(0, 0, tw, th).data; let solid = true; for (let i = 3; i < px.length; i += 4) if (px[i] < 255) { solid = false; break; } if (solid) c = draw(c, tw, th, true);
+    const out = await new Promise(r => c.toBlob(r, 'image/png')); return out && out.size < blob.size ? out : null;
+  },
+  async fromFile(file, path = '') {
+    let type = file.type || ({svg:'image/svg+xml', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif'}[(file.name.split('.').pop() || '').toLowerCase()] || '');
     if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(type)) throw new Error(`“${file.name}” is not a picture this editor can use. Save it as PNG, JPG or SVG first.`);
-    const buf = await file.arrayBuffer(), rec = {id:'img-' + await Images.hash(buf), name:file.name, type, blob:new Blob([buf], {type})};
-    if (IMAGES.has(rec.id)) return IMAGES.get(rec.id);
+    let buf = await file.arrayBuffer(), small = null; if (type !== 'image/svg+xml' && type !== 'image/gif') try { small = await Images.printSize(new Blob([buf], {type}), Images.room(path)); } catch (e) { console.warn('print size', e); }
+    if (small) { type = 'image/png'; buf = await small.arrayBuffer(); }
+    const rec = {id:'img-' + await Images.hash(buf), name:file.name, type, blob:new Blob([buf], {type})};
+    if (small) rec.was = file.size; if (IMAGES.has(rec.id)) return Object.assign(IMAGES.get(rec.id), {was:rec.was});
     if (type === 'image/svg+xml') { const v = await Images.vector(new TextDecoder().decode(buf)); if (v) rec.vec = v; }
     if (!rec.vec) try { const b = await createImageBitmap(rec.blob); b.close(); } catch (e) { rec.blob = await Images.raster(rec); rec.type = 'image/png'; }
     await DB.putImage({id:rec.id, name:rec.name, type:rec.type, blob:rec.blob, vec:rec.vec || null});
@@ -2635,7 +2649,8 @@ function wirePages() {
 const slotPath = s => s.dataset.bookimg || App.path(App.cur) + '.' + s.dataset.img;
 function pickFile(accept, many) { return new Promise(ok => { const i = $('#file'); i.accept = accept || ''; i.multiple = !!many; i.value = ''; i.onchange = () => ok([...i.files]); i.oncancel = () => ok([]); i.click(); }); }
 async function pickImage(s) { if (/^quests\.\d+\.2$/.test(s.dataset.img || '')) return Icons.choose(slotPath(s)); const f = await pickFile('.svg,.png,.jpg,.jpeg,.webp,.gif'); if (f[0]) placeImage(f[0], slotPath(s)); }
-async function placeImage(file, path, also) { try { const r = await Images.fromFile(file); App.edit([[path, r.id], ...(also || [])]); App.refresh(); } catch (e) { notice(e.message, [], 'stop'); } }
+const size = n => n < 1e6 ? `${Math.max(1, Math.round(n / 1000))} KB` : `${(n / 1e6).toFixed(1)} MB`;
+async function placeImage(file, path, also) { try { const r = await Images.fromFile(file, path); App.edit([[path, r.id], ...(also || [])]); App.refresh(); if (r.was) notice(`The picture is saved at print size: ${size(r.was)} is now ${size(r.blob.size)}. Your own file has not changed, so keep it as the original.`); } catch (e) { notice(e.message, [], 'stop'); } }
 
 /* ---------- the panel beside the pages: what the page itself has no room to ask ---------- */
 const field = (label, k, v, o = {}) => `<label class="f${o.wide === false ? ' half' : ''}"><span>${label}</span>${o.area ? `<textarea data-p="${k}" rows="${o.area}" placeholder="${esc(o.ph || '')}">${esc(v)}</textarea>` : `<input data-p="${k}" value="${esc(v)}" placeholder="${esc(o.ph || '')}">`}</label>`;
