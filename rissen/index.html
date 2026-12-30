@@ -35,12 +35,10 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 #head{position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.9rem .9rem .3rem;background:var(--paper);z-index:2}#head h2{margin:0}#now{margin:.15rem 0 0;min-height:1.45em;font-size:12.5px;color:var(--mid)}#now b{font-weight:600;color:var(--ink)}#panel .editing>summary{background:var(--desk);box-shadow:-.9rem 0 0 var(--desk),.9rem 0 0 var(--desk),inset 0 0 0 0 #000}#panel .editing>summary::after{content:'Editing';float:right;font-size:12.5px;font-weight:300;color:var(--mid)}#list summary.here{background:var(--desk)}#panel details{border-top:1px solid var(--rule)}#panel summary{padding:.6rem 0}#panel details>div{padding-bottom:.9rem}
 .sl{display:flex;align-items:center;gap:.6rem;margin:0 0 .35rem;font-size:12.5px;color:var(--mid)}.sl span{flex:0 0 6.2rem}.sl input{flex:1;min-width:0}.f{display:block;margin:0 0 .6rem}.f>span,.pic>span:first-child{display:block;color:var(--mid);font-size:12.5px;margin-bottom:.15rem}.f.half{max-width:9rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;align-items:end}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .4rem}
 fieldset{border:0;padding:0;margin:0 0 1.1rem}legend{font-weight:600;padding:0;margin-bottom:.35rem}.row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.35rem 0 .6rem}.end{justify-content:flex-end}.pic{margin:0 0 .6rem}.pic button{margin-right:.35rem}.c{display:flex;gap:.45rem;margin:0 0 .7rem}.hint{margin:0 0 .6rem;font-size:12.5px;color:var(--mid)}
-#v-lists{display:grid;grid-template-columns:15rem minmax(0,1fr);min-height:0}#listnav{border-right:1px solid var(--rule);padding:1rem .6rem;overflow:auto}#listnav button.l{display:flex;justify-content:space-between;gap:.5rem;width:100%;border:0;text-align:left}#listnav button.l:hover{background:var(--fill)}#listnav [aria-current]{background:var(--desk)!important}#listnav .new{margin:.7rem .6rem}#listbody{overflow:auto;padding:1.2rem clamp(1rem,3vw,2.2rem) 3rem}#listbody>*{max-width:44rem}#listname{font:26px/1.2 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;border-color:transparent;padding-left:0}#listname:hover,#listname:focus{border-color:var(--rule);padding-left:.5rem}
-#items{list-style:none;margin:.8rem 0 0;padding:0}#items li{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem auto;gap:.6rem;align-items:center;border-bottom:1px solid var(--rule);padding:.15rem 0}#items input{border-color:transparent}#items input:hover,#items input:focus{border-color:var(--rule)}#items button,#items .rm{border:0;color:var(--mid)}#colsusing{columns:15rem;list-style:none;padding:0;margin:.4rem 0 .8rem}#colsusing label{display:flex;gap:.45rem;padding:.2rem 0;break-inside:avoid}
-.seg{display:flex;margin-bottom:.6rem}.seg button{flex:1;border-radius:0;margin-left:-1px;padding:.35rem .4rem}.seg button:first-child{margin-left:0}.seg [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}.seg.wrap{display:grid;grid-template-columns:repeat(6,1fr);gap:1px 0}.seg.wrap button{padding:.35rem 0}#panel input[type=number]{width:100%;padding:.4rem .5rem;border:1px solid var(--rule)}.colrow{display:grid;grid-template-columns:1fr 1fr;gap:0 .5rem}.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem;margin:-.25rem 0 .6rem}.chips button{padding:.1rem .5rem;font-size:12.5px;background:var(--fill)}
+.seg{display:flex;margin-bottom:.6rem}.seg button{flex:1;border-radius:0;margin-left:-1px;padding:.35rem .4rem}.seg button:first-child{margin-left:0}.seg [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}.seg.wrap{display:grid;grid-template-columns:repeat(6,1fr);gap:1px 0}.seg.wrap button{padding:.35rem 0}#panel input[type=number]{width:100%;padding:.4rem .5rem;border:1px solid var(--rule)}
 #list hr{border:0;border-top:1px solid var(--rule);margin:.6rem .5rem}#list button.new{color:var(--mid);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em}.names{list-style:none;margin:0 0 .6rem;padding:0;max-height:20rem;overflow:auto}.names li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid var(--rule)}.names button{border:0;color:var(--mid)}.empty{padding:4rem 1rem;text-align:center}[data-shift]{cursor:move;touch-action:none}
-#picker{position:fixed;z-index:12;background:var(--paper);border:1px solid var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.16);max-height:17rem;overflow:auto;min-width:11rem;max-width:20rem;padding:.25rem 0}#picker [role=option]{padding:.3rem .7rem;cursor:pointer}#picker [aria-selected=true]{background:var(--desk)}#picker .g{padding:.4rem .7rem .1rem;font-size:12px;color:var(--mid);font-weight:600}#picker .add{border-top:1px solid var(--rule)}
-.ed .pick::after{content:'';position:absolute;right:4px;top:8px;border:5px solid transparent;border-top-color:#9a9a96;opacity:0;pointer-events:none}.ed [data-tr]:hover .pick::after,.ed .pick:focus::after{opacity:1}.grip{position:absolute;top:-4px;bottom:-4px;right:0;width:12px;cursor:col-resize;touch-action:none}.grip::after{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:2px solid #c9c9c4;opacity:0}.ed [data-tb]:hover .grip::after{opacity:1}
+.ttl{position:relative;width:fit-content;margin:0 auto}.ttools{position:absolute;left:100%;top:0;display:flex;padding-left:4px}.ttools button{border:0;background:none;padding:4px 5px;line-height:0;opacity:.75}.ttools button:hover{opacity:1;background:rgba(0,0,0,.07)}body:not(.has-table) [data-tpaste]{opacity:.35}
+.grip{position:absolute;top:-4px;bottom:-4px;right:0;width:12px;cursor:col-resize;touch-action:none}.grip::after{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:2px solid #c9c9c4;opacity:0}.ed [data-tb]:hover .grip::after{opacity:1}
 #v-map{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;min-width:0}#maptools,#mapitem{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.5rem .9rem}#maptools{border-bottom:1px solid var(--rule)}#mapitem{min-height:3.2rem}#mapitem .hint{margin:0}#mapitem label{display:flex;align-items:center;gap:.4rem}#mapitem input:not([type=checkbox]){width:13rem}#mapitem select,#maptools select,#mapsky select{width:auto}#maptools button{display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem}#maptools i{width:.9rem;height:.9rem;border:1px solid rgba(0,0,0,.25)}#maptools [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #mapbox{position:relative;min-height:0;min-width:0}#mapcanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px}#mapzoom{position:absolute;right:14px;bottom:14px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.16)}#mapzoom button{border-radius:0;margin-left:-1px;min-width:2.3rem}#mapsky{border-top:1px solid var(--rule);padding:.5rem 10px;overflow:hidden}#mapsky label{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem}#mapsky>div,#mapsky .pg{overflow:visible}
 #v-check{overflow:auto;padding:1.5rem clamp(1rem,4vw,3rem)}#checklist{max-width:68rem}#checklist h2:not(:first-child){margin-top:2.2rem}#checklist .what{margin:0 0 .7rem;max-width:44rem;color:var(--mid)}#checklist ul{list-style:none;padding:0;margin:0}#checklist li{display:grid;grid-template-columns:13rem 1fr;gap:1rem;padding:.45rem 0;border-bottom:1px solid var(--rule)}.link{border:0;padding:0;background:none;text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%}#checklist th,#checklist td{text-align:left;vertical-align:top;padding:.45rem .9rem .45rem 0;border-bottom:1px solid var(--rule)}#checklist th{font-weight:600}
@@ -55,15 +53,14 @@ dialog{border:1px solid var(--ink);padding:0;width:min(38rem,94vw);max-height:90
 html,body{height:100dvh;overflow:hidden}body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);padding-bottom:calc(3.1rem + env(safe-area-inset-bottom));font-size:16px}
 #bar{grid-row:1;flex-wrap:nowrap;gap:.35rem;padding:.4rem .5rem}#bar button{padding:.45rem .55rem;font-size:14px;min-height:40px}#bar .tog{display:none}#bookset{display:none}#bar #status{flex:1;min-width:0;padding:0;font-size:12.5px;line-height:1.25;text-align:center;white-space:normal}
 .tabs{position:fixed;z-index:14;inset:auto 0 0;margin:0;gap:0;background:var(--paper);border-top:1px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}#bar .tabs button{flex:1;min-height:3rem;border-bottom:0;border-top:3px solid transparent}#bar .tabs [aria-selected=true]{border-color:var(--ink)}[data-settings]{display:block}
-#v-pages,#v-map,#v-lists,#v-check{grid-row:3;min-height:0}#v-pages{display:block;position:relative}#stagebox{height:100%}#pages{padding:8px}.spread{margin-bottom:12px}
+#v-pages,#v-map,#v-check{grid-row:3;min-height:0}#v-pages{display:block;position:relative}#stagebox{height:100%}#pages{padding:8px}.spread{margin-bottom:12px}
 #panel{display:none;position:absolute;inset:0;border:0;background:var(--paper);z-index:5}body.panel-open #panel{display:block}#panel summary{padding:.8rem 0}
 #zoombox{right:10px;bottom:10px}#zoombox button{width:2.75rem;height:2.75rem}#zoombox select{width:7.2rem;font-size:14px}#zoombox #two{display:block;width:auto;padding:0 .7rem;font-size:14px}#zoombox #two[aria-pressed=true]{background:var(--ink);color:var(--paper)}.writing #zoombox{display:none}
 #side{width:min(21rem,88vw)}#side summary{padding:.7rem .5rem}#list button{min-height:44px;align-items:center}
-input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg button,.row button,.pic button,.names button,.chips button{min-height:40px}.seg.wrap{grid-template-columns:repeat(5,1fr)}
-#v-lists{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}#listnav{display:flex;border-right:0;border-bottom:1px solid var(--rule);padding:.4rem;gap:.3rem}#listnav button{flex:none;width:auto!important;min-height:44px}#listnav .new{margin:0}#items li{grid-template-columns:minmax(0,1fr) auto}#items small{display:none}#items button{min-height:44px}
+input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg button,.row button,.pic button,.names button{min-height:40px}.seg.wrap{grid-template-columns:repeat(5,1fr)}
 #maptools{flex-wrap:nowrap;overflow-x:auto;padding:.4rem .5rem}#maptools>*{flex:none}#maptools button,#mapzoom button,#mapitem button{min-height:44px}#mapitem{padding:.4rem .5rem;font-size:14px}#mapitem input:not([type=checkbox]){width:9.5rem}
 #v-check{padding:1rem}#checklist li{grid-template-columns:minmax(0,1fr);gap:.1rem}
-#writer{grid-row:2;border-bottom:1px solid var(--ink);padding:.45rem .5rem .5rem;background:var(--paper)}#writer>div:first-child{display:flex;gap:.35rem;align-items:center;margin-bottom:.4rem}#wwhere{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}#writer button{min-height:40px;padding:.4rem .7rem;font-size:14px}#wtext{display:block;resize:none;font-size:17px;line-height:1.45;max-height:30dvh}#wnames{display:flex;gap:.35rem;overflow-x:auto;padding-top:.4rem}#wnames button{flex:none;background:var(--fill)}
+#writer{grid-row:2;border-bottom:1px solid var(--ink);padding:.45rem .5rem .5rem;background:var(--paper)}#writer>div:first-child{display:flex;gap:.35rem;align-items:center;margin-bottom:.4rem}#wwhere{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}#writer button{min-height:40px;padding:.4rem .7rem;font-size:14px}#wtext{display:block;resize:none;font-size:17px;line-height:1.45;max-height:30dvh}
 .ed [data-k].now{box-shadow:0 0 0 5px #8fb4c9;background:rgba(255,255,255,.85)}.ed [data-shift]::after{content:'';position:absolute;inset:-24px}.grip{display:none}
 #notice{flex-direction:column;align-items:stretch;gap:.6rem;width:94vw;bottom:calc(3.8rem + env(safe-area-inset-bottom))}dialog{max-height:88dvh}}
 #icfind{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:2px;font-size:1rem}#icons h3{margin:1rem 0 .3rem}.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.7rem,1fr));gap:.3rem}.icgrid button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .2rem;border:1px solid transparent;background:none;min-width:0}.icgrid button:hover,.icgrid button:focus-visible{border-color:var(--ink)}.icgrid svg,.icgrid img{width:2rem;height:2rem;object-fit:contain}.icgrid svg:not(.own){fill:currentColor}.icgrid span{font-size:.75rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}#icons+.row{position:sticky;bottom:0;background:var(--paper);padding:.7rem 0 0}#icall{min-height:14rem;align-content:start}
@@ -71,15 +68,13 @@ input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg b
 .ed [data-quest] [data-img]{cursor:grab}.held,.held *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}.sorting [data-quest]{transition:transform .14s}.sorting .lifted{transition:none;position:relative;z-index:3;cursor:grabbing;opacity:.8}.sorting *{cursor:grabbing!important}@media(prefers-reduced-motion:reduce){.sorting [data-quest]{transition:none}}
 dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:wrap;gap:.6rem;padding-bottom:.6rem}dialog header h2{flex:1;min-width:0}
 /* dark mode. The pages and the map are turned round only on the screen, colour by colour, so nothing in them or in an export changes; photographs and scans are turned back */
-.dark #pages .pg,.dark #mapsky .pg,.dark #mapcanvas{filter:invert(.89) hue-rotate(180deg)}.dark #pages .pg img{filter:invert(1) hue-rotate(180deg)}.dark #list [aria-current],.dark #list summary.here,.dark #listnav [aria-current],.dark #panel .editing>summary,.dark #picker [aria-selected=true]{background:#383834!important}.dark #panel .editing>summary{box-shadow:-.9rem 0 0 #383834,.9rem 0 0 #383834}.dark dialog::backdrop{background:rgba(0,0,0,.6)}.dark dialog,.dark #notice,.dark #picker{border-color:#77766f}
+.dark #pages .pg,.dark #mapsky .pg,.dark #mapcanvas{filter:invert(.89) hue-rotate(180deg)}.dark #pages .pg img{filter:invert(1) hue-rotate(180deg)}.dark #list [aria-current],.dark #list summary.here,.dark #panel .editing>summary{background:#383834!important}.dark #panel .editing>summary{box-shadow:-.9rem 0 0 #383834,.9rem 0 0 #383834}.dark dialog::backdrop{background:rgba(0,0,0,.6)}.dark dialog,.dark #notice{border-color:#77766f}
 #side [data-dark]{display:none;margin:0 .7rem .7rem}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){#bar [data-dark]{display:none}#side [data-dark]{display:block;min-height:44px}}
 /* Alex's own reminder while writing a place's description: in the empty margin beside the frame, not in the page, so it takes no room and is in no export */
 .ed[data-kind=loc] [data-k=desc]:focus{position:relative}.ed[data-kind=loc] [data-k=desc]:focus::after{content:'interactive, powder keg, knife edge';position:absolute;top:50%;right:calc(100% + 9px);writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);font:400 17px/1.2 'RB Montserrat',sans-serif;letter-spacing:0;white-space:nowrap;color:#62625c;pointer-events:none;-webkit-user-select:none;user-select:none}
 #wnote{margin:.3rem .1rem 0;font-size:12.5px;line-height:1.3;color:var(--mid);text-align:right}
-
 .hits{margin:.6rem .5rem .2rem;font-weight:600}#list mark,.found{background:#f3e08c;color:#1d1d1b}.found{outline:4px solid #f3e08c}.copyrow{margin:.6rem 0}.saves{max-height:22rem}.saves li>span{min-width:0;overflow-wrap:anywhere}.vers button{flex:none}
-
 #panel label.roll{display:flex;align-items:center;gap:.4rem;margin-bottom:.25rem;width:fit-content;cursor:pointer}#panel label.roll input{width:auto;margin:0}
 </style>
 </head>
@@ -87,7 +82,7 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 <header id="bar">
 <button id="menu" type="button">Contents</button>
 <button id="bookset" type="button" title="Book settings">Rissen</button>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-view="pages" aria-selected="true">Pages</button><button type="button" role="tab" data-settings aria-selected="false">Settings</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button><button type="button" role="tab" data-view="lists" aria-selected="false">Lists</button><button type="button" role="tab" data-view="check" aria-selected="false">Check</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-view="pages" aria-selected="true">Pages</button><button type="button" role="tab" data-settings aria-selected="false">Settings</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button><button type="button" role="tab" data-view="check" aria-selected="false">Check</button></div>
 <button id="undo" type="button" disabled>Undo</button><button id="redo" type="button" disabled>Redo</button>
 <label class="tog pg-only"><input id="prompts" type="checkbox" checked> Prompts</label>
 <span class="gap"></span>
@@ -95,15 +90,13 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 <button id="status" type="button" title="Saving, opening and earlier versions"></button>
 <button id="export" class="main" type="button">Export</button>
 </header>
-<section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><p id="wnote" hidden>interactive, powder keg, knife edge</p><div id="wnames"></div></section>
+<section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><p id="wnote" hidden>interactive, powder keg, knife edge</p></section>
 <aside id="side" aria-label="Contents"><label><span class="vh">Find a name or any words</span><input id="filter" type="search" placeholder="Find names or words"></label><div id="list"></div><p id="total"></p><button type="button" data-dark>Dark mode</button></aside>
 <main id="v-pages"><div id="stagebox"><div id="pages"></div><div id="zoombox" role="group" aria-label="Zoom the pages"><button id="two" type="button" aria-pressed="false">Spread</button><button id="zout" type="button" aria-label="Zoom out">−</button><select id="zoom" aria-label="Zoom"><option value="fit">Fit width</option><option data-now hidden value=""></option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select><button id="zin" type="button" aria-label="Zoom in">+</button></div></div><aside id="panel" aria-label="Settings"></aside></main>
 <main id="v-map" hidden><div id="maptools" role="toolbar" aria-label="Map tools"></div><div id="mapitem"></div><div id="mapbox"><canvas id="mapcanvas" tabindex="0" aria-label="Map of Rissen. Arrow keys move what is chosen"></canvas><div id="mapzoom" role="group" aria-label="Zoom the map"><button type="button" data-mapzoom=".67" aria-label="Zoom out">−</button><button type="button" data-mapzoom="0">Fit</button><button type="button" data-mapzoom="1.5" aria-label="Zoom in">+</button></div></div><div id="mapsky"></div></main>
-<main id="v-lists" hidden><nav id="listnav" aria-label="Lists"></nav><div id="listbody"></div></main>
 <main id="v-check" hidden><div id="checklist"></div></main>
 <div id="notice" role="alert" hidden></div>
 <dialog id="dialog"></dialog>
-<div id="picker" role="listbox" aria-label="Choose from the list" hidden></div>
 <input id="file" type="file" hidden>
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
 /*! *****************************************************************************
@@ -206,11 +199,10 @@ const Book = {
   areaPage:(kind, a) => kind === 'gen' ? a + 1 : a ? 4 : 2,                       /* the page of an entry an area is on */
   tabs(l) { return l.areas.slice(0, l.pages || l.areas.length).flatMap((A, a) => A.tabs.slice(0, A.count).map((tab, t) => ({a, t, tab, die:tab.die, n:Book.size(tab), base:`areas.${a}.tabs.${t}.`}))); },
   tabName(l, {t, tab}) { return filled(tab.title) ? tab.title : filled(tab.heads[0]) && !t ? tab.heads[0] : `${t ? 'Second' : 'First'} table, ${tab.die}`; },
-  setup:tab => Object.fromEntries(['title', 'die', 'cols', 'heads', 'lists', 'w'].map(k => [k, clone(tab[k] ?? null)]).concat([['roll', tab.roll === false ? false : '']])),
-  /* every cell that shows on a page, with the lists its column draws on */
-  cells(l) { return Book.tabs(l).flatMap(({a, t, tab, n, base}) => Array.from({length:n}, (_, i) => Array.from({length:tab.cols}, (_, c) => ({a, t, r:i, c, k:`${base}rows.${i}.${c}`, v:tab.rows[i][c], head:tab.heads[c], lists:tab.lists[c]}))).flat()); },
+  setup:tab => Object.fromEntries(['title', 'die', 'cols', 'heads', 'w'].map(k => [k, clone(tab[k] ?? null)]).concat([['roll', tab.roll === false ? false : '']])),
+  /* every cell that shows on a page */
+  cells(l) { return Book.tabs(l).flatMap(({a, t, tab, n, base}) => Array.from({length:n}, (_, i) => Array.from({length:tab.cols}, (_, c) => ({a, t, r:i, c, k:`${base}rows.${i}.${c}`, v:tab.rows[i][c], head:tab.heads[c]}))).flat()); },
   tabAt(l, k) { const m = /^areas\.(\d)\.tabs\.(\d)\.rows\.(\d+)\.(\d)$/.exec(k); if (!m) return null; return Book.tabs(l).find(t => t.a === +m[1] && t.t === +m[2] && +m[3] < t.n) || null; },
-  listsFor(l, k) { const t = Book.tabAt(l, k); return t ? t.tab.lists[+k.split('.')[6]].map(id => BOOK.lists.find(x => x.id === id)).filter(Boolean) : []; },
   /* bring a saved or imported book up to the shape this version expects, without losing anything it holds */
   /* the feeling scales sit on one of five steps: 0 at the left, .25, .5, .75, 1 at the right */
   step:v => Math.round(Math.max(0, Math.min(1, +v)) * 4) / 4,
@@ -222,13 +214,12 @@ const Book = {
     const rows = (a, n, k) => Array.from({length:n}, (_, i) => row(a && a[i], k));
     b.format = 'rissen-book'; b.version = 3; b.title = str(b.title) || 'Rissen'; b.startPage = +b.startPage || S.startPage;
     b.senseNames = row(b.senseNames || S.senseNames, 5); b.senseIcons = row(b.senseIcons, 5); b.placeFields = row(b.placeFields || S.placeFields, 5);
-    b.lists = (Array.isArray(b.lists) ? b.lists : [{id:'factions', name:'Factions'}, {id:'npcs', name:'NPCs'}]).map(x => ({id:str(x.id) || slug(x.name), name:str(x.name), items:(x.items || []).map(str).filter(filled)}));
-    const known = new Set(b.lists.map(x => x.id));
+    delete b.lists;                                                   /* V02 to V52 had lists to pick from; a table's own go below, where it is made afresh */
     /* the table areas of one page or another, whatever version they come from */
     const areas = (src, n, die = 'd6', count = 2) => Array.from({length:n}, (_, a) => { const A = (src || [])[a] || {}; return {...(['top', 'middle', 'bottom'].includes(A.at) ? {at:A.at} : {}), count:[1, 2].includes(+A.count) ? +A.count : count, tabs:[0, 1].map(i => {
       const t = (A.tabs || [])[i] || {}, w = Array.isArray(t.w) && t.w.length === (+t.cols || 3) && t.w.every(v => v > 0) ? t.w.map(Number) : null;
       if (t.die === 'd6>d6') t.die = +t.groups === 2 ? 'd12' : 'd20';                                                       /* V05's d6 to d6 */
-      return {...(t.roll === false ? {roll:false} : {}), title:str(t.title), die:DICE.includes(t.die) ? t.die : die, cols:Math.max(1, Math.min(4, Math.round(+t.cols) || 3)), heads:row(t.heads, 4), lists:[0, 1, 2, 3].map(j => ((t.lists || [])[j] || []).filter(x => known.has(x))), w, rows:rows(t.rows, 20, 4)}; })}; });
+      return {...(t.roll === false ? {roll:false} : {}), title:str(t.title), die:DICE.includes(t.die) ? t.die : die, cols:Math.max(1, Math.min(4, Math.round(+t.cols) || 3)), heads:row(t.heads, 4), w, rows:rows(t.rows, 20, 4)}; })}; });
     const items = a => (Array.isArray(a) ? a : []).map(x => ({id:str(x.id), name:str(x.name), desc:str(x.desc), art:str(x.art)}));
     const shared = l => {                                               /* what places and factions have in common */
       for (const k of ['name', 'suffix', 'tagline', 'status', 'desc', 'mapArt', 'splash', 'notes']) l[k] = str(l[k]); l.titleWhite = !!l.titleWhite;
@@ -1252,20 +1243,22 @@ function Page(ix, entry, n, o = {}) {
   /* ---------- the table areas: one or two tables of any die, 1 to 4 columns, V20's look on each page. Ruled on the fourth page and in the generators ---------- */
   const WIDTHS = [{1:[312.5], 2:[176, 136.5], 3:[109, 91.5, 112], 4:[84, 76, 76, 76.5]}, {1:[318], 2:[222, 96], 3:[199, 62, 57], 4:[132, 62, 62, 62]}];
   /* without its roll a table loses the numbers; a hairline that takes no height tells its rows apart */
-  function table({a, t, tab, n, base}, rowsHere) {
+  const tools = (a, t) => edit ? `<div class="ttools"><button type="button" tabindex="-1" data-tcopy="${a}.${t}" title="Copy this table" aria-label="Copy this table">${strokeIcon('<path d="M3.4 3.4H9V9H3.4Z"/><path d="M6.6 3.2V1H1V6.6H3.2"/>', 10, SOFT, .8)}</button><button type="button" tabindex="-1" data-tpaste="${a}.${t}" title="Paste the copied table here" aria-label="Paste the copied table here">${strokeIcon('<path d="M3.4 1.9H1.7V9.3H8.3V1.9H6.6"/><path d="M3.4 1H6.6V2.9H3.4Z"/><path d="M3.4 5H6.6M3.4 7H6.6"/>', 10, SOFT, .8)}</button></div>` : '';
+  function table({a, t, tab, n, base}, rowsHere, bare) {
     const num = tab.roll !== false, ruled = a === 1 || kind === 'gen', full = rowsHere > 12, numW = !num ? 0 : ruled ? 16 : 21.5, gap = ruled ? 4 : 6, hs = ruled ? 'col' : 'lochead', pad = full ? (ruled ? 1.125 : 0) : ruled ? 3 : 2, headPad = ruled ? 4 : 3;
     const raw = tab.w || (kind === 'gen' ? Array(tab.cols).fill(1) : WIDTHS[a][tab.cols]), k = (TW - numW) / raw.reduce((x, y) => x + y, 0), W = [numW, ...raw.map(v => v * k)], cols = [...Array(tab.cols).keys()];
     const c = (i, inner) => `<div data-tc style="width:${(W[i] / TW * 100).toFixed(4)}%;box-sizing:border-box;flex:none;position:relative;padding-right:${px(i === W.length - 1 ? 0 : gap)}">${inner}</div>`;
     const grip = j => edit && j < tab.cols - 1 ? `<div class="grip" data-grip="${a}.${t}.${j}" title="Drag to change the column widths. Double-click to put them back"></div>` : '';
-    let h = `<div data-tr="head" style="display:flex;padding-bottom:${px(headPad)}">` + (num ? c(0, '') : '') + cols.map(j => c(j + 1, F(`${base}heads.${j}`, hs, `Column ${j + 1}`, 'white-space:nowrap;') + grip(j))).join('') + '</div>';
+    let h = `<div data-tr="head" style="display:flex;padding-bottom:${px(headPad)}">` + (num ? c(0, '') : '') + cols.map(j => c(j + 1, F(`${base}heads.${j}`, hs, `Column ${j + 1}`, 'white-space:nowrap;') + grip(j) + (bare && j === tab.cols - 1 ? tools(a, t) : ''))).join('') + '</div>';
     for (let i = 0; i < n; i++) h += `<div data-tr="${i + 1}" style="display:flex;padding:${px(pad)} 0;${ruled && i < n - 1 ? `border-bottom:${px(.25)} solid ${RULE};` : !num && i < n - 1 ? `border-bottom:0 solid ${RULE};position:relative;` : ''}">` + (!num && !ruled && i < n - 1 ? `<i data-ln style="position:absolute;left:0;right:0;bottom:0;border-top:${px(.25)} solid ${RULE}"></i>` : '') + (num ? c(0, `<div class="s-locnum" data-s="locnum" style="white-space:nowrap">${i + 1}.</div>`) : '') +
-      cols.map(j => c(j + 1, F(`${base}rows.${i}.${j}`, 'loc', i ? '·' : (tab.heads[j] || `Column ${j + 1}`), ruled && j === 0 ? 'text-wrap:balance;' : '', tab.lists[j].length ? 'pick' : ''))).join('') + '</div>';
+      cols.map(j => c(j + 1, F(`${base}rows.${i}.${j}`, 'loc', i ? '·' : (tab.heads[j] || `Column ${j + 1}`), ruled && j === 0 ? 'text-wrap:balance;' : ''))).join('') + '</div>';
     return `<div data-tb="${esc(Book.tabName(L, {t, tab}))}" data-rules="${ruled || !num ? 1 : 0}">${h}</div>`;
   }
   const areaTables = a => { const T = Book.tabs(L).filter(x => x.a === a), all = T.reduce((s, x) => s + x.n, 0), big = T.length === 1 && T[0].n > 12;
     return T.map(x => {
       if (!edit && !big && !filled(x.tab.title) && !x.tab.rows.slice(0, x.n).some(r => r.slice(0, x.tab.cols).some(filled))) return '';
-      return (filled(x.tab.title) || (edit && !big) ? `<div data-fr="Table title ${x.t + 1}" style="margin-bottom:${px(5)}">${F(x.base + 'title', 'head', x.t ? 'Second table title' : 'Table title')}</div>` : '') + table(x, all);
+      const titled = filled(x.tab.title) || (edit && !big), title = titled && F(x.base + 'title', 'head', x.t ? 'Second table title' : 'Table title');
+      return (titled ? `<div data-fr="Table title ${x.t + 1}" style="margin-bottom:${px(5)}">${edit ? `<div class="ttl">${title}${tools(x.a, x.t)}</div>` : title}</div>` : '') + table(x, all, !titled);
     }); };
   const stack = a => areaTables(a).filter(Boolean).map((x, i) => i ? `<div style="margin-top:${px(20)}">${x}</div>` : x).join('');
   function senses() {
@@ -1898,7 +1891,6 @@ const MD = (() => {
       H('Headquarters', 'rooms') + tbl(['No.', ...Object.values(ROOM)], l.places.map((r, k) => [String(k + 1), r[0], r[3], r[4]])) + '\n' + ways(l, ix) + H('Working notes', 'notes') + l.notes + '\n\n' + H(l.itemsTitle, 'items') + items(l); };
   const generator = e => front(e, [['id', e.id], ['kind', 'generator'], ['name', e.obj.name], ['status', e.obj.status]]) + Array.from({length:e.obj.pages}, (_, a) => tables(e.obj, a, 'gen')).join('') + H('Working notes', 'notes') + e.obj.notes + '\n';
   const entries = e => front(e, [['id', e.id], ['kind', 'entries'], ['title', e.obj.title]]) + items(e.obj);
-  const lists = () => '---\nid: "#lists"\nkind: "lists"\n---\n\n# Lists\n\n' + BOOK.lists.map(x => H(x.name, 'list') + x.items.map(i => '- ' + i.replace(/\n/g, ' ')).join('\n') + '\n').join('\n');
   function loc(e, ix) {
     const l = e.obj;
     let s = front(e, [['id', l.id], ['kind', 'place'], ['name', l.name], ['title', l.title], ['suffix', l.suffix], ['region', e.region.name], ['code', l.code], ['contents_bar_name', l.nav], ['status', l.status], ['one_line', l.oneLine]], `\nfeeling_pleasant_to_grim: ${l.scales[0].toFixed(2)}\nfeeling_busy_to_empty: ${l.scales[1].toFixed(2)}`);
@@ -1926,7 +1918,7 @@ const MD = (() => {
     BOOK.factions.forEach((f, i) => { const k = `factions/${String(i + 1).padStart(2, '0')}-${slug(f.name || 'faction')}.md`; out[k] = faction(ix.byId[f.id], ix); all += `- [${ix.byId[f.id].name}](${k})\n`; });
     BOOK.generators.forEach((g, i) => { const k = `generators/${String(i + 1).padStart(2, '0')}-${slug(g.name || 'generator')}.md`; out[k] = generator(ix.byId[g.id]); all += `- [${ix.byId[g.id].name}](${k})\n`; });
     for (const k of ['fauna', 'flora']) if (BOOK[k].items.length) { out[k + '.md'] = entries(ix.byId[k]); all += `- [${BACK[k].name}](${k}.md)\n`; }
-    out['lists.md'] = lists(); out['README.md'] = all + '- [Lists](lists.md)\n'; return out;
+    out['README.md'] = all; return out;
   }
   /* read a file back: returns [{id, set:{path:value}}] for whatever the file names */
   function parse(text) {
@@ -1934,7 +1926,7 @@ const MD = (() => {
     const fm = /^---\n([\s\S]*?)\n---\n/.exec(text); if (!fm) return null;
     const meta = {}; for (const ln of fm[1].split('\n')) { const m = /^([\w]+):\s*(.*)$/.exec(ln); if (m) { let v = m[2].trim(); if (/^".*"$/.test(v)) { try { v = JSON.parse(v); } catch (e) { v = v.slice(1, -1); } } else v = v.replace(/^'(.*)'$/, '$1'); meta[m[1]] = v; } }
     if (!meta.id) return null;
-    if (meta.kind === 'lists') { const p = text.slice(fm[0].length).split(/^#{1,6} (.*?)[ \t]*<\!-- list -->[ \t]*$/m), set = {}; for (let i = 1; i < p.length; i += 2) set[p[i].trim()] = p[i + 1].split('\n').map(x => (/^\s*[-*+]\s+(.*)$/.exec(x) || [])[1]).filter(filled).map(x => x.trim()); return [{id:'#lists', set}]; }
+    if (meta.kind === 'lists') return [];                                /* from V02 to V52 */
     const set = {}, secs = {}, heads = {};
     const parts = text.slice(fm[0].length).split(/^#{1,6} (.*?)[ \t]*<\!-- ([^>]*?) -->[ \t]*$/m);
     for (let i = 1; i < parts.length; i += 3) { secs[parts[i + 1].trim()] = parts[i + 2].trim(); heads[parts[i + 1].trim()] = parts[i].trim(); }
@@ -1974,16 +1966,12 @@ const Sheet = (() => {
     const ix = Book.index(), locs = ix.list.filter(e => e.kind === 'loc'), S = BOOK.senseNames, F = BOOK.placeFields, tabs = ix.list.filter(e => e.obj.areas).flatMap(e => Book.tabs(e.obj).map(x => ({...x, e}))), fac = ix.list.filter(e => e.kind === 'faction'), gens = ix.list.filter(e => e.kind === 'gen');
     const goalHead = [1, 2, 3, 4, 5, 6].flatMap(i => [`Quest ${i} verb`, `Quest ${i} object`]), goals = l => [...l.quests.flatMap((q, i) => i < l.questCount ? q.slice(0, 2) : ['', '']), l.questCount], exits = l => DIRS.map(d => (ix.byId[l.exits[d]] || {}).name || '');
     const entry = k => ({name:BACK[k].name, widths:[26, 30, 90], head:['ID', 'Name', 'Description'], rows:Book.sorted(BOOK[k].items).map(([x]) => [x.id, x.name, x.desc])});
-    /* columns tied to a list get a real drop-down in the spreadsheet. One list reads straight from the Lists sheet, so new entries there turn up; a mix of lists has its own hidden column */
-    const mixes = [], picks = T => { const out = new Map(); let r = 2; for (const x of T) { for (let j = 0; j < x.tab.cols; j++) { const L = x.tab.lists[j]; if (L.length) { const k = L.join('|'); if (!out.has(k)) out.set(k, []); out.get(k).push([10 + 2 * j, r, r + x.n - 1]); } } r += x.n; } return [...out].map(([k, at]) => { const ids = k.split('|'); let f; if (ids.length === 1) { const c = colName(BOOK.lists.findIndex(l => l.id === ids[0])); f = `Lists!$${c}$2:$${c}$${Math.max(500, (BOOK.lists.find(l => l.id === ids[0]) || {items:[]}).items.length + 100)}`; } else { let i = mixes.indexOf(k); if (i < 0) i = mixes.push(k) - 1; const c = colName(i); f = `Mixes!$${c}$2:$${c}$${mixItems(k).length + 1}`; } return {f, at}; }); };
-    const mixItems = k => { const a = [...new Set(k.split('|').flatMap(id => (BOOK.lists.find(l => l.id === id) || {items:[]}).items))]; return a.length ? a : ['']; };
-    const across = cols => Array.from({length:Math.max(0, ...cols.map(c => c.length))}, (_, i) => cols.map(c => c[i] ?? ''));
     return [
       {name:'Places', widths:[20, 18, 7, 24, 22, 16, 18, 10, 40, 30, 70, ...Array(5).fill(34), ...Array(12).fill(14), 12, 10, 10, ...Array(3).fill(34), ...DIRS.map(() => 18), 60],
         head:['ID', 'Region', 'Page', 'Name', 'Title', 'Suffix', 'Contents bar name', 'Status', 'One line', 'Tagline', 'Description', ...S, ...goalHead, 'Quest types', 'Pleasant to grim', 'Busy to empty', 'Cry 1', 'Cry 2', 'Cry 3', ...DIRS.map(d => 'Exit ' + d), 'Working notes'],
         rows:locs.map(e => { const l = e.obj; return [l.id, e.region.name, e.page, l.name, l.title, l.suffix, l.nav, l.status, l.oneLine, l.tagline, l.desc, ...l.senses, ...goals(l), l.scales[0], l.scales[1], ...l.cries, ...exits(l), l.notes]; })},
       {name:'Tables', widths:[20, 18, 22, 7, 7, 26, 7, 9, 6, ...Array(4).fill([18, 30]).flat()], head:['ID', 'Region', 'Place', 'Page', 'Table', 'Table title', 'Die', 'Columns', 'Roll', ...[1, 2, 3, 4].flatMap(i => [`Column ${i} heading`, `Column ${i}`])],
-        rows:tabs.flatMap(({e, a, t, tab, n}) => tab.rows.slice(0, n).map((r, k) => [e.id, e.region.name, e.name, Book.areaPage(e.kind, a), t + 1, tab.title, tab.die, tab.cols, k + 1, ...r.flatMap((v, j) => j < tab.cols ? [tab.heads[j], v] : ['', ''])])), picks:picks(tabs)},
+        rows:tabs.flatMap(({e, a, t, tab, n}) => tab.rows.slice(0, n).map((r, k) => [e.id, e.region.name, e.name, Book.areaPage(e.kind, a), t + 1, tab.title, tab.die, tab.cols, k + 1, ...r.flatMap((v, j) => j < tab.cols ? [tab.heads[j], v] : ['', ''])]))},
       {name:'Map places', widths:[20, 18, 22, 6, 26, 26, 26, 26, 56], head:['ID', 'Region', 'Place', 'No.', ...F], rows:locs.flatMap(e => e.obj.places.map((r, k) => [e.id, e.region.name, e.name, k + 1, ...r]))},
       {name:'Regions', widths:[22, 24, 22, 20, 7, 90], head:['ID', 'Name', 'Title', 'Contents bar name', 'Page', 'Introduction'], rows:BOOK.regions.map(r => [r.id, r.name, r.short, r.nav, ix.byId[r.id].page, r.intro])},
       {name:'Factions', widths:[20, 7, 24, 18, 10, 40, 70, ...Array(12).fill(14), 12, 20, ...DIRS.map(() => 18), 60], head:['ID', 'Page', 'Name', 'Suffix', 'Status', 'Tagline', 'Description', ...goalHead, 'Quest types', 'Items title', ...DIRS.map(d => 'Exit ' + d), 'Working notes'], rows:fac.map(({page, obj:l}) => [l.id, page, l.name, l.suffix, l.status, l.tagline, l.desc, ...goals(l), l.itemsTitle, ...exits(l), l.notes])},
@@ -1992,20 +1980,19 @@ const Sheet = (() => {
       {name:'Items', widths:[26, 24, 30, 90], head:['ID', 'Faction', 'Name', 'Description'], rows:fac.flatMap(e => Book.sorted(e.obj.items).map(([x]) => [x.id, e.name, x.name, x.desc]))},
       entry('fauna'), entry('flora'),
       {name:'Generators', widths:[24, 7, 30, 10, 7, 60], head:['ID', 'Page', 'Name', 'Status', 'Pages', 'Working notes'], rows:gens.map(({page, obj:g}) => [g.id, page, g.name, g.status, g.pages, g.notes])},
-      ...(BOOK.lists.length ? [{name:'Lists', widths:BOOK.lists.map(() => 30), head:BOOK.lists.map(l => l.name), rows:across(BOOK.lists.map(l => l.items))}] : []),
-    ].concat(mixes.length ? [{name:'Mixes', hidden:true, widths:mixes.map(() => 30), head:mixes.map(k => k.split('|').map(id => (BOOK.lists.find(l => l.id === id) || {}).name).join(' + ')), rows:across(mixes.map(mixItems))}] : []);
+    ];
   }
   function write() {
     const SH = sheets(), N = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', f = {}, e = s => fflate.strToU8(s);
     f['[Content_Types].xml'] = e(H + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${SH.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
     f['_rels/.rels'] = e(H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
-    f['xl/workbook.xml'] = e(H + `<workbook ${N} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${SH.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}"${s.hidden ? ' state="hidden"' : ''} r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames>${SH.map((s, i) => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${s.name}'!$A$1:$${colName(s.head.length - 1)}$${s.rows.length + 1}</definedName>`).join('')}</definedNames></workbook>`);
+    f['xl/workbook.xml'] = e(H + `<workbook ${N} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${SH.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames>${SH.map((s, i) => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${s.name}'!$A$1:$${colName(s.head.length - 1)}$${s.rows.length + 1}</definedName>`).join('')}</definedNames></workbook>`);
     f['xl/_rels/workbook.xml.rels'] = e(H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${SH.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${SH.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
     f['xl/styles.xml'] = e(H + `<styleSheet ${N}><fonts count="3"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><sz val="11"/><color rgb="FF82827F"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6E6E2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
     SH.forEach((s, i) => {
       const cell = (v, r, c, st) => { if (v === '' || v == null) return ''; const ref = colName(c) + r; return typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
       const rows = [s.head, ...s.rows].map((r, k) => `<row r="${k + 1}">${r.map((v, c) => cell(v, k + 1, c, k ? (c || s.head[0] !== 'ID' ? 0 : 2) : 1)).join('')}</row>`).join('');
-      f[`xl/worksheets/sheet${i + 1}.xml`] = e(H + `<worksheet ${N}><dimension ref="A1:${colName(s.head.length - 1)}${s.rows.length + 1}"/><sheetViews><sheetView workbookViewId="0"${i ? '' : ' tabSelected="1"'}><pane xSplit="${s.name === 'Places' ? 4 : 0}" ySplit="1" topLeftCell="${s.name === 'Places' ? 'E2' : 'A2'}" activePane="${s.name === 'Places' ? 'bottomRight' : 'bottomLeft'}" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${s.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData><autoFilter ref="A1:${colName(s.head.length - 1)}${s.rows.length + 1}"/>${s.picks && s.picks.length ? `<dataValidations count="${s.picks.length}">${s.picks.map(p => `<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="0" sqref="${p.at.map(([c, a, b]) => `${colName(c)}${a}:${colName(c)}${b}`).join(' ')}"><formula1>${p.f}</formula1></dataValidation>`).join('')}</dataValidations>` : ''}</worksheet>`.replace('xSplit="0" ', ''));
+      f[`xl/worksheets/sheet${i + 1}.xml`] = e(H + `<worksheet ${N}><dimension ref="A1:${colName(s.head.length - 1)}${s.rows.length + 1}"/><sheetViews><sheetView workbookViewId="0"${i ? '' : ' tabSelected="1"'}><pane xSplit="${s.name === 'Places' ? 4 : 0}" ySplit="1" topLeftCell="${s.name === 'Places' ? 'E2' : 'A2'}" activePane="${s.name === 'Places' ? 'bottomRight' : 'bottomLeft'}" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${s.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData><autoFilter ref="A1:${colName(s.head.length - 1)}${s.rows.length + 1}"/></worksheet>`.replace('xSplit="0" ', ''));
     });
     return fflate.zipSync(f, {level:6});
   }
@@ -2053,7 +2040,6 @@ const Sheet = (() => {
     each('Tables', (id, g) => { const die = String(g('Die') || '').trim(), i = +g(g('Row') !== undefined ? 'Row' : 'Roll') - 1, t = +g('Table') - 1, pg = +g('Page'), a = (ix.byId[id] || {}).kind === 'gen' ? pg - 1 : pg === 4 ? 1 : 0; if (DICE.includes(die) && t in [0, 1] && a >= 0 && a < 4 && i >= 0 && i < +die.slice(1)) tableRow(id, g, a, t, die, i); });
     /* spreadsheets from V01 to V04 */
     for (const [die, n, page] of [['d6', 6, 2], ['d20', 20, 4]]) each(die + ' tables', (id, g) => { const t = die === 'd6' ? (+g('Table') || 1) - 1 : 0, i = +g(die) - 1; if (t in [0, 1] && i >= 0 && i < n) tableRow(id, g, (+g('Page') || page) === 4 ? 1 : 0, t, die, i); });
-    if (wb.Lists) wb.Lists.head.forEach((h, i) => { if (h) put('#lists', h, wb.Lists.rows.map(r => String(r[i] ?? '').trim()).filter(Boolean)); });
     each('Map places', (id, g, at, head) => { const k = head.indexOf('No.'), n = +at(k) - 1; if (k >= 0 && n >= 0 && n < 10) for (let j = 0; j < 5; j++) put(id, `places.${n}.${j}`, at(k + 1 + j) ?? ''); });
     each('Regions', (id, g) => { for (const [h, k] of [['Name', 'name'], ['Title', 'short'], ['Contents bar name', 'nav'], ['Introduction', 'intro']]) if (g(h) !== undefined) put(id, k, g(h)); });
     return [...by].map(([id, set]) => ({id, set}));
@@ -2219,7 +2205,7 @@ function merge3(b, m, t, key, pick = (p, b, m) => m, path = '') {
   const same = (x, y) => canon(x) === canon(y), at = k => path ? path + '.' + k : String(k); if (same(m, b) || same(m, t)) return t; if (same(t, b)) return m;
   if (Array.isArray(m) && Array.isArray(t)) {
     const B = Array.isArray(b) ? b : [];
-    if (['regions', 'locs', 'lists', 'items', 'marks', 'lines', 'spots', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x, undefined, pick, at(m.indexOf(mine)))); else if (was === undefined) out.push(x); } for (const x of m) if (has(t, x) === undefined && has(B, x) === undefined) out.push(x); return out; }
+    if (['regions', 'locs', 'items', 'marks', 'lines', 'spots', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x, undefined, pick, at(m.indexOf(mine)))); else if (was === undefined) out.push(x); } for (const x of m) if (has(t, x) === undefined && has(B, x) === undefined) out.push(x); return out; }
     return m.length === t.length ? m.map((x, i) => merge3(B[i], x, t[i], undefined, pick, at(i))) : pick(path, b, m, t);
   }
   const plain = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -2300,7 +2286,7 @@ const Online = {
     if (got.length) {
       if (Online.first && App.rev > 1) await App.version('before opening the online book');
       const was = BOOK; BOOK = Book.normalize(clone(whole)); App.rebase(was); App.dirty = true; App.save();
-      const shown = App.ix.byId[App.cur]; App.ix = Book.index(); if (App.view === 'lists') App.lists(); else if (App.view === 'map') App.map(); else if (got.includes(ROOT) || got.includes(App.cur) || !shown || shown.kind === 'region') App.refresh(); else App.list(); App.buttons();
+      const shown = App.ix.byId[App.cur]; App.ix = Book.index(); if (App.view === 'map') App.map(); else if (got.includes(ROOT) || got.includes(App.cur) || !shown || shown.kind === 'region') App.refresh(); else App.list(); App.buttons();
     }
     Online.base = {...S}; Online.first = null; await Online.keep();
   },
@@ -2399,7 +2385,7 @@ const Merge = {
   slider:(p, v) => { const e = p.endsWith('1') ? ['crowd', 'tumbleweed'] : ['smile', 'skull']; return v <= 0 ? `At the ${e[0]}` : v >= 1 ? `At the ${e[1]}` : v === .5 ? 'In the middle' : `Nearer the ${e[v > .5 ? 1 : 0]}`; },
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
-    const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', lists:'Lists', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators'}[top] || 'Settings';
+    const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators'}[top] || 'Settings';
     const known = {notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
     const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
   },
@@ -2442,7 +2428,7 @@ const Merge = {
     for (const i of await DB.images()) if (!IMAGES.has(i.id)) Images.add(i);
     const rev = await DB.get('rev') || 0, at = await DB.get('at'), theirs = Book.normalize(await DB.get('book')), mine = clone(BOOK), had = App.had || theirs, use = (book, save) => {
       App.rev = rev; App.had = clone(theirs); App.blocked = false; Writer.close(); BOOK = Book.normalize(clone(book)); App.undo = []; App.redo = []; App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
-      if (App.view === 'lists') App.lists(); else if (App.view === 'map') App.map(); else if (App.view === 'check') App.check(); else App.refresh(); App.list(); App.buttons(); $('#notice').hidden = true; if (save) App.changed(); else { App.dirty = false; App.status(); if (Online.todo) Online.changed(); }
+      if (App.view === 'map') App.map(); else if (App.view === 'check') App.check(); else App.refresh(); App.list(); App.buttons(); $('#notice').hidden = true; if (save) App.changed(); else { App.dirty = false; App.status(); if (Online.todo) Online.changed(); }
     };
     /* nothing of this window's own is at stake: carry on from the other's book without a word */
     const c = canon(theirs); if (canon(mine) === c || canon(mine) === canon(had)) return use(theirs, false);
@@ -2468,13 +2454,13 @@ const History = {
   /* what a book from before has that this one does not, and the choice of bringing back all of it or one page */
   look(book, when, back) {
     const now = splitBook(BOOK), old = splitBook(book), sides = [now, old], ids = [...new Set([...Object.keys(old), ...Object.keys(now)])].filter(k => canon(old[k]) !== canon(now[k])), l = Merge.list(now, old, sides, new Set()), w = Merge.whole(now, old), one = ids.filter(k => old[k] && (now[k] || BOOK.factions.concat(BOOK.generators).every(x => x.id !== k)));
-    dialog(`The book on ${when}`, ids.length ? `<p>Going back would change this: what is there now is crossed out, what was there then is in bold.</p>${w.html}${l.html}<div class="row end"><button type="button" class="main" data-h="all">Go back to this whole book</button></div><h3>Or bring back one page only</h3><div class="row"><select id="hone" aria-label="Page">${one.map(k => `<option value="${esc(k)}">${esc(k === ROOT ? 'Map, lists and book settings' : Merge.place(k, [old]))}</option>`).join('')}</select><button type="button" data-h="one">Bring back this page</button></div><p class="hint">The book as it is now is kept under Earlier versions first, so you can come forward again.</p><div class="row"><button type="button" data-h="copy">Download this version</button><button type="button" data-h="back">Back to the list</button></div>` : '<p>It is the same as the book you have open.</p><div class="row"><button type="button" data-h="back">Back to the list</button></div>', d => {
+    dialog(`The book on ${when}`, ids.length ? `<p>Going back would change this: what is there now is crossed out, what was there then is in bold.</p>${w.html}${l.html}<div class="row end"><button type="button" class="main" data-h="all">Go back to this whole book</button></div><h3>Or bring back one page only</h3><div class="row"><select id="hone" aria-label="Page">${one.map(k => `<option value="${esc(k)}">${esc(k === ROOT ? 'Map and book settings' : Merge.place(k, [old]))}</option>`).join('')}</select><button type="button" data-h="one">Bring back this page</button></div><p class="hint">The book as it is now is kept under Earlier versions first, so you can come forward again.</p><div class="row"><button type="button" data-h="copy">Download this version</button><button type="button" data-h="back">Back to the list</button></div>` : '<p>It is the same as the book you have open.</p><div class="row"><button type="button" data-h="back">Back to the list</button></div>', d => {
       d.oninput = null; d.onclick = async e => {
         const b = e.target.closest('[data-h]'); if (!b) return; const h = b.dataset.h; if (h === 'back') return back(); if (h === 'copy') return Online.copy(book); b.disabled = true; await App.version('before going back');
         if (h === 'all') { loadBook(clone(book)); return notice(`The book is as it was on ${when}.`); }
         const k = $('#hone', d).value, part = clone(old[k]), at = App.path(k), kind = book.factions.some(x => x.id === k) ? 'factions' : 'generators';
         App.edit(k === ROOT ? Object.keys(part).filter(q => !['regions', ...JOINS].includes(q)).map(q => [q, part[q]]) : at ? [[at, part]] : [[kind, [...clone(BOOK[kind]), part]]]); d.close(); App.ix = Book.index();
-        const name = k === ROOT ? 'The map, lists and book settings are' : Merge.place(k, [old]) + ' is'; if (App.ix.byId[k]) App.go(k); else App.refresh(); if (App.view === 'map') App.map(); if (App.view === 'lists') App.lists(); notice(`${name} as on ${when}. Nothing else changed.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
+        const name = k === ROOT ? 'The map and book settings are' : Merge.place(k, [old]) + ' is'; if (App.ix.byId[k]) App.go(k); else App.refresh(); if (App.view === 'map') App.map(); notice(`${name} as on ${when}. Nothing else changed.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
       };
     });
   },
@@ -2518,7 +2504,7 @@ const App = {
   step(from, to, k) {
     const h = App[from].pop(); if (!h) return; App[to].push(h); h.typing = false;
     (k === 1 ? [...h.ch].reverse() : h.ch).forEach(c => Book.set(BOOK, c[0], clone(c[k] ?? '')));
-    App.changed(); App.ix = Book.index(); if (App.ix.byId[h.id]) App.cur = h.id; App.refresh(); if (App.view === 'lists') App.lists(); if (App.view === 'map') App.map();
+    App.changed(); App.ix = Book.index(); if (App.ix.byId[h.id]) App.cur = h.id; App.refresh(); if (App.view === 'map') App.map();
     const base = App.path(App.cur) + '.', p = h.ch[0][0]; if (p.startsWith(base)) { const f = $(`#pages [data-k="${p.slice(base.length)}"]`); if (f) { f.focus({preventScroll:true}); f.scrollIntoView({block:'nearest'}); caretEnd(f); } }
   },
   /* words have come in from another device: what can still be undone stays, what they changed cannot be. Both books are stepped back together and compared */
@@ -2567,7 +2553,7 @@ const App = {
   toPart(a) { const P = $('#pages'), S = $$('#pages .sheet'); if (!a || !S.length) { P.scrollTop = 0; return; } const r = S[Math.min(a.i, S.length - 1)].getBoundingClientRect(); P.scrollTop += r.top - P.getBoundingClientRect().top + a.y * r.height; P.scrollLeft = a.x; },
   go(id) { if (!App.ix.byId[id]) return; Writer.close(); const was = App.ix.byId[App.cur], part = App.view === 'pages' && was && was.kind === App.ix.byId[id].kind ? App.part() : null; App.cur = id; try { localStorage.setItem('rissen-last', id); } catch (e) {} if (App.view !== 'pages') App.show('pages'); else App.refresh(); App.toPart(part); document.body.classList.remove('list-open'); const a = $(`#list details [data-id="${id}"]`); if (a) (a.closest('details').open ? a : a.closest('details')).scrollIntoView({block:'nearest'}); },
   settings(on) { document.body.classList.toggle('panel-open', on); $$('.tabs button').forEach(b => b.setAttribute('aria-selected', on ? 'settings' in b.dataset : b.dataset.view === App.view)); },
-  show(v) { Writer.close(); App.view = v; App.settings(false); for (const k of ['pages', 'map', 'lists', 'check']) $('#v-' + k).hidden = k !== v; document.body.dataset.view = v; if (v === 'pages') App.refresh(); if (v === 'lists') App.lists(); if (v === 'check') App.check(); if (v === 'map') App.map(); },
+  show(v) { Writer.close(); App.view = v; App.settings(false); for (const k of ['pages', 'map', 'check']) $('#v-' + k).hidden = k !== v; document.body.dataset.view = v; if (v === 'pages') App.refresh(); if (v === 'check') App.check(); if (v === 'map') App.map(); },
   /* redraw, and leave the caret where it was */
   refresh() { const f = document.activeElement && document.activeElement.closest('#pages [data-k]'), k = f && f.dataset.k, was = k && f.textContent, at = k && caretAt(f); App.redraw(); if (k) { const n = $(`#pages [data-k="${k}"]`); if (n) { n.focus({preventScroll:true}); caretTo(n, shifted(was, n.textContent, at)); } } },
   redraw() { App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; App.list(); App.pages(); App.panel(); App.buttons(); },
@@ -2636,7 +2622,7 @@ const App = {
     const P = $('#pages'), b = P.getBoundingClientRect(); x = x ?? b.left + P.clientWidth / 2; y = y ?? b.top + P.clientHeight / 2;
     const S = $$('#pages .spread'), tall = s => s.querySelector('.pg').getBoundingClientRect().height, gap = s => { const q = s.getBoundingClientRect(); return y < q.top ? q.top - y : y > q.bottom ? y - q.bottom : 0; }, s = S.reduce((a, c) => gap(c) < gap(a) ? c : a, S[0]), q = s.getBoundingClientRect(), fx = (x - q.left) / q.width, fy = (y - q.top) / tall(s);
     App.zoom = z === 'fit' ? z : Math.round(Math.max(25, Math.min(400, z)) * 10) / 10; App.fit();
-    const n = s.getBoundingClientRect(); P.scrollLeft += n.left + fx * n.width - x; P.scrollTop += n.top + fy * tall(s) - y; if (Picker.el) Picker.place();
+    const n = s.getBoundingClientRect(); P.scrollLeft += n.left + fx * n.width - x; P.scrollTop += n.top + fy * tall(s) - y;
     try { localStorage.setItem('rissen-zoom', App.zoom); } catch (e) {}
   },
   percent:() => App.scale() * U / (96 / 72) * 100,
@@ -2665,7 +2651,7 @@ function typed(el) {
   clearTimeout(App.tAfter); App.tAfter = setTimeout(() => { App.after(); App.panelSync(k); }, 160);
   clearTimeout(App.tList); App.tList = setTimeout(() => App.list(), 900);
 }
-/* table cells: k -> [prefix, row, column, rows, columns] so a paste can spread, and Enter can move down after a pick */
+/* table cells: k -> [prefix, row, column, rows, columns] so a paste can spread */
 const gridOf = k => { let m; if ((m = /^(ranks\.\d\.who)\.(\d)\.(\d)$/.exec(k))) return [m[1], +m[2], +m[3], App.ix.byId[App.cur].obj.ranks[k.split('.')[1]].n, 3]; if ((m = /^(areas\.\d\.tabs\.\d\.rows)\.(\d+)\.(\d)$/.exec(k))) { const t = Book.tabAt(App.ix.byId[App.cur].obj, k); return t && [m[1], +m[2], +m[3], t.n, t.tab.cols]; } if ((m = /^(places)\.(\d+)\.(\d)$/.exec(k))) return [m[1], +m[2], +m[3], 10, 5]; if ((m = /^(quests)\.(\d)\.([01])$/.exec(k))) return [m[1], +m[2], +m[3], App.ix.byId[App.cur].obj.questCount, 2]; if ((m = /^(senses|cries)\.(\d)$/.exec(k))) return [m[1], +m[2], -1, m[1] === 'senses' ? 5 : 3, 1]; return null; };
 const itemRows = t => t.replace(/\r\n?/g, '\n').split('\n').map(r => r.split('\t').map(x => x.trim())).filter(r => r[0]);
 function pasteInto(el, text) {
@@ -2696,11 +2682,9 @@ function wirePages() {
     const el = e.target.closest('[data-k]');
     if (!el) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-img],[data-bookimg]')) { e.preventDefault(); pickImage(e.target); } return; }
     if (e.key === 'Escape') { el.blur(); return; }
-    if (e.key === 'Enter' && !e.picked && !e.isComposing && breaks(el.dataset.k)) { e.preventDefault(); document.execCommand('insertLineBreak'); return; }
+    if (e.key === 'Enter' && !e.isComposing && breaks(el.dataset.k)) { e.preventDefault(); document.execCommand('insertLineBreak'); return; }
     if (e.key === 'Enter' && !(multi(el.dataset.k)) && !e.isComposing) {
-      e.preventDefault(); const g = gridOf(el.dataset.k); let n = null;
-      if (g && g[0] !== 'places' && g[0] !== 'quests') n = $(`#pages [data-k="${g[0]}.${g[1] + (e.shiftKey ? -1 : 1)}${g[2] < 0 ? '' : '.' + g[2]}"]`);
-      if (!n && !e.shiftKey) { const all = $$('#pages [data-k]'); n = all[all.indexOf(el) + 1]; }
+      e.preventDefault(); const all = $$('#pages [data-k]'), n = !e.shiftKey && all[all.indexOf(el) + 1];
       if (n) { n.focus({preventScroll:true}); n.scrollIntoView({block:'nearest'}); caretEnd(n); }
     }
   });
@@ -2743,7 +2727,7 @@ const picker = (label, k, v, opts) => `<label class="f"><span>${label}</span><se
 const pic = (label, k, v) => `<div class="pic"><span>${label}</span><span><button type="button" data-pic="${k}">${IMAGES.has(v) ? 'Replace' : 'Add'}</button>${IMAGES.has(v) ? `<button type="button" data-nopic="${k}">Remove</button>` : ''}</span></div>`;
 /* every table set-up already used in the book, so a treasure table is typed once and picked after that */
 function setups() {
-  const m = new Map(); for (const l of Book.tabled()) for (const {tab} of Book.tabs(l)) { const h = tab.heads.slice(0, tab.cols); if (!(filled(tab.title) || h.some(filled))) continue; const k = JSON.stringify([tab.die, tab.title, ...h]), x = m.get(k); if (x) { x.n++; if (!x.tab.lists.some(q => q.length)) x.tab = tab; } else m.set(k, {n:1, tab, label:`${tab.die}, ` + [tab.title, h.filter(filled).join(', ')].filter(filled).join(': ')}); }
+  const m = new Map(); for (const l of Book.tabled()) for (const {tab} of Book.tabs(l)) { const h = tab.heads.slice(0, tab.cols); if (!(filled(tab.title) || h.some(filled))) continue; const k = JSON.stringify([tab.die, tab.title, ...h]), x = m.get(k); if (x) x.n++; else m.set(k, {n:1, tab, label:`${tab.die}, ` + [tab.title, h.filter(filled).join(', ')].filter(filled).join(': ')}); }
   return [...m.values()].sort((a, b) => b.n - a.n);
 }
 App.panel = () => {
@@ -2753,13 +2737,11 @@ App.panel = () => {
     P.innerHTML = `<div id="head"><h2>${esc(l.name)}</h2><p id="now" aria-live="polite"></p></div>` + sec('place', 'Names', field('Name', 'name', l.name) + field('Title on the page', 'short', l.short) + field('Contents bar name', 'nav', l.nav, {ph:navLines(l.short || l.name).join(' | ')}) + '<p class="hint">A | starts the second line.</p>') + sec('tables', 'Pictures', pic('Region art', 'art', l.art) + pic('Region map', 'map', l.map)); App.mark(); return;
   }
   const K = e.kind, dest = App.ix.list.filter(x => (x.kind === 'region' || x.kind === 'loc') && x.id !== e.id), exit = d => picker(DIR_NAMES[d], 'exits.' + d, l.exits[d] || '', [['', 'Nothing'], ...dest.map(x => [x.id, `${x.name} ${x.page}`])]);
-  const listName = id => (BOOK.lists.find(x => x.id === id) || {}).name || '';
-  const colRow = (a, t, tab, j) => `<div class="colrow">${field(`Column ${j + 1}`, `areas.${a}.tabs.${t}.heads.${j}`, tab.heads[j])}<label class="f"><span>Picks from</span><select data-addlist="${a}.${t}.${j}"><option value="">${tab.lists[j].length ? 'Add a list' : 'No list'}</option>${BOOK.lists.filter(x => !tab.lists[j].includes(x.id)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>${tab.lists[j].length ? `<div class="chips">${tab.lists[j].map(id => `<button type="button" data-droplist="${a}.${t}.${j}.${esc(id)}" aria-label="Stop using ${esc(listName(id))}">${esc(listName(id))} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}</div>`;
   const areaPanel = a => { const A = l.areas[a], T = Book.tabs(l).filter(x => x.a === a), S = setups();
     return `<div class="seg" role="group" aria-label="How many tables">${[[1, 'One table'], [2, 'Two tables']].map(([k, n]) => `<button type="button" data-count="${a}.${k}" aria-pressed="${A.count === k}">${n}</button>`).join('')}</div>` +
       T.map(({t, tab, n}) => { const kept = tab.rows.some((r, i) => r.some((v, j) => filled(v) && (i >= n || j >= tab.cols)));
         return `<fieldset><legend>${T.length > 1 ? (t ? 'Second table' : 'First table') : 'Table'}</legend>${T.length > 1 ? '' : `<div class="f"><span>Position on the page</span><div class="seg" role="group" aria-label="Position on the page">${[['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([k, n]) => `<button type="button" data-tableat="${a}.${k}" aria-pressed="${(A.at || (K === 'gen' || (K === 'loc' && a === 1) ? 'top' : K === 'faction' ? 'bottom' : 'middle')) === k}">${n}</button>`).join('')}</div></div>`}${field('Title', `areas.${a}.tabs.${t}.title`, tab.title)}<div class="f"><label class="roll"><input type="checkbox" data-roll="${a}.${t}"${tab.roll === false ? '' : ' checked'}> Roll</label><div class="seg wrap">${DICE.map(d => `<button type="button" data-die="${a}.${t}.${d}" aria-pressed="${tab.die === d}">${d}</button>`).join('')}</div></div>` +
-          `<div class="f"><span>Columns</span><div class="seg">${[1, 2, 3, 4].map(c => `<button type="button" data-cols="${a}.${t}.${c}" aria-pressed="${tab.cols === c}">${c}</button>`).join('')}</div></div>${kept ? '<p class="hint">Some words are hidden, not lost. They come back with a bigger die or more columns.</p>' : ''}${[...Array(tab.cols).keys()].map(j => colRow(a, t, tab, j)).join('')}` +
+          `<div class="f"><span>Columns</span><div class="seg">${[1, 2, 3, 4].map(c => `<button type="button" data-cols="${a}.${t}.${c}" aria-pressed="${tab.cols === c}">${c}</button>`).join('')}</div></div>${kept ? '<p class="hint">Some words are hidden, not lost. They come back with a bigger die or more columns.</p>' : ''}<div class="two">${[...Array(tab.cols).keys()].map(j => field(`Column ${j + 1}`, `areas.${a}.tabs.${t}.heads.${j}`, tab.heads[j])).join('')}</div>` +
           (S.length ? `<label class="f"><span>Use a set-up from the book</span><select data-setup="${a}.${t}"><option value="">Choose</option>${S.map((x, i) => `<option value="${i}">${esc(x.label)} (${x.n})</option>`).join('')}</select></label>` : '') + '</fieldset>'; }).join(''); };
   const head = `<div id="head"><h2>${esc(e.name)}</h2><p id="now" aria-live="polite"></p></div>`, status = () => picker('Status', 'status', l.status, [['', 'Not marked'], ['Draft', 'Draft'], ['Final', 'Final']]), move = del => `<div class="row"><button type="button" data-move="-1">Move earlier</button><button type="button" data-move="1">Move later</button>${del ? '<button type="button" data-delete>Delete</button>' : ''}</div>`;
   const seg = (attr, now, opts) => `<div class="seg">${opts.map(([k, n]) => `<button type="button" data-${attr}="${k}" aria-pressed="${now === k}">${n}</button>`).join('')}</div>`, upTo = n => Array.from({length:n}, (_, i) => [i + 1, i + 1]);
@@ -2852,7 +2834,6 @@ function wirePanel() {
     if (t.dataset.setup) { const [a, i] = t.dataset.setup.split('.'), src = setups()[t.value]; if (src) { App.edit(Object.entries(Book.setup(src.tab)).map(([k, v]) => [full(`areas.${a}.tabs.${i}.${k}`), v])); App.refresh(); } return; }
     if (t.dataset.townset) { if (t.type === 'range') return; const v = {...(l.town || {}), [t.dataset.townset]:t.type === 'checkbox' ? t.checked : t.value}; if (!v.at && (v.square || v.layout === 'rings')) v.at = Town.free(l.seed); App.edit([[full('town'), v]]); App.pages(); return; }
     if ('footh' in t.dataset) { App.edit([[full('footH'), Math.max(20, Math.min(400, Math.round(+t.value) || 42))]]); App.refresh(); return; }
-    if (t.dataset.addlist) { const [a, i, j] = t.dataset.addlist.split('.'); if (t.value) { App.edit([[full(`areas.${a}.tabs.${i}.lists.${j}`), [...l.areas[a].tabs[i].lists[j], t.value]]]); App.refresh(); } return; }
     if ('skynames' in t.dataset) { App.edit([['skyNames', t.checked]]); App.refresh(); const n = $('[data-skynames]'); if (n) n.focus(); return; }
     if ('skylines' in t.dataset) { App.edit([['skyLines', t.checked]]); App.refresh(); const n = $('[data-skylines]'); if (n) n.focus(); return; }
     const mk = t.dataset.markoff || t.dataset.markname || t.dataset.markat || t.dataset.markkind || t.dataset.markfar;
@@ -2890,7 +2871,6 @@ function wirePanel() {
     if (b.dataset.foot) { App.edit([[full('foot'), b.dataset.foot]]); App.refresh(); }
     if ('footfill' in b.dataset) { const col = $('#pages .pg[data-n="3"] [data-check="column"]'), k = PW / col.closest('.pg').getBoundingClientRect().width, free = (col.getBoundingClientRect().height - (col.querySelector('[data-at]') || col.firstElementChild).getBoundingClientRect().height) * k - 8.5 - 6; if (free < 20) notice('The tables leave no room on this page.'); else { App.edit([[full('footH'), Math.min(400, Math.floor(free))]]); App.refresh(); } }
     if (b.dataset.cols) { const [a, i, n] = b.dataset.cols.split('.'); App.edit([[full(`areas.${a}.tabs.${i}`), {...clone(l.areas[a].tabs[i]), cols:+n, w:l.areas[a].tabs[i].cols === +n ? l.areas[a].tabs[i].w : null}]]); App.refresh(); }
-    if (b.dataset.droplist) { const [a, i, j, ...id] = b.dataset.droplist.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.lists.${j}`), l.areas[a].tabs[i].lists[j].filter(x => x !== id.join('.'))]]); App.refresh(); }
   });
 }
 
@@ -2957,11 +2937,6 @@ async function importText(files) {
     for (const f of files) { if (/\.xlsx$/i.test(f.name)) eds.push(...Sheet.edits(Sheet.read(new Uint8Array(await f.arrayBuffer()))).map(x => ({...x, base:f.base}))); else if (/\.md$/i.test(f.name) && !/^readme/i.test(f.name)) { const m = MD.parse(await f.text()); if (m) eds.push(...m.map(x => ({...x, base:f.base}))); else unknown.push(f.name); } }
     const list = [], places = new Set(), grow = [];
     for (const {id, set, base} of eds) {
-      if (id === '#lists') {
-        const next = clone(BOOK.lists), was = base && base.lists;
-        for (const [name, items] of Object.entries(set)) { const o = was && was.find(x => x.name === name); if (o && JSON.stringify(o.items) === JSON.stringify(items)) continue; const L = next.find(x => x.name.toLowerCase() === name.toLowerCase()); if (L) L.items = items; else next.push({id:newListId(name, next), name, items}); }
-        if (JSON.stringify(next) !== JSON.stringify(BOOK.lists)) { list.push(['lists', next]); places.add('your lists'); } continue;
-      }
       /* rows added to an items, fauna or flora sheet have no ID yet */
       if (id[0] === '+') { const p = App.path(id.slice(1)); if (!p || !set.items.length) continue; const o = Book.get(BOOK, p), had = new Set(o.items.map(x => x.name.toLowerCase())), more = []; set.items.filter(x => !had.has(x.name.toLowerCase())).forEach(x => more.push({id:Book.newId(`${o.id} ${x.name}`, more.map(y => y.id)), art:'', ...x})); if (more.length) { grow.push([p + '.items', more]); places.add(o.name || o.title); } continue; }
       /* a file from the work folder: a line the file still has as the editor wrote it is not an edit */
@@ -2978,7 +2953,7 @@ async function importText(files) {
     if (!list.length) { notice('Those files hold the same words as the editor. Nothing to change.'); return true; }
     const names = [...places], blank = list.filter(([p, v]) => v === '' && filled(Book.get(BOOK, p))).length;
     if (!await ask('Bring in these words?', `${list.length} change${list.length > 1 ? 's' : ''} in ${names.slice(0, 6).join(', ')}${names.length > 6 ? ` and ${names.length - 6} more places` : ''}.${blank ? ` ${blank === 1 ? 'One clears a line' : blank + ' clear lines'} you had written.` : ''} You can undo this.`, 'Bring them in')) return false;
-    await App.version('before bringing in files'); App.edit(list); App.refresh(); if (App.view === 'lists') App.lists(); return true;
+    await App.version('before bringing in files'); App.edit(list); App.refresh(); return true;
   } catch (e) { notice('Those files could not be read: ' + e.message, [], 'stop'); return false; }
 }
 async function openFiles(fs) {
@@ -3026,11 +3001,10 @@ function exportDialog(kind = 'pdf') {
 App.check = async () => {
   const box = $('#checklist'), run = App.checkRun = Symbol(); box.innerHTML = '<p>Looking through every page.</p>'; await fontsReady(); await tick(); App.ix = Book.index();
   const res = []; for (const e of App.ix.list) { const w = (await Collect.set(App.ix, e)).flatMap(checkPage); res.push([e, w]); if (res.length % 8 === 0) { await tick(); if (App.checkRun !== run) return; } } Collect.clear();
-  const seen = new Map(), dup = []; for (const e of App.ix.list) if (e.kind !== 'region') { const l = e.obj, T = l.areas ? Book.cells(l) : []; for (const [n, v] of [['Description', l.desc], ['Tagline', l.tagline], ...(l.senses || []).map((s, i) => [BOOK.senseNames[i], s]), ...(l.items || []).map(x => [x.name || 'Description', x.desc]), ...T.filter(c => !c.lists.length).map(c => ['Table', c.v]), ...(l.cries || []).map(c => ['Cry', c])]) { const k = (v || '').trim().toLowerCase(); if (k.length < 18) continue; if (seen.has(k) && seen.get(k)[0].id !== e.id) dup.push([e, seen.get(k)[0], n, v]); else seen.set(k, [e, n]); } }
+  const seen = new Map(), dup = []; for (const e of App.ix.list) if (e.kind !== 'region') { const l = e.obj, T = l.areas ? Book.cells(l) : []; for (const [n, v] of [['Description', l.desc], ['Tagline', l.tagline], ...(l.senses || []).map((s, i) => [BOOK.senseNames[i], s]), ...(l.items || []).map(x => [x.name || 'Description', x.desc]), ...T.map(c => ['Table', c.v]), ...(l.cries || []).map(c => ['Cry', c])]) { const k = (v || '').trim().toLowerCase(); if (k.length < 18) continue; if (seen.has(k) && seen.get(k)[0].id !== e.id) dup.push([e, seen.get(k)[0], n, v]); else seen.set(k, [e, n]); } }
   const bad = res.filter(([, w]) => w.length), link = e => `<button type="button" class="link" data-id="${e.id}">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</button>`;
   box.innerHTML = `<h2>Does not fit</h2><p class="what">Pages with more in them than there is room for. Shorten the words until they fit.</p>${bad.length ? `<ul>${bad.map(([e, w]) => `<li>${link(e)}<span>${w.map(esc).join('<br>')}</span></li>`).join('')}</ul>` : '<p>Every page holds its words.</p>'}` +
     (dup.length ? `<h2>The same words in two places</h2><p class="what">The same sentence is used in two places, perhaps a copy left in by mistake.</p><ul>${dup.map(([a, b, n, v]) => `<li>${link(a)}<span>${esc(n)} matches ${esc(b.name)}: “${esc(v.slice(0, 90))}${v.length > 90 ? '…' : ''}”</span></li>`).join('')}</ul>` : '') +
-    (() => { const off = []; for (const e of App.ix.list) if (e.obj.areas) { const w = Book.cells(e.obj).filter(c => c.lists.length && filled(c.v) && !c.lists.some(id => (BOOK.lists.find(x => x.id === id) || {items:[]}).items.includes(c.v.trim()))).map(c => c.v.trim()); if (w.length) off.push([e, [...new Set(w)]]); } return off.length ? `<h2>Not on its list</h2><p class="what">Entries missing from the list their table column is set to pick from. Add them to that list in the Lists tab, or take the list off the column in the table’s settings.</p><ul>${off.map(([e, w]) => `<li>${link(e)}<span>${w.map(esc).join(', ')}</span></li>`).join('')}</ul>` : ''; })() +
     (SkyArt.missing().length ? `<h2>Skyline pieces still to draw</h2><p class="what">Skyline shapes you have not drawn yet. The editor’s own drawings stand in until you load yours.</p><p>${SkyArt.missing().join(', ')}</p>` : '') +
     `<h2>Still to write</h2><p class="what">Everything in the book, with how much of it is filled in and which parts still have gaps.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Page</th><th>Status</th><th>Written</th><th>Missing</th></tr></thead><tbody>${App.ix.list.filter(e => e.kind !== 'region').map(e => { const miss = Book.parts(e.obj, e.kind).filter(p => p.done < p.all); return `<tr><td>${link(e)}</td><td>${e.page}</td><td>${esc(e.obj.status)}</td><td>${Math.round(Book.progress(e.obj, e.kind) * 100)}%</td><td>${miss.map(p => esc(p.name) + (p.done ? ` (${p.done} of ${p.all})` : '')).join(', ')}</td></tr>`; }).join('')}</tbody></table></div>`;
 };
@@ -3042,7 +3016,7 @@ async function start() {
   if (!BOOK) BOOK = Book.normalize(clone(SEED));
   await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem('rissen-last') || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
   try { const z = localStorage.getItem('rissen-zoom'); if (+z) App.zoom = +z; } catch (e) {}
-  await fontsReady(); wirePages(); wirePanel(); wirePicker(); wireGrips(); wireLists(); wireMap(); wirePhone(); wireReorder(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
+  await fontsReady(); wirePages(); wirePanel(); wireTables(); wireGrips(); wireMap(); wirePhone(); wireReorder(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
   $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.line) App.point(b.dataset.line); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) App.go(b.dataset.id); });
@@ -3116,50 +3090,29 @@ const Icons = {
   },
 };
 
-/* ---------- lists: names used again and again in the tables, picked from a drop-down ---------- */
-const newListId = (name, all = BOOK.lists) => { const b = slug(name); let id = b, n = 2; while (all.some(x => x.id === id)) id = b + '-' + n++; return id; };
-const allCells = () => Book.tabled().flatMap(l => { const p = App.path(l.id); return Book.cells(l).map(c => ({...c, path:p + '.' + c.k})); });
+/* ---------- the tables on the page: copying one onto another, and the widths of their columns ---------- */
 
-/* the drop-down under a table cell. Typing narrows it; anything can still be typed */
-const Picker = {
-  el:null, at:-1, opts:[],
-  open(el, all) {
-    const L = Book.listsFor(App.ix.byId[App.cur].obj, el.dataset.k), box = $('#picker'); if (!L.length) return Picker.close();
-    Picker.el = el; const v = readField(el).trim(), q = all ? '' : v.toLowerCase(), known = L.some(x => x.items.includes(v)); Picker.opts = []; let h = '';
-    for (const x of L) {
-      const hit = x.items.filter(i => !q || i.toLowerCase().includes(q)); if (!hit.length) continue; if (L.length > 1) h += `<div class="g">${esc(x.name)}</div>`;
-      for (const i of hit) { h += `<div role="option" data-o="${Picker.opts.length}">${esc(i)}</div>`; Picker.opts.push({v:i}); }
-    }
-    if (v && !known) for (const x of L) { h += `<div role="option" class="add" data-o="${Picker.opts.length}">Add “${esc(v)}” to ${esc(x.name)}</div>`; Picker.opts.push({v, add:x.id}); }
-    if (!Picker.opts.length) h = `<div class="g">${esc(L.map(x => x.name).join(' and '))} ${L.length > 1 ? 'are' : 'is'} empty. Type a name to add it.</div>`;
-    box.innerHTML = h; box.hidden = false; Picker.at = -1;
-    const first = q ? Picker.opts.findIndex(o => !o.add && o.v.toLowerCase().startsWith(q)) : Picker.opts.findIndex(o => o.v === v && !o.add); Picker.mark(first >= 0 ? first : q ? Picker.opts.findIndex(o => !o.add) : -1); Picker.place();
+/* the two buttons beside a table's title. A copy is the whole table as it shows: title, roll, columns, headings, widths and words.
+   It is kept in this browser, so it can be pasted on another page or in another window */
+const TableCopy = {
+  KEY:'rissen-table', own:null,
+  get() { try { const t = JSON.parse(localStorage.getItem(TableCopy.KEY)); if (t) return t; } catch (e) {} return TableCopy.own; },
+  mark() { document.body.classList.toggle('has-table', !!TableCopy.get()); },
+  at(at) { const [a, t] = at.split('.').map(Number), l = App.ix.byId[App.cur].obj, x = Book.tabs(l).find(q => q.a === a && q.t === t); return {x, name:Book.tabName(l, x), path:`${App.path(App.cur)}.areas.${a}.tabs.${t}`}; },
+  shown:tab => { const on = (v, i, j) => i < Book.size(tab) && j < tab.cols ? v : ''; return {...clone(tab), heads:tab.heads.map((v, j) => on(v, 0, j)), rows:tab.rows.map((r, i) => r.map((v, j) => on(v, i, j)))}; },
+  copy(at) {
+    const {x, name} = TableCopy.at(at); TableCopy.own = TableCopy.shown(x.tab); try { localStorage.setItem(TableCopy.KEY, JSON.stringify(TableCopy.own)); } catch (e) { try { localStorage.removeItem(TableCopy.KEY); } catch (x) {} }
+    TableCopy.mark(); notice(`“${name}” is copied. Press the paste button beside any other table to put it there.`);
   },
-  place() { if (!Picker.el || !Picker.el.isConnected) return Picker.close(); const b = $('#picker'), r = Picker.el.getBoundingClientRect(), P = $('#pages').getBoundingClientRect(); if (r.bottom < P.top || r.top > P.bottom) { b.style.visibility = 'hidden'; return; } b.style.visibility = ''; b.style.left = Math.max(4, Math.min(innerWidth - b.offsetWidth - 4, r.left - 6)) + 'px'; const below = innerHeight - r.bottom; b.style.top = (below < b.offsetHeight + 12 && r.top > below ? Math.max(4, r.top - b.offsetHeight - 6) : r.bottom + 6) + 'px'; },
-  mark(i) { Picker.at = i; $$('#picker [data-o]').forEach(o => { const on = +o.dataset.o === i; o.setAttribute('aria-selected', on); if (on) o.scrollIntoView({block:'nearest'}); }); },
-  close() { Picker.el = null; $('#picker').hidden = true; },
-  take(i) {
-    const o = Picker.opts[i], el = Picker.el; if (!o || !el) return;
-    if (o.add) { const n = BOOK.lists.findIndex(x => x.id === o.add); App.edit([[`lists.${n}.items`, [...BOOK.lists[n].items, o.v]]]); }
-    else { el.textContent = o.v; typed(el); caretEnd(el); }
-    Picker.close();
+  paste(at) {
+    const tab = TableCopy.get(); if (!tab) return notice('Nothing is copied yet. Press the copy button beside a table first.');
+    const {x, name, path} = TableCopy.at(at), had = [x.tab.title, ...x.tab.heads, ...x.tab.rows.flat()].some(filled); if (!App.edit([[path, clone(tab)]])) return notice('This table is already the same as the one you copied.');
+    App.refresh(); if (had) notice(`The copied table has replaced “${name}”.`, [['Undo', () => App.step('undo', 'redo', 1)]]); else $('#notice').hidden = true;
   },
 };
-function wirePicker() {
-  const P = $('#pages'), cell = e => e.target.closest && e.target.closest('.pick[data-k]');
-  P.addEventListener('focusin', e => { const c = cell(e); c ? Picker.open(c, true) : Picker.close(); });
-  P.addEventListener('click', e => { const c = cell(e); if (c && !Picker.el) Picker.open(c, true); });
-  P.addEventListener('focusout', () => Picker.close());
-  P.addEventListener('input', e => { const c = cell(e); if (c) Picker.open(c, !readField(c).trim()); });
-  P.addEventListener('scroll', () => { if (Picker.el) Picker.place(); }, {passive:true}); addEventListener('resize', () => Picker.close());
-  $('#picker').addEventListener('pointerdown', e => { e.preventDefault(); const o = e.target.closest('[data-o]'); if (o) Picker.take(+o.dataset.o); }); $('#picker').addEventListener('mousedown', e => e.preventDefault());
-  /* runs before the page's own keys, so Enter takes the marked name and then moves down; with none marked it adds a line break */
-  P.addEventListener('keydown', e => {
-    const c = cell(e); if (!c || e.isComposing) return;
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { e.preventDefault(); if (!Picker.el) return Picker.open(c, true); const n = Picker.opts.length; if (n) Picker.mark(Picker.at < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (Picker.at + (e.key === 'ArrowDown' ? 1 : n - 1)) % n); }
-    else if (e.key === 'Enter' && !e.altKey && Picker.el && Picker.at >= 0) { e.picked = true; Picker.take(Picker.at); }
-    else if (e.key === 'Escape' && Picker.el) { e.stopPropagation(); e.preventDefault(); Picker.close(); }
-  }, true);
+function wireTables() {
+  TableCopy.mark(); addEventListener('storage', e => { if (e.key === TableCopy.KEY) { TableCopy.own = null; TableCopy.mark(); } });
+  $('#pages').addEventListener('click', e => { const b = e.target.closest('[data-tcopy],[data-tpaste]'); if (b) b.dataset.tcopy ? TableCopy.copy(b.dataset.tcopy) : TableCopy.paste(b.dataset.tpaste); });
 }
 
 /* drag the edge between two column heads */
@@ -3172,50 +3125,6 @@ function wireGrips() {
   P.addEventListener('pointermove', e => { if (!d) return; const two = d.w[d.j] + d.w[d.j + 1], v = Math.max(36, Math.min(two - 36, d.w[d.j] + (e.clientX - d.x) * d.k)), w = [...d.w]; w[d.j] = v; w[d.j + 1] = two - v; d.now = w.map(x => Math.round(x * 10) / 10); d.tb.querySelectorAll('[data-tr]').forEach(r => w.forEach((x, i) => r.children[r.children.length - w.length + i].style.width = x / TW * 100 + '%')); });
   const end = () => { if (d && d.now) { App.edit([[d.key, d.now]]); App.pages(); } d = null; }; P.addEventListener('pointerup', end); P.addEventListener('pointercancel', end);
   P.addEventListener('dblclick', e => { const g = e.target.closest('[data-grip]'); if (!g) return; const [a, t] = g.dataset.grip.split('.'); App.edit([[`${App.path(App.cur)}.areas.${a}.tabs.${t}.w`, null]]); App.pages(); });
-}
-
-/* ---------- the Lists tab ---------- */
-/* every column heading in the book, with how many columns have it and how many use this list */
-function headings(id) { const m = new Map(); for (const l of Book.tabled()) for (const {a, t, tab} of Book.tabs(l)) for (let j = 0; j < tab.cols; j++) { const h = tab.heads[j].trim(); if (!h) continue; const k = h.toLowerCase(), x = m.get(k) || {k, name:h, n:0, on:0, at:[]}; x.n++; if (tab.lists[j].includes(id)) x.on++; x.at.push([`${App.path(l.id)}.areas.${a}.tabs.${t}.lists.${j}`, tab.lists[j]]); m.set(k, x); } return [...m.values()].sort((a, b) => b.on - a.on || b.n - a.n); }
-App.lists = () => {
-  const L = BOOK.lists, cur = L.find(x => x.id === App.listAt) || L[0]; App.listAt = cur ? cur.id : '';
-  $('#listnav').innerHTML = L.map(x => `<button type="button" class="l" data-list="${esc(x.id)}"${x === cur ? ' aria-current="true"' : ''}><span>${esc(x.name || 'No name')}</span><small>${x.items.length}</small></button>`).join('') + '<button type="button" class="new" data-new>New list</button>';
-  const B = $('#listbody'), top = B.scrollTop; if (!cur) { B.innerHTML = '<p>There are no lists yet. Make one for anything that comes up again in your tables, such as factions or NPCs.</p>'; return; }
-  const used = new Map(); for (const c of allCells()) if (c.lists.includes(cur.id) && filled(c.v)) used.set(c.v.trim(), (used.get(c.v.trim()) || 0) + 1);
-  const H = headings(cur.id), on = H.some(x => x.on), loose = [...used.keys()].filter(v => !cur.items.includes(v) && !L.some(x => x !== cur && x.items.includes(v)));
-  B.innerHTML = `<label><span class="vh">List name</span><input id="listname" value="${esc(cur.name)}"></label>
-<label class="f"><span>Add a name, or paste a whole column</span><input id="additem" autocomplete="off"></label>
-${cur.items.length ? `<ul id="items">${cur.items.map((v, i) => `<li><input data-item="${i}" value="${esc(v)}" aria-label="Entry ${i + 1}"><small>${used.get(v) ? `Used ${used.get(v) === 1 ? 'once' : used.get(v) + ' times'}` : ''}</small><button type="button" data-rm="${i}" aria-label="Remove ${esc(v)}">Remove</button></li>`).join('')}</ul><p class="hint">Changing a name here changes it in the tables too.</p>` : ''}
-<div class="row">${cur.items.length > 1 ? '<button type="button" data-sort>Sort A to Z</button>' : ''}<button type="button" data-del>Delete this list</button></div>
-<h3>Columns that pick from this list</h3><p class="hint">Tick a heading to turn on the drop-down everywhere it appears. For one place only, use Picks from beside its pages.</p>
-<ul id="colsusing">${H.map(x => `<li><label><input type="checkbox" data-h="${esc(x.k)}"${x.on === x.n ? ' checked' : ''}> <span>${esc(x.name)} <small>${x.on && x.on < x.n ? `${x.on} of ${x.n}` : x.n}</small></span></label></li>`).join('')}</ul>
-${loose.length ? `<div class="row"><button type="button" data-gather>Add the ${loose.length} name${loose.length > 1 ? 's' : ''} already in those columns</button></div>` : ''}`;
-  $$('#colsusing input').forEach((c, i) => c.indeterminate = H[i].on > 0 && H[i].on < H[i].n); App.loose = loose; B.scrollTop = top;
-};
-function wireLists() {
-  const at = () => BOOK.lists.findIndex(x => x.id === App.listAt), put = (items, more = []) => { App.edit([[`lists.${at()}.items`, items], ...more]); App.lists(); };
-  const add = text => { const L = BOOK.lists[at()], have = new Set(L.items), n = text.split(/[\n\t]/).map(x => x.trim()).filter(x => x && !have.has(x) && have.add(x)); if (n.length) put([...L.items, ...n]); else $('#additem').value = ''; $('#additem').focus(); };
-  $('#listnav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('new' in b.dataset) { const id = `new-list-${Book.tail()}`; App.edit([['lists', [...BOOK.lists, {id, name:'New list', items:[]}]]]); App.listAt = id; App.lists(); $('#listname').select(); } else { App.listAt = b.dataset.list; App.lists(); $('#listbody').scrollTop = 0; } });
-  const B = $('#listbody');
-  B.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.target.localName !== 'input' || e.target.type === 'checkbox') return; e.preventDefault(); if (e.target.id === 'additem') add(e.target.value); else e.target.blur(); });
-  B.addEventListener('paste', e => { if (e.target.id !== 'additem') return; const t = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n'); if (/[\n\t]/.test(t.trim())) { e.preventDefault(); add(t); } });
-  B.addEventListener('change', e => {
-    const t = e.target, L = BOOK.lists[at()];
-    if (t.id === 'additem') { if (t.value.trim()) add(t.value); }
-    if (t.id === 'listname') { const v = t.value.trim(); if (!v || BOOK.lists.some(x => x !== L && x.name.toLowerCase() === v.toLowerCase())) { notice(v ? `There is already a list called ${v}.` : 'A list needs a name.'); t.value = L.name; return; } App.edit([[`lists.${at()}.name`, v]]); App.lists(); }
-    if (t.dataset.item) {
-      const i = +t.dataset.item, was = L.items[i], v = t.value.trim(); if (v === was) { t.value = was; return; }
-      if (!v || L.items.includes(v)) { if (v) notice(`${v} is already on this list.`); t.value = was; return; }
-      const cells = allCells().filter(c => c.lists.includes(L.id) && c.v.trim() === was).map(c => [c.path, v]); put(L.items.map((x, k) => k === i ? v : x), cells);
-      if (cells.length) notice(`Changed in ${cells.length} table ${cells.length > 1 ? 'cells' : 'cell'} too.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
-    }
-    if (t.dataset.h) { const x = headings(L.id).find(q => q.k === t.dataset.h); App.edit(x.at.map(([p, l]) => [p, t.checked ? (l.includes(L.id) ? l : [...l, L.id]) : l.filter(q => q !== L.id)])); App.lists(); }
-  });
-  B.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const L = BOOK.lists[at()];
-    if (b.dataset.rm) put(L.items.filter((_, i) => i !== +b.dataset.rm)); if ('sort' in b.dataset) put([...L.items].sort((a, c) => a.localeCompare(c, 'en-GB'))); if ('gather' in b.dataset) put([...L.items, ...App.loose]);
-    if ('del' in b.dataset) { App.edit([['lists', BOOK.lists.filter(x => x !== L)], ...Book.tabled().flatMap(l => l.areas.flatMap((A, a) => A.tabs.map((t, i) => [`${App.path(l.id)}.areas.${a}.tabs.${i}.lists`, t.lists.map(c => c.filter(q => q !== L.id))])))]); App.listAt = ''; App.lists(); notice(`${L.name} is deleted. The words in the tables stay.`, [['Undo', () => App.step('undo', 'redo', 1)]]); }
-  });
 }
 
 /* ---------- on a phone: one page at a time, and a writing box at the top of the screen ---------- */
@@ -3237,18 +3146,13 @@ const Writer = {
   open(k) {
     if (Writer.k) Writer.leave(); Writer.k = k; Writer.id = App.cur; if (!Writer.el()) return Writer.close();
     const t = $('#wtext'); $('#writer').hidden = false; document.body.classList.add('writing'); t.value = Writer.value(); t.enterKeyHint = breaks(k) ? 'enter' : 'next';
-    App.editing = {id:App.cur, k}; App.mark(); $('#wwhere').textContent = App.whereIs(k)[1] || Writer.el().dataset.ph; $('#wnote').hidden = k !== 'desc' || App.ix.byId[App.cur].kind !== 'loc'; Writer.grow(); Writer.names(); Writer.show(); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length);
+    App.editing = {id:App.cur, k}; App.mark(); $('#wwhere').textContent = App.whereIs(k)[1] || Writer.el().dataset.ph; $('#wnote').hidden = k !== 'desc' || App.ix.byId[App.cur].kind !== 'loc'; Writer.grow(); Writer.show(); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length);
   },
   grow() { const t = $('#wtext'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; },
   show() { const el = Writer.el(); $$('#pages .now').forEach(x => x.classList.remove('now')); if (!el) return; el.classList.add('now'); const P = $('#pages'), a = el.getBoundingClientRect(), b = P.getBoundingClientRect(); P.scrollTop += a.top - b.top - 40; P.scrollLeft += a.left - b.left - Math.max(8, (b.width - a.width) / 2); },
   /* the pages were drawn again: an undo, or words arriving from the other device */
-  redrawn() { if (!Writer.k) return; if (!Writer.el()) return Writer.close(); const t = $('#wtext'); if (t.value.trim() !== Writer.value().trim()) { const was = t.value, at = t.selectionEnd; t.value = Writer.value(); const n = shifted(was, t.value, at); t.setSelectionRange(n, n); Writer.grow(); Writer.names(); } Writer.show(); },
+  redrawn() { if (!Writer.k) return; if (!Writer.el()) return Writer.close(); const t = $('#wtext'); if (t.value.trim() !== Writer.value().trim()) { const was = t.value, at = t.selectionEnd; t.value = Writer.value(); const n = shifted(was, t.value, at); t.setSelectionRange(n, n); Writer.grow(); } Writer.show(); },
   type(v) { const el = Writer.el(); if (!el) return Writer.close(); el.textContent = v; typed(el); },
-  /* names from the lists this column picks from */
-  names() {
-    const L = Book.listsFor(App.ix.byId[App.cur].obj, Writer.k), v = $('#wtext').value.trim(), known = L.some(x => x.items.includes(v)), q = known ? '' : v.toLowerCase(), hit = [...new Set(L.flatMap(x => x.items))].filter(i => i !== v && i.toLowerCase().includes(q));
-    $('#wnames').innerHTML = hit.map(i => `<button type="button" data-name="${esc(i)}">${esc(i)}</button>`).join('') + (v && !known ? L.map(x => `<button type="button" data-addto="${esc(x.id)}">Add to ${esc(x.name)}</button>`).join('') : ''); $('#wnames').hidden = !$('#wnames').firstChild;
-  },
   leave() { const el = Writer.el(); if (el) el.dispatchEvent(new FocusEvent('focusout', {bubbles:true})); },
   step(d) { const all = $$('#pages [data-k]'), n = all[all.indexOf(Writer.el()) + d]; n ? Writer.open(n.dataset.k) : Writer.close(); },
   close() { if (!Writer.k) return; Writer.leave(); Writer.k = ''; $('#writer').hidden = true; document.body.classList.remove('writing'); $$('#pages .now').forEach(x => x.classList.remove('now')); $('#wtext').blur(); },
@@ -3259,7 +3163,7 @@ const Writer = {
 const DoubleTap = {
   WAIT:280, wait:0, last:null, replay:false,
   tap(e) {
-    if (DoubleTap.replay || !Phone.on || e.pointerType === 'mouse' || e.target.closest('[data-go],[data-new],[data-shift],[data-track],[data-mark]')) return;
+    if (DoubleTap.replay || !Phone.on || e.pointerType === 'mouse' || e.target.closest('[data-go],[data-new],[data-shift],[data-track],[data-mark],.ttools')) return;
     const was = DoubleTap.last, x = e.clientX, y = e.clientY, two = was && e.timeStamp - was.at < DoubleTap.WAIT + 40 && Math.hypot(x - was.x, y - was.y) < 40;
     /* Safari opens its keyboard only during the tap itself, so there a line opens at once and a second tap closes it again */
     const now = 'ongesturestart' in window && !e.target.closest('[data-img],[data-bookimg]');
@@ -3282,17 +3186,15 @@ function wirePhone() {
   $('#pages').addEventListener('click', DoubleTap.tap, true);
   try { Phone.two = !!localStorage.getItem('rissen-spread'); } catch (e) {} $('#two').setAttribute('aria-pressed', Phone.two);
   const P = $('#pages'), t = $('#wtext');
-  t.addEventListener('input', () => { if (!breaks(Writer.k) && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); Writer.type(t.value); Writer.grow(); Writer.names(); });
+  t.addEventListener('input', () => { if (!breaks(Writer.k) && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); Writer.type(t.value); Writer.grow(); });
   t.addEventListener('keydown', e => { if (e.key === 'Escape') Writer.close(); if (e.key === 'Enter' && !e.isComposing && breaks(Writer.k)) { e.preventDefault(); document.execCommand('insertText', false, '\n'); return; } if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); Writer.step(e.shiftKey ? -1 : 1); } });
   t.addEventListener('paste', e => { const s = e.clipboardData.getData('text/plain').replace(/\n+$/, ''), el = Writer.el(); if (!el || !/[\t\n]/.test(s) || !(gridOf(Writer.k) || /^items\.\d+\.name$/.test(Writer.k))) return; e.preventDefault(); pasteInto(el, s); });
   $('#writer').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; if (b.dataset.w) return b.dataset.w === 'done' ? Writer.close() : Writer.step(+b.dataset.w);
-    if (b.dataset.name) { t.value = b.dataset.name; Writer.type(t.value); Writer.step(1); }
-    if (b.dataset.addto) { const n = BOOK.lists.findIndex(x => x.id === b.dataset.addto); App.edit([[`lists.${n}.items`, [...BOOK.lists[n].items, t.value.trim()]]]); Writer.names(); t.focus(); }
   });
   /* lines are only a few pixels high, so a tap finds the nearest one */
   P.addEventListener('click', e => {
-    if (!Phone.on || (e.target.closest('[data-go],[data-new],[data-img],[data-bookimg],[data-shift],[data-track],[data-mark]') && !e.target.closest('[data-k]'))) return;
+    if (!Phone.on || (e.target.closest('[data-go],[data-new],[data-img],[data-bookimg],[data-shift],[data-track],[data-mark],.ttools') && !e.target.closest('[data-k]'))) return;
     let best = null, far = 28; for (const el of $$('#pages [data-k]')) { const r = el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < far) { far = d; best = el; } }
     best ? Writer.open(best.dataset.k) : Writer.close();
   });
