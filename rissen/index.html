@@ -82,6 +82,8 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 #bookside{display:none;margin:.7rem .7rem 0}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){#bookside{display:block;min-height:44px}#books button,#books summary{min-height:44px}}
 .link.miss{display:inline;font-weight:inherit}
+/* a table without its roll has no line beside its empty rows */
+[data-noline]{border-bottom-color:transparent!important}[data-noline]>[data-ln]{display:none}
 </style>
 </head>
 <body data-view="pages">
@@ -212,6 +214,8 @@ const Book = {
   setup:tab => Object.fromEntries(['title', 'die', 'cols', 'heads', 'w'].map(k => [k, clone(tab[k] ?? null)]).concat([['roll', tab.roll === false ? false : '']])),
   /* every cell that shows on a page */
   cells(l) { return Book.tabs(l).flatMap(({a, t, tab, n, base}) => Array.from({length:n}, (_, i) => Array.from({length:tab.cols}, (_, c) => ({a, t, r:i, c, k:`${base}rows.${i}.${c}`, v:tab.rows[i][c], head:tab.heads[c]}))).flat()); },
+  /* which rows have a line under them: all but the last, or without the roll only between one row with words and the next */
+  lines(tab, n) { const has = tab.rows.slice(0, n).map(r => r.slice(0, tab.cols).some(filled)), last = has.lastIndexOf(true); return has.map((h, i) => tab.roll === false ? h && i < last : i < n - 1); },
   tabAt(l, k) { const m = /^areas\.(\d)\.tabs\.(\d)\.rows\.(\d+)\.(\d)$/.exec(k); if (!m) return null; return Book.tabs(l).find(t => t.a === +m[1] && t.t === +m[2] && +m[3] < t.n) || null; },
   /* bring a saved or imported book up to the shape this version expects, without losing anything it holds */
   /* the feeling scales sit on one of five steps: 0 at the left, .25, .5, .75, 1 at the right */
@@ -1252,14 +1256,15 @@ function Page(ix, entry, n, o = {}) {
 
   /* ---------- the table areas: one or two tables of any die, 1 to 4 columns, V20's look on each page. Ruled on the fourth page and in the generators ---------- */
   const WIDTHS = [{1:[312.5], 2:[176, 136.5], 3:[109, 91.5, 112], 4:[84, 76, 76, 76.5]}, {1:[318], 2:[222, 96], 3:[199, 62, 57], 4:[132, 62, 62, 62]}];
-  /* without its roll a table loses the numbers; a hairline that takes no height tells its rows apart */
+  /* without its roll a table loses the numbers; a hairline that takes no height tells its rows apart, one between each row with words and the next */
   function table({a, t, tab, n, base}, rowsHere) {
     const num = tab.roll !== false, ruled = a === 1 || kind === 'gen', full = rowsHere > 12, numW = !num ? 0 : ruled ? 16 : 21.5, gap = ruled ? 4 : 6, hs = ruled ? 'col' : 'lochead', pad = full ? (ruled ? 1.125 : 0) : ruled ? 3 : 2, headPad = ruled ? 4 : 3;
     const raw = tab.w || (kind === 'gen' ? Array(tab.cols).fill(1) : WIDTHS[a][tab.cols]), k = (TW - numW) / raw.reduce((x, y) => x + y, 0), W = [numW, ...raw.map(v => v * k)], cols = [...Array(tab.cols).keys()];
     const c = (i, inner) => `<div data-tc style="width:${(W[i] / TW * 100).toFixed(4)}%;box-sizing:border-box;flex:none;position:relative;padding-right:${px(i === W.length - 1 ? 0 : gap)}">${inner}</div>`;
     const grip = j => edit && j < tab.cols - 1 ? `<div class="grip" data-grip="${a}.${t}.${j}" title="Drag to change the column widths. Double-click to put them back"></div>` : '';
     let h = `<div data-tr="head" style="display:flex;padding-bottom:${px(headPad)}">` + (num ? c(0, '') : '') + cols.map(j => c(j + 1, F(`${base}heads.${j}`, hs, `Column ${j + 1}`, 'white-space:nowrap;') + grip(j))).join('') + '</div>';
-    for (let i = 0; i < n; i++) h += `<div data-tr="${i + 1}" style="display:flex;padding:${px(pad)} 0;${ruled && i < n - 1 ? `border-bottom:${px(.25)} solid ${RULE};` : !num && i < n - 1 ? `border-bottom:0 solid ${RULE};position:relative;` : ''}">` + (!num && !ruled && i < n - 1 ? `<i data-ln style="position:absolute;left:0;right:0;bottom:0;border-top:${px(.25)} solid ${RULE}"></i>` : '') + (num ? c(0, `<div class="s-locnum" data-s="locnum" style="white-space:nowrap">${i + 1}.</div>`) : '') +
+    const line = Book.lines(tab, n);
+    for (let i = 0; i < n; i++) h += `<div data-tr="${i + 1}"${line[i] ? '' : ' data-noline'} style="display:flex;padding:${px(pad)} 0;${ruled && i < n - 1 ? `border-bottom:${px(.25)} solid ${RULE};` : !num && i < n - 1 ? `border-bottom:0 solid ${RULE};position:relative;` : ''}">` + (!num && !ruled && i < n - 1 ? `<i data-ln style="position:absolute;left:0;right:0;bottom:0;border-top:${px(.25)} solid ${RULE}"></i>` : '') + (num ? c(0, `<div class="s-locnum" data-s="locnum" style="white-space:nowrap">${i + 1}.</div>`) : '') +
       cols.map(j => c(j + 1, F(`${base}rows.${i}.${j}`, 'loc', i ? '·' : (tab.heads[j] || `Column ${j + 1}`), ruled && j === 0 ? 'text-wrap:balance;' : ''))).join('') + '</div>';
     return `<div data-tb="${esc(Book.tabName(L, {t, tab}))}" data-rules="${ruled || !num ? 1 : 0}">${h}</div>`;
   }
@@ -1607,7 +1612,7 @@ const Collect = (() => {
       if (el.localName === 'img') { const f = getComputedStyle(el).objectFit; ops.push({k:'img', ...box(el), id:el.dataset.image, fit:f}); return; }
       if (el.dataset.s) { ops.push(...seen(words(el, O), O).map(w => ({k:'text', ...w}))); return; }
       for (const c of el.children) walk(c);
-      if (el.dataset.tr && el.parentElement.dataset.rules === '1' && el.dataset.tr !== 'head' && el.nextElementSibling) { const b = box(el); ops.push({k:'rect', x:b.x, y:b.y + b.h - .5, w:b.w, h:.5, color:rgb(getComputedStyle(el).borderBottomColor)}); }
+      if (el.dataset.tr && el.parentElement.dataset.rules === '1' && el.dataset.tr !== 'head' && el.nextElementSibling && !('noline' in el.dataset)) { const b = box(el); ops.push({k:'rect', x:b.x, y:b.y + b.h - .5, w:b.w, h:.5, color:rgb(getComputedStyle(el).borderBottomColor)}); }
     })(pg);
     return {ops, links, no:+pg.dataset.page};
   }
@@ -1808,7 +1813,7 @@ async function exportIDML({entries, onStep, onWarn, cancelled}) {
       cells.forEach((cs, r) => cs.forEach((c, i) => {
         const t = c.querySelector('[data-s]'), st = t && STY[t.dataset.s], w0 = t && base(t, O), top = bx(rows[r]).y;
         const any = cells[r].map(q => q.querySelector('[data-s]')).filter(Boolean).map(q => base(q, O)).find(Boolean);
-        const inset = st ? Math.max(0, ((w0 || any || {y:top + 9}).y - top) - K[st.face] * st.size) : 0, line = rules && r > 0 && r < rows.length - 1;
+        const inset = st ? Math.max(0, ((w0 || any || {y:top + 9}).y - top) - K[st.face] * st.size) : 0, line = rules && r > 0 && r < rows.length - 1 && !('noline' in rows[r].dataset);
         const ps = t ? paras(t, O) : [];
         x += `<Cell Self="${ti}i${r}_${i}" Name="${i}:${r}" RowSpan="1" ColumnSpan="1" AppliedCellStyle="CellStyle/Rissen Cell" AppliedCellStylePriority="0" TopInset="${f(inset)}" LeftInset="0" BottomInset="0" RightInset="${f(Math.max(0, parseFloat(getComputedStyle(c).paddingRight) / U - (st && st.align === 'right' ? 1 : 3)))}" VerticalJustification="TopAlign" TopEdgeStrokeWeight="0" BottomEdgeStrokeWeight="${line ? .5 : 0}"${line ? ` BottomEdgeStrokeColor="${color(css2(getComputedStyle(rows[r]).borderBottomColor))}"` : ''} LeftEdgeStrokeWeight="0" RightEdgeStrokeWeight="0" FillColor="Swatch/None">${ps.length ? parasXML(ps) : `<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/${X(st ? st.name : 'Table Text')}">${run('')}</ParagraphStyleRange>`}</Cell>`;
       }));
@@ -2798,6 +2803,7 @@ function typed(el) {
   App.edit([[App.path(App.cur) + '.' + k, v], ...Shape.follow(k, v)], {typing:true}); if (k === 'name') Shape.fresh.delete(App.cur);
   const p = /^places\.(\d+)\.([12])$/.exec(k); if (p) { const a = App.ix.byId[App.cur].obj.places[p[1]], c = el.parentElement.querySelector('.cm'); if (c) c.textContent = filled(a[1]) && filled(a[2]) ? ', ' : ' '; }
   if (k.startsWith('places.')) { const pl = el.closest('.plc'); const i = +pl.dataset.place, none = !App.ix.byId[App.cur].obj.places[i].some(filled); pl.classList.toggle('none', none); if (none) Keys.add = {id:App.cur, i}; }
+  const tb = /^areas\.\d\.tabs\.\d\.rows\./.test(k) && el.closest('[data-tb]'); if (tb) { const {tab, n} = Book.tabAt(App.ix.byId[App.cur].obj, k), line = Book.lines(tab, n); tb.querySelectorAll('[data-tr]:not([data-tr=head])').forEach((r, i) => r.toggleAttribute('data-noline', !line[i])); }
   if (el === document.activeElement) Cut.open(el);
   clearTimeout(App.tAfter); App.tAfter = setTimeout(() => { App.after(); App.panelSync(k); }, 160);
   clearTimeout(App.tList); App.tList = setTimeout(() => App.list(), 900);
