@@ -37,7 +37,7 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 fieldset{border:0;padding:0;margin:0 0 1.1rem}legend{font-weight:600;padding:0;margin-bottom:.35rem}.row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.35rem 0 .6rem}.end{justify-content:flex-end}.pic{margin:0 0 .6rem}.pic button{margin-right:.35rem}.c{display:flex;gap:.45rem;margin:0 0 .7rem}.hint{margin:0 0 .6rem;font-size:12.5px;color:var(--mid)}
 .seg{display:flex;margin-bottom:.6rem}.seg button{flex:1;border-radius:0;margin-left:-1px;padding:.35rem .4rem}.seg button:first-child{margin-left:0}.seg [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}.seg.wrap{display:grid;grid-template-columns:repeat(6,1fr);gap:1px 0}.seg.wrap button{padding:.35rem 0}#panel input[type=number]{width:100%;padding:.4rem .5rem;border:1px solid var(--rule)}
 #list hr{border:0;border-top:1px solid var(--rule);margin:.6rem .5rem}#list button.new{color:var(--mid);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em}.names{list-style:none;margin:0 0 .6rem;padding:0;max-height:20rem;overflow:auto}.names li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid var(--rule)}.names button{border:0;color:var(--mid)}.empty{padding:4rem 1rem;text-align:center}[data-shift]{cursor:move;touch-action:none}
-.ttl{position:relative;width:fit-content;margin:0 auto}.ttools{position:absolute;left:100%;top:0;display:flex;padding-left:4px}.ttools button{border:0;background:none;padding:4px 5px;line-height:0;opacity:.75}.ttools button:hover{opacity:1;background:rgba(0,0,0,.07)}body:not(.has-table) [data-tpaste]{opacity:.35}
+.ed .sel,.ed .sel:hover,.ed .sel:focus{background:#d5e6ef;box-shadow:0 0 0 3px #d5e6ef;caret-color:transparent}.ed .sel:focus{outline:3px solid #8fb4c9;outline-offset:3px}.ed .cut.sel{-webkit-mask:none!important;mask:none!important}.picking [data-k]{cursor:cell}
 .grip{position:absolute;top:-4px;bottom:-4px;right:0;width:12px;cursor:col-resize;touch-action:none}.grip::after{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:2px solid #c9c9c4;opacity:0}.ed [data-tb]:hover .grip::after{opacity:1}
 #v-map{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;min-width:0}#maptools,#mapitem{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.5rem .9rem}#maptools{border-bottom:1px solid var(--rule)}#mapitem{min-height:3.2rem}#mapitem .hint{margin:0}#mapitem label{display:flex;align-items:center;gap:.4rem}#mapitem input:not([type=checkbox]){width:13rem}#mapitem select,#maptools select,#mapsky select{width:auto}#maptools button{display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem}#maptools i{width:.9rem;height:.9rem;border:1px solid rgba(0,0,0,.25)}#maptools [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #mapbox{position:relative;min-height:0;min-width:0}#mapcanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px}#mapzoom{position:absolute;right:14px;bottom:14px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.16)}#mapzoom button{border-radius:0;margin-left:-1px;min-width:2.3rem}#mapsky{border-top:1px solid var(--rule);padding:.5rem 10px;overflow:hidden}#mapsky label{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem}#mapsky>div,#mapsky .pg{overflow:visible}
@@ -1243,13 +1243,12 @@ function Page(ix, entry, n, o = {}) {
   /* ---------- the table areas: one or two tables of any die, 1 to 4 columns, V20's look on each page. Ruled on the fourth page and in the generators ---------- */
   const WIDTHS = [{1:[312.5], 2:[176, 136.5], 3:[109, 91.5, 112], 4:[84, 76, 76, 76.5]}, {1:[318], 2:[222, 96], 3:[199, 62, 57], 4:[132, 62, 62, 62]}];
   /* without its roll a table loses the numbers; a hairline that takes no height tells its rows apart */
-  const tools = (a, t) => edit ? `<div class="ttools"><button type="button" tabindex="-1" data-tcopy="${a}.${t}" title="Copy the cells of this table" aria-label="Copy the cells of this table">${strokeIcon('<path d="M3.4 3.4H9V9H3.4Z"/><path d="M6.6 3.2V1H1V6.6H3.2"/>', 10, SOFT, .8)}</button><button type="button" tabindex="-1" data-tpaste="${a}.${t}" title="Paste the copied cells into this table" aria-label="Paste the copied cells into this table">${strokeIcon('<path d="M3.4 1.9H1.7V9.3H8.3V1.9H6.6"/><path d="M3.4 1H6.6V2.9H3.4Z"/><path d="M3.4 5H6.6M3.4 7H6.6"/>', 10, SOFT, .8)}</button></div>` : '';
-  function table({a, t, tab, n, base}, rowsHere, bare) {
+  function table({a, t, tab, n, base}, rowsHere) {
     const num = tab.roll !== false, ruled = a === 1 || kind === 'gen', full = rowsHere > 12, numW = !num ? 0 : ruled ? 16 : 21.5, gap = ruled ? 4 : 6, hs = ruled ? 'col' : 'lochead', pad = full ? (ruled ? 1.125 : 0) : ruled ? 3 : 2, headPad = ruled ? 4 : 3;
     const raw = tab.w || (kind === 'gen' ? Array(tab.cols).fill(1) : WIDTHS[a][tab.cols]), k = (TW - numW) / raw.reduce((x, y) => x + y, 0), W = [numW, ...raw.map(v => v * k)], cols = [...Array(tab.cols).keys()];
     const c = (i, inner) => `<div data-tc style="width:${(W[i] / TW * 100).toFixed(4)}%;box-sizing:border-box;flex:none;position:relative;padding-right:${px(i === W.length - 1 ? 0 : gap)}">${inner}</div>`;
     const grip = j => edit && j < tab.cols - 1 ? `<div class="grip" data-grip="${a}.${t}.${j}" title="Drag to change the column widths. Double-click to put them back"></div>` : '';
-    let h = `<div data-tr="head" style="display:flex;padding-bottom:${px(headPad)}">` + (num ? c(0, '') : '') + cols.map(j => c(j + 1, F(`${base}heads.${j}`, hs, `Column ${j + 1}`, 'white-space:nowrap;') + grip(j) + (bare && j === tab.cols - 1 ? tools(a, t) : ''))).join('') + '</div>';
+    let h = `<div data-tr="head" style="display:flex;padding-bottom:${px(headPad)}">` + (num ? c(0, '') : '') + cols.map(j => c(j + 1, F(`${base}heads.${j}`, hs, `Column ${j + 1}`, 'white-space:nowrap;') + grip(j))).join('') + '</div>';
     for (let i = 0; i < n; i++) h += `<div data-tr="${i + 1}" style="display:flex;padding:${px(pad)} 0;${ruled && i < n - 1 ? `border-bottom:${px(.25)} solid ${RULE};` : !num && i < n - 1 ? `border-bottom:0 solid ${RULE};position:relative;` : ''}">` + (!num && !ruled && i < n - 1 ? `<i data-ln style="position:absolute;left:0;right:0;bottom:0;border-top:${px(.25)} solid ${RULE}"></i>` : '') + (num ? c(0, `<div class="s-locnum" data-s="locnum" style="white-space:nowrap">${i + 1}.</div>`) : '') +
       cols.map(j => c(j + 1, F(`${base}rows.${i}.${j}`, 'loc', i ? '·' : (tab.heads[j] || `Column ${j + 1}`), ruled && j === 0 ? 'text-wrap:balance;' : ''))).join('') + '</div>';
     return `<div data-tb="${esc(Book.tabName(L, {t, tab}))}" data-rules="${ruled || !num ? 1 : 0}">${h}</div>`;
@@ -1257,8 +1256,7 @@ function Page(ix, entry, n, o = {}) {
   const areaTables = a => { const T = Book.tabs(L).filter(x => x.a === a), all = T.reduce((s, x) => s + x.n, 0), big = T.length === 1 && T[0].n > 12;
     return T.map(x => {
       if (!edit && !big && !filled(x.tab.title) && !x.tab.rows.slice(0, x.n).some(r => r.slice(0, x.tab.cols).some(filled))) return '';
-      const titled = filled(x.tab.title) || (edit && !big), title = titled && F(x.base + 'title', 'head', x.t ? 'Second table title' : 'Table title');
-      return (titled ? `<div data-fr="Table title ${x.t + 1}" style="margin-bottom:${px(5)}">${edit ? `<div class="ttl">${title}${tools(x.a, x.t)}</div>` : title}</div>` : '') + table(x, all, !titled);
+      return (filled(x.tab.title) || (edit && !big) ? `<div data-fr="Table title ${x.t + 1}" style="margin-bottom:${px(5)}">${F(x.base + 'title', 'head', x.t ? 'Second table title' : 'Table title')}</div>` : '') + table(x, all);
     }); };
   const stack = a => areaTables(a).filter(Boolean).map((x, i) => i ? `<div style="margin-top:${px(20)}">${x}</div>` : x).join('');
   function senses() {
@@ -2614,7 +2612,7 @@ const App = {
     let row = []; for (let i = 0; i < N; i++) { const left = (e.page + i) % 2 === 0; if ((left || Phone.single) && row.length) { spreads.push(row); row = []; } row.push(i); } if (row.length) spreads.push(row);
     box.innerHTML = !N ? `<div class="empty"><p>There is nothing in ${e.region.name} yet.</p><button type="button" class="main" data-new="${e.id}">New ${e.region.one}</button></div>` : spreads.map(s => `<div class="spread${s.length === 1 ? ' one' : ''}"><div class="sheet">${s.map(i => Page(App.ix, e, i, {edit:App.prompts})).join('')}</div><p class="warn" data-for="${s.map(i => e.page + i).join(',')}" role="status"></p></div>`).join('');
     if (Phone.on) $$('#pages [data-k]').forEach(f => f.removeAttribute('contenteditable'));
-    App.fit(); App.after(); box.scrollTop = top; Writer.redrawn();
+    App.fit(); App.after(); box.scrollTop = top; Writer.redrawn(); Cells.paint();
   },
   fit() { const z = App.scale(); $$('#pages .spread').forEach(s => { const n = s.querySelectorAll('.pg').length, sh = s.querySelector('.sheet'); s.style.width = n * PW * U * z + 'px'; sh.style.transform = `scale(${z})`; sh.style.width = n * PW * U + 'px'; s.style.setProperty('--h', PH * U * z + 'px'); }); App.zoomLabel(); },
   /* zoom only the pages, keeping whatever is under the pointer (or the middle of the view) where it is */
@@ -2654,16 +2652,21 @@ function typed(el) {
 /* table cells: k -> [prefix, row, column, rows, columns] so a paste can spread */
 const gridOf = k => { let m; if ((m = /^(ranks\.\d\.who)\.(\d)\.(\d)$/.exec(k))) return [m[1], +m[2], +m[3], App.ix.byId[App.cur].obj.ranks[k.split('.')[1]].n, 3]; if ((m = /^(areas\.\d\.tabs\.\d\.rows)\.(\d+)\.(\d)$/.exec(k))) { const t = Book.tabAt(App.ix.byId[App.cur].obj, k); return t && [m[1], +m[2], +m[3], t.n, t.tab.cols]; } if ((m = /^(places)\.(\d+)\.(\d)$/.exec(k))) return [m[1], +m[2], +m[3], 10, 5]; if ((m = /^(quests)\.(\d)\.([01])$/.exec(k))) return [m[1], +m[2], +m[3], App.ix.byId[App.cur].obj.questCount, 2]; if ((m = /^(senses|cries)\.(\d)$/.exec(k))) return [m[1], +m[2], -1, m[1] === 'senses' ? 5 : 3, 1]; return null; };
 const itemRows = t => t.replace(/\r\n?/g, '\n').split('\n').map(r => r.split('\t').map(x => x.trim())).filter(r => r[0]);
+/* text from another program as rows and columns */
+function pastedRows(text) {
+  let rows = TSV.read(text.replace(/\n+$/, '')); if (!text.includes('\t')) rows = rows.filter(r => r.some(filled));
+  /* columns that only hold rolls (1, 2, 3 or 1-2, 3-4) are left behind, so a generator can be pasted straight from a spreadsheet */
+  if (rows.length > 3) { const roll = c => /^\d+\s*(?:[-–]\s*\d+)?[.)]?$/.test(c), W = Math.max(...rows.map(r => r.length)), drop = [...Array(W).keys()].filter(j => { const v = rows.map(r => (r[j] || '').trim()).filter(Boolean); return v.length && v.every(roll); }); if (drop.length && drop.length < W) rows = rows.map(r => r.filter((_, j) => !drop.includes(j))); }
+  /* a pasted list often brings its own numbers: 1. 2. 3. */
+  if (rows.length > 1 && rows.every(r => /^\s*\d+[.)]?\s*$/.test(r[0])) && rows[0].length > 1) rows = rows.map(r => r.slice(1)); else if (rows.length > 1 && rows.every(r => /^\s*\d+[.)]\s+\S/.test(r[0]))) rows = rows.map(r => [r[0].replace(/^\s*\d+[.)]\s+/, ''), ...r.slice(1)]);
+  return rows;
+}
 function pasteInto(el, text) {
   const k = el.dataset.k, g = gridOf(k); text = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
   /* several names pasted into a list make several entries; the first fills the one it was pasted into */
   if (/^items\.\d+\.name$/.test(k) && /[\t\n]/.test(text)) { const [a, ...more] = itemRows(text); if (!a) return; App.edit([[`${App.path(App.cur)}.${k}`, a[0]], ...(a[1] ? [[`${App.path(App.cur)}.${k.replace('name', 'desc')}`, a.slice(1).join(' ')]] : [])]); if (more.length) App.addItems(more); else App.refresh(); return; }
   if (g && /[\t\n]/.test(text)) {
-    let rows = text.split('\n').map(r => r.split('\t')); rows = rows.filter(r => r.some(c => c.trim()));
-    /* columns that only hold rolls (1, 2, 3 or 1-2, 3-4) are left behind, so a generator can be pasted straight from a spreadsheet */
-    if (rows.length > 3) { const roll = c => /^\d+\s*(?:[-–]\s*\d+)?[.)]?$/.test(c), W = Math.max(...rows.map(r => r.length)), drop = [...Array(W).keys()].filter(j => { const v = rows.map(r => (r[j] || '').trim()).filter(Boolean); return v.length && v.every(roll); }); if (drop.length && drop.length < W) rows = rows.map(r => r.filter((_, j) => !drop.includes(j))); }
-    /* a pasted list often brings its own numbers: 1. 2. 3. */
-    if (rows.length > 1 && rows.every(r => /^\s*\d+[.)]?\s*$/.test(r[0])) && rows[0].length > 1) rows = rows.map(r => r.slice(1)); else if (rows.length > 1 && rows.every(r => /^\s*\d+[.)]\s+\S/.test(r[0]))) rows = rows.map(r => [r[0].replace(/^\s*\d+[.)]\s+/, ''), ...r.slice(1)]);
+    const rows = pastedRows(text); if (g[0].startsWith('areas.')) return Cells.put(k, rows);
     const list = [], b = App.path(App.cur) + '.' + g[0], room = g[0] === 'places' && App.ix.byId[App.cur].kind === 'faction' ? [0, 3, 4] : null; let left = 0; if (room) { g[2] = room.indexOf(g[2]); g[4] = 3; }          // a room has three of a place's five lines
     rows.forEach((r, i) => { if (g[1] + i >= g[3]) { left++; return; } (g[2] < 0 ? [r.join(' ')] : r).forEach((v, j) => { if (g[2] < 0) list.push([`${b}.${g[1] + i}`, v.trim()]); else if (g[2] + j < g[4]) list.push([`${b}.${g[1] + i}.${room ? room[g[2] + j] : g[2] + j}`, v.trim()]); }); });
     App.edit(list); App.refresh(); const f = $(`#pages [data-k="${k}"]`); if (f) { f.focus({preventScroll:true}); caretEnd(f); }
@@ -3016,7 +3019,7 @@ async function start() {
   if (!BOOK) BOOK = Book.normalize(clone(SEED));
   await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem('rissen-last') || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
   try { const z = localStorage.getItem('rissen-zoom'); if (+z) App.zoom = +z; } catch (e) {}
-  await fontsReady(); wirePages(); wirePanel(); wireTables(); wireGrips(); wireMap(); wirePhone(); wireReorder(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
+  await fontsReady(); wirePages(); wirePanel(); wireCells(); wireGrips(); wireMap(); wirePhone(); wireReorder(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
   $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.line) App.point(b.dataset.line); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) App.go(b.dataset.id); });
@@ -3090,33 +3093,85 @@ const Icons = {
   },
 };
 
-/* ---------- the tables on the page: copying one onto another, and the widths of their columns ---------- */
+/* ---------- the tables on the page: cells work as in a spreadsheet, and columns are made wider or narrower by dragging ---------- */
 
-/* the two buttons beside a table's title. A copy is the words in the cells that show, blanks among them included. Pasting leaves the table's own
-   title, roll, headings and size alone and starts under the last row with words in it. The copy is kept in this browser, so it works between pages and windows */
-const TableCopy = {
-  KEY:'rissen-cells', own:null,
-  get() { try { const t = JSON.parse(localStorage.getItem(TableCopy.KEY)); if (Array.isArray(t)) return t; } catch (e) {} return TableCopy.own; },
-  mark() { document.body.classList.toggle('has-table', !!TableCopy.get()); },
-  at(at) { const [a, t] = at.split('.').map(Number), l = App.ix.byId[App.cur].obj, x = Book.tabs(l).find(q => q.a === a && q.t === t); return {x, name:Book.tabName(l, x), path:`${App.path(App.cur)}.areas.${a}.tabs.${t}`, cells:x.tab.rows.slice(0, x.n).map(r => r.slice(0, x.tab.cols))}; },
-  /* up to the last row and the last column with words in them */
-  used:cells => [cells.findLastIndex(r => r.some(filled)) + 1, Math.max(0, ...cells.map(r => r.findLastIndex(filled) + 1))],
-  copy(at) {
-    const {name, cells} = TableCopy.at(at); if (!TableCopy.used(cells)[0]) return notice(`“${name}” has nothing in it to copy.`);
-    TableCopy.own = cells; try { localStorage.setItem(TableCopy.KEY, JSON.stringify(cells)); } catch (e) { try { localStorage.removeItem(TableCopy.KEY); } catch (x) {} }
-    TableCopy.mark(); notice(`The cells of “${name}” are copied. Press the paste button beside another table to add them to it.`);
-  },
-  paste(at) {
-    const cells = TableCopy.get(); if (!cells) return notice('Nothing is copied yet. Press the copy button beside a table first.');
-    const {x, name, path, cells:has} = TableCopy.at(at), [rows, cols] = TableCopy.used(cells), from = TableCopy.used(has)[0], n = Math.min(rows, x.n - from), w = Math.min(cols, x.tab.cols), some = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
-    if (n < 1) return notice(`“${name}” is full, so nothing was pasted: ${some(rows, 'row')} did not fit.`);
-    App.edit(cells.slice(0, n).flatMap((r, i) => r.slice(0, w).map((v, j) => [`${path}.rows.${from + i}.${j}`, v]))); App.refresh();
-    const left = [rows > n && some(rows - n, 'row'), cols > w && some(cols - w, 'column')].filter(Boolean); if (left.length) notice(`${left.join(' and ')} did not fit in “${name}”.`, [['Undo', () => App.step('undo', 'redo', 1)]]); else $('#notice').hidden = true;
+/* cells as text, the way Excel and Google Sheets put them on the clipboard: a tab between columns, quotes round a cell that holds a tab, a line break or a quote at its start */
+const TSV = {
+  write:rows => rows.map(r => r.map(v => /[\t\n]|^"/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join('\t')).join('\n'),
+  read(text) {
+    const rows = [[]], re = /"((?:[^"]|"")*)"(?=[\t\n]|$)|([^\t\n]*)/y; let i = 0;
+    for (;;) {
+      re.lastIndex = i; const m = re.exec(text), quoted = m[1] !== undefined && /[\t\n]|""/.test(m[1]), end = quoted ? re.lastIndex : (text.slice(i).search(/[\t\n]/) + 1 || text.length - i + 1) - 1 + i;
+      rows[rows.length - 1].push(quoted ? m[1].replace(/""/g, '"') : text.slice(i, end)); if (end >= text.length) return rows; if (text[end] === '\n') rows.push([]); i = end + 1;
+    }
   },
 };
-function wireTables() {
-  TableCopy.mark(); addEventListener('storage', e => { if (e.key === TableCopy.KEY) { TableCopy.own = null; TableCopy.mark(); } });
-  $('#pages').addEventListener('click', e => { const b = e.target.closest('[data-tcopy],[data-tpaste]'); if (b) b.dataset.tcopy ? TableCopy.copy(b.dataset.tcopy) : TableCopy.paste(b.dataset.tpaste); });
+
+/* the chosen cells of one table. Row -1 is the headings. from is the cell it began in, which keeps the cursor; to is the opposite corner */
+const Cells = {
+  TYPE:'application/x-rissen-cells', sel:null,
+  parse(k) { const m = /^areas\.(\d)\.tabs\.(\d)\.(?:heads\.(\d)|rows\.(\d+)\.(\d))$/.exec(k || ''); return m && {b:`areas.${m[1]}.tabs.${m[2]}.`, r:m[4] === undefined ? -1 : +m[4], c:+(m[5] ?? m[3])}; },
+  key:(b, r, c) => b + (r < 0 ? `heads.${c}` : `rows.${r}.${c}`),
+  el:k => $(`#pages [data-k="${k}"]`),
+  tab(b) { return Book.tabs(App.ix.byId[App.cur].obj).find(t => t.base === b); },
+  /* the table cell the cursor is in */
+  here() { const el = document.activeElement && document.activeElement.closest('#pages [data-k]'), p = el && Cells.parse(el.dataset.k); return p && {...p, el}; },
+  box() { const s = Cells.sel; return {b:s.b, r0:Math.min(s.from[0], s.to[0]), r1:Math.max(s.from[0], s.to[0]), c0:Math.min(s.from[1], s.to[1]), c1:Math.max(s.from[1], s.to[1])}; },
+  keys({b, r0, r1, c0, c1}) { return Array.from({length:r1 - r0 + 1}, (_, i) => Array.from({length:c1 - c0 + 1}, (_, j) => Cells.key(b, r0 + i, c0 + j))); },
+  paint() {
+    $$('#pages .sel').forEach(x => x.classList.remove('sel')); if (Cells.sel && (Cells.sel.id !== App.cur || !Cells.tab(Cells.sel.b))) Cells.sel = null;
+    $('#pages').classList.toggle('picking', !!Cells.sel); if (Cells.sel) Cells.keys(Cells.box()).flat().forEach(k => { const e = Cells.el(k); if (e) e.classList.add('sel'); });
+  },
+  choose(b, from, to) { Cells.sel = {id:App.cur, b, from, to}; Cells.paint(); const a = document.activeElement, s = getSelection(), k = Cells.key(b, ...from); if (!a || a.dataset.k !== k) { const e = Cells.el(k); if (e) { e.focus({preventScroll:true}); caretEnd(e); } } else if (!s.isCollapsed) s.collapseToEnd(); },
+  clear() { if (Cells.sel) { Cells.sel = null; Cells.paint(); } },
+  /* the cell of a table nearest to a point, so a drag can run past its edges */
+  near(tb, x, y) { let best = null; for (const tr of tb.querySelectorAll('[data-tr]')) if (!best || tr.getBoundingClientRect().top <= y) best = tr; const all = [...best.querySelectorAll('[data-k]')]; return Cells.parse((all.filter(e => e.getBoundingClientRect().left <= x).pop() || all[0]).dataset.k); },
+  read:keys => keys.map(r => r.map(k => Book.get(App.ix.byId[App.cur].obj, k) || '')),
+  empty() { const p = App.path(App.cur) + '.', s = Cells.sel; App.edit(Cells.keys(Cells.box()).flat().map(k => [p + k, ''])); App.refresh(); if (s) Cells.choose(s.b, s.from, s.to); },
+  /* put rows of words in from one cell on, over what is there. What does not fit is left out, and said */
+  put(k, rows) {
+    const {b, r, c} = Cells.parse(k), t = Cells.tab(b); if (!t) return; const cols = Math.max(...rows.map(q => q.length)), n = Math.min(rows.length, t.n - r), w = Math.min(cols, t.tab.cols - c), p = App.path(App.cur) + '.', list = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < w; j++) if (rows[i][j] !== undefined) list.push([p + Cells.key(b, r + i, c + j), r + i < 0 ? rows[i][j].replace(/\s*\n\s*/g, ' ').trim() : rows[i][j].trim()]);
+    Cells.sel = null; App.edit(list); App.refresh(); if (!Phone.on) { if (n * w > 1) Cells.choose(b, [r, c], [r + n - 1, c + w - 1]); else { const e = Cells.el(k); if (e) { e.focus({preventScroll:true}); caretEnd(e); } } }
+    /* empty rows and columns at the end of what was copied are no loss */
+    const lost = (k, one) => k > 0 && `${k} ${one}${k === 1 ? '' : 's'}`, left = [lost(rows.findLastIndex(q => q.some(filled)) + 1 - n, 'row'), lost(Math.max(...rows.map(q => q.findLastIndex(filled) + 1)) - w, 'column')].filter(Boolean);
+    if (left.length) notice(`${left.join(' and ')} did not fit in this table.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
+  },
+};
+function wireCells() {
+  const P = $('#pages'); let d = null; const stop = e => { e.preventDefault(); e.stopPropagation(); };
+  P.addEventListener('mousedown', e => {
+    if (e.button || Phone.on) return; const el = e.target.closest('[data-k]'), p = el && Cells.parse(el.dataset.k), h = Cells.here();
+    if (p && e.shiftKey && h && h.b === p.b && el !== h.el) { stop(e); const from = Cells.sel ? Cells.sel.from : [h.r, h.c]; Cells.choose(p.b, from, [p.r, p.c]); d = {b:p.b, from, tb:el.closest('[data-tb]')}; return; }
+    Cells.clear(); if (p) d = {b:p.b, from:[p.r, p.c], tb:el.closest('[data-tb]')};
+  });
+  addEventListener('mousemove', e => { if (!d) return; if (!(e.buttons & 1) || !d.tb.isConnected) { d = null; return; } const q = Cells.near(d.tb, e.clientX, e.clientY), s = Cells.sel; if (!s && q.r === d.from[0] && q.c === d.from[1]) return; e.preventDefault(); if (!s || s.to[0] !== q.r || s.to[1] !== q.c || !getSelection().isCollapsed) Cells.choose(d.b, d.from, [q.r, q.c]); });
+  addEventListener('mouseup', () => { d = null; });
+  P.addEventListener('focusin', e => { const s = Cells.sel, el = e.target.closest('[data-k]'); if (s && (!el || el.dataset.k !== Cells.key(s.b, ...s.from))) Cells.clear(); });
+  P.addEventListener('focusout', () => setTimeout(() => { if (Cells.sel && document.hasFocus() && !Cells.here()) Cells.clear(); }));
+  /* with no cells chosen, a cursor in a cell copies the whole cell, as long as none of its words are marked */
+  const taken = () => { if (Cells.sel) return Cells.keys(Cells.box()); const h = Cells.here(); return h && getSelection().isCollapsed ? [[h.el.dataset.k]] : null; };
+  for (const type of ['copy', 'cut']) P.addEventListener(type, e => {
+    const keys = taken(); if (!keys) return; stop(e); const rows = Cells.read(keys); e.clipboardData.setData('text/plain', TSV.write(rows)); e.clipboardData.setData(Cells.TYPE, JSON.stringify(rows));
+    if (type === 'cut') { if (Cells.sel) Cells.empty(); else { const h = Cells.here(); h.el.textContent = ''; typed(h.el); } }
+  });
+  P.addEventListener('paste', e => {
+    const h = Cells.here(), el = e.target.closest('[data-k]'), s = Cells.sel, marked = !s && !getSelection().isCollapsed; let own = null; try { own = JSON.parse(e.clipboardData.getData(Cells.TYPE)); } catch (x) {}
+    /* the words of one cell, put in among other words */
+    if (el && own && own.length === 1 && own[0].length === 1 && (!h || marked)) { stop(e); document.execCommand(own[0][0] ? 'insertText' : 'delete', false, breaks(el.dataset.k) ? own[0][0] : own[0][0].replace(/\s*\n\s*/g, ' ')); return; }
+    if (!h || el !== h.el) return; const text = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n'), rows = own || (s || /[\t\n]/.test(text.replace(/\n+$/, '')) ? pastedRows(text) : null);
+    if (!rows || !rows.length) return; stop(e); if (!s) return Cells.put(h.el.dataset.k, rows);
+    /* one cell fills everything that is chosen; more than one goes in from the top left */
+    const q = Cells.box(), keys = Cells.keys(q); Cells.put(keys[0][0], rows.length === 1 && rows[0].length === 1 ? keys.map(r => r.map(() => rows[0][0])) : rows);
+  }, true);
+  P.addEventListener('keydown', e => {
+    const s = Cells.sel; if (!s || e.isComposing) return; const go = {ArrowUp:[-1, 0], ArrowDown:[1, 0], ArrowLeft:[0, -1], ArrowRight:[0, 1]}[e.key], t = Cells.tab(s.b), move = ([r, c]) => [Math.max(-1, Math.min(t.n - 1, r + go[0])), Math.max(0, Math.min(t.tab.cols - 1, c + go[1]))];
+    if (go) { stop(e); if (e.shiftKey) return Cells.choose(s.b, s.from, move(s.to)); const n = Cells.el(Cells.key(s.b, ...move(s.from))); Cells.clear(); n.focus({preventScroll:true}); n.scrollIntoView({block:'nearest'}); caretEnd(n); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { stop(e); Cells.empty(); }
+    else if (e.key === 'Escape' || e.key === 'Enter') { stop(e); Cells.clear(); }
+    else if (e.key === 'Tab') Cells.clear();
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { const h = Cells.here(); Cells.clear(); if (h) getSelection().selectAllChildren(h.el); }          /* typing writes over the first cell */
+  }, true);
 }
 
 /* drag the edge between two column heads */
@@ -3167,7 +3222,7 @@ const Writer = {
 const DoubleTap = {
   WAIT:280, wait:0, last:null, replay:false,
   tap(e) {
-    if (DoubleTap.replay || !Phone.on || e.pointerType === 'mouse' || e.target.closest('[data-go],[data-new],[data-shift],[data-track],[data-mark],.ttools')) return;
+    if (DoubleTap.replay || !Phone.on || e.pointerType === 'mouse' || e.target.closest('[data-go],[data-new],[data-shift],[data-track],[data-mark]')) return;
     const was = DoubleTap.last, x = e.clientX, y = e.clientY, two = was && e.timeStamp - was.at < DoubleTap.WAIT + 40 && Math.hypot(x - was.x, y - was.y) < 40;
     /* Safari opens its keyboard only during the tap itself, so there a line opens at once and a second tap closes it again */
     const now = 'ongesturestart' in window && !e.target.closest('[data-img],[data-bookimg]');
@@ -3198,7 +3253,7 @@ function wirePhone() {
   });
   /* lines are only a few pixels high, so a tap finds the nearest one */
   P.addEventListener('click', e => {
-    if (!Phone.on || (e.target.closest('[data-go],[data-new],[data-img],[data-bookimg],[data-shift],[data-track],[data-mark],.ttools') && !e.target.closest('[data-k]'))) return;
+    if (!Phone.on || (e.target.closest('[data-go],[data-new],[data-img],[data-bookimg],[data-shift],[data-track],[data-mark]') && !e.target.closest('[data-k]'))) return;
     let best = null, far = 28; for (const el of $$('#pages [data-k]')) { const r = el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < far) { far = d; best = el; } }
     best ? Writer.open(best.dataset.k) : Writer.close();
   });
