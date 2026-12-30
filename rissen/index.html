@@ -1243,7 +1243,7 @@ function Page(ix, entry, n, o = {}) {
   /* ---------- the table areas: one or two tables of any die, 1 to 4 columns, V20's look on each page. Ruled on the fourth page and in the generators ---------- */
   const WIDTHS = [{1:[312.5], 2:[176, 136.5], 3:[109, 91.5, 112], 4:[84, 76, 76, 76.5]}, {1:[318], 2:[222, 96], 3:[199, 62, 57], 4:[132, 62, 62, 62]}];
   /* without its roll a table loses the numbers; a hairline that takes no height tells its rows apart */
-  const tools = (a, t) => edit ? `<div class="ttools"><button type="button" tabindex="-1" data-tcopy="${a}.${t}" title="Copy this table" aria-label="Copy this table">${strokeIcon('<path d="M3.4 3.4H9V9H3.4Z"/><path d="M6.6 3.2V1H1V6.6H3.2"/>', 10, SOFT, .8)}</button><button type="button" tabindex="-1" data-tpaste="${a}.${t}" title="Paste the copied table here" aria-label="Paste the copied table here">${strokeIcon('<path d="M3.4 1.9H1.7V9.3H8.3V1.9H6.6"/><path d="M3.4 1H6.6V2.9H3.4Z"/><path d="M3.4 5H6.6M3.4 7H6.6"/>', 10, SOFT, .8)}</button></div>` : '';
+  const tools = (a, t) => edit ? `<div class="ttools"><button type="button" tabindex="-1" data-tcopy="${a}.${t}" title="Copy the cells of this table" aria-label="Copy the cells of this table">${strokeIcon('<path d="M3.4 3.4H9V9H3.4Z"/><path d="M6.6 3.2V1H1V6.6H3.2"/>', 10, SOFT, .8)}</button><button type="button" tabindex="-1" data-tpaste="${a}.${t}" title="Paste the copied cells into this table" aria-label="Paste the copied cells into this table">${strokeIcon('<path d="M3.4 1.9H1.7V9.3H8.3V1.9H6.6"/><path d="M3.4 1H6.6V2.9H3.4Z"/><path d="M3.4 5H6.6M3.4 7H6.6"/>', 10, SOFT, .8)}</button></div>` : '';
   function table({a, t, tab, n, base}, rowsHere, bare) {
     const num = tab.roll !== false, ruled = a === 1 || kind === 'gen', full = rowsHere > 12, numW = !num ? 0 : ruled ? 16 : 21.5, gap = ruled ? 4 : 6, hs = ruled ? 'col' : 'lochead', pad = full ? (ruled ? 1.125 : 0) : ruled ? 3 : 2, headPad = ruled ? 4 : 3;
     const raw = tab.w || (kind === 'gen' ? Array(tab.cols).fill(1) : WIDTHS[a][tab.cols]), k = (TW - numW) / raw.reduce((x, y) => x + y, 0), W = [numW, ...raw.map(v => v * k)], cols = [...Array(tab.cols).keys()];
@@ -3092,22 +3092,26 @@ const Icons = {
 
 /* ---------- the tables on the page: copying one onto another, and the widths of their columns ---------- */
 
-/* the two buttons beside a table's title. A copy is the whole table as it shows: title, roll, columns, headings, widths and words.
-   It is kept in this browser, so it can be pasted on another page or in another window */
+/* the two buttons beside a table's title. A copy is the words in the cells that show, blanks among them included. Pasting leaves the table's own
+   title, roll, headings and size alone and starts under the last row with words in it. The copy is kept in this browser, so it works between pages and windows */
 const TableCopy = {
-  KEY:'rissen-table', own:null,
-  get() { try { const t = JSON.parse(localStorage.getItem(TableCopy.KEY)); if (t) return t; } catch (e) {} return TableCopy.own; },
+  KEY:'rissen-cells', own:null,
+  get() { try { const t = JSON.parse(localStorage.getItem(TableCopy.KEY)); if (Array.isArray(t)) return t; } catch (e) {} return TableCopy.own; },
   mark() { document.body.classList.toggle('has-table', !!TableCopy.get()); },
-  at(at) { const [a, t] = at.split('.').map(Number), l = App.ix.byId[App.cur].obj, x = Book.tabs(l).find(q => q.a === a && q.t === t); return {x, name:Book.tabName(l, x), path:`${App.path(App.cur)}.areas.${a}.tabs.${t}`}; },
-  shown:tab => { const on = (v, i, j) => i < Book.size(tab) && j < tab.cols ? v : ''; return {...clone(tab), heads:tab.heads.map((v, j) => on(v, 0, j)), rows:tab.rows.map((r, i) => r.map((v, j) => on(v, i, j)))}; },
+  at(at) { const [a, t] = at.split('.').map(Number), l = App.ix.byId[App.cur].obj, x = Book.tabs(l).find(q => q.a === a && q.t === t); return {x, name:Book.tabName(l, x), path:`${App.path(App.cur)}.areas.${a}.tabs.${t}`, cells:x.tab.rows.slice(0, x.n).map(r => r.slice(0, x.tab.cols))}; },
+  /* up to the last row and the last column with words in them */
+  used:cells => [cells.findLastIndex(r => r.some(filled)) + 1, Math.max(0, ...cells.map(r => r.findLastIndex(filled) + 1))],
   copy(at) {
-    const {x, name} = TableCopy.at(at); TableCopy.own = TableCopy.shown(x.tab); try { localStorage.setItem(TableCopy.KEY, JSON.stringify(TableCopy.own)); } catch (e) { try { localStorage.removeItem(TableCopy.KEY); } catch (x) {} }
-    TableCopy.mark(); notice(`“${name}” is copied. Press the paste button beside any other table to put it there.`);
+    const {name, cells} = TableCopy.at(at); if (!TableCopy.used(cells)[0]) return notice(`“${name}” has nothing in it to copy.`);
+    TableCopy.own = cells; try { localStorage.setItem(TableCopy.KEY, JSON.stringify(cells)); } catch (e) { try { localStorage.removeItem(TableCopy.KEY); } catch (x) {} }
+    TableCopy.mark(); notice(`The cells of “${name}” are copied. Press the paste button beside another table to add them to it.`);
   },
   paste(at) {
-    const tab = TableCopy.get(); if (!tab) return notice('Nothing is copied yet. Press the copy button beside a table first.');
-    const {x, name, path} = TableCopy.at(at), had = [x.tab.title, ...x.tab.heads, ...x.tab.rows.flat()].some(filled); if (!App.edit([[path, clone(tab)]])) return notice('This table is already the same as the one you copied.');
-    App.refresh(); if (had) notice(`The copied table has replaced “${name}”.`, [['Undo', () => App.step('undo', 'redo', 1)]]); else $('#notice').hidden = true;
+    const cells = TableCopy.get(); if (!cells) return notice('Nothing is copied yet. Press the copy button beside a table first.');
+    const {x, name, path, cells:has} = TableCopy.at(at), [rows, cols] = TableCopy.used(cells), from = TableCopy.used(has)[0], n = Math.min(rows, x.n - from), w = Math.min(cols, x.tab.cols), some = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
+    if (n < 1) return notice(`“${name}” is full, so nothing was pasted: ${some(rows, 'row')} did not fit.`);
+    App.edit(cells.slice(0, n).flatMap((r, i) => r.slice(0, w).map((v, j) => [`${path}.rows.${from + i}.${j}`, v]))); App.refresh();
+    const left = [rows > n && some(rows - n, 'row'), cols > w && some(cols - w, 'column')].filter(Boolean); if (left.length) notice(`${left.join(' and ')} did not fit in “${name}”.`, [['Undo', () => App.step('undo', 'redo', 1)]]); else $('#notice').hidden = true;
   },
 };
 function wireTables() {
