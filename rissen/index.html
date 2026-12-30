@@ -1267,7 +1267,7 @@ function Page(ix, entry, n, o = {}) {
   const stack = a => areaTables(a).filter(Boolean).map((x, i) => i ? `<div style="margin-top:${px(20)}">${x}</div>` : x).join('');
   function senses() {
     const it = L.senses.map((v, i) => (edit || filled(v)) ? `<div style="display:flex;align-items:center;gap:${px(7)}"><div data-slot="icon" ${edit ? `data-bookimg="senseIcons.${i}" title="Add the ${esc(BOOK.senseNames[i].toLowerCase())} icon (used on every page)" tabindex="0" role="button"` : ''}>${IMAGES.has(BOOK.senseIcons[i]) ? picture(BOOK.senseIcons[i], 12.6, 12.6, 'contain') : ring(12.6)}</div>` +
-      `<div data-fr="${esc(BOOK.senseNames[i])}" style="flex:1 1 0;min-width:0">${F(`senses.${i}`, 'sense', BOOK.senseNames[i], 'text-wrap:balance;', 'keep', keepItems)}</div></div>` : '').join('');
+      `<div data-fr="${esc(BOOK.senseNames[i])}" style="flex:1 1 0;min-width:0">${F(`senses.${i}`, 'sense', BOOK.senseNames[i], '', 'keep', keepItems)}</div></div>` : '').join('');
     return it && `<div style="display:flex;flex-direction:column;gap:${px(5)}">${it}</div>`;
   }
   /* a drawing of Alex's own, or the stand-in, under the names of what can be seen */
@@ -1757,7 +1757,7 @@ async function exportIDML({entries, onStep, onWarn, cancelled}) {
       return runs.length ? [{style:st.name, runs}] : [];
     }
     if (el.querySelector('br')) return [...el.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).map(n => ({style:st.name, runs:[[n.data.trim(), '']]}));
-    const keep = /balance/.test(el.getAttribute('style') || '');
+    const keep = /balance/.test(el.getAttribute('style') || '') || el.classList.contains('keep');
     if (keep) { let t = '', last = null; for (const w of Collect.words(el, O)) { if (last && Math.abs(w.line - last.line) > 3) t = t.trimEnd() + ' ' + LS; t += w.t + (w.sp ? ' ' : ''); last = w; } t = t.trim(); return t ? [{style:st.name, runs:[[t, '']]}] : []; }
     for (const line of el.textContent.replace(/\u00a0/g, ' ').split('\n')) if (line.trim()) out.push({style:st.name, runs:[[line.trim(), '']]});
     return out;
