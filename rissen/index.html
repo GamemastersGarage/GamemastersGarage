@@ -456,8 +456,17 @@ const BLOCKS = (() => {
     if (!A.length) A.push(r() * TAU); const sort = () => A.sort((a, b) => a - b); sort();
     for (let go = 0; go < 6; go++) { let k = 0, g = 0; A.forEach((a, i) => { const d = i + 1 < A.length ? A[i + 1] - a : A[0] + TAU - a; if (d > g) { g = d; k = i; } }); if (g < 2.3) break; A.push(A[k] + g * (g > 4.6 ? some(.3, .36) : some(.42, .58))); sort(); }
     const wedges = A.map((a, i) => [a, i + 1 < A.length ? A[i + 1] : A[0] + TAU]);
-    const warp = field(r, 4, 150, 320, o.bend * 24), flat = p => p;
-    const put = (list, pg, M, least = 8) => { const q = clipRect(densify(pg, 5).map(p => { const w = M(p), d = warp(w); return [w[0] + d[0], w[1] + d[1]]; }), R); if (q.length > 2 && areaOf(q) > least && (list !== houses || areaOf(q) > 9 && obb(q).wid > 2.4)) list.push(q.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100])); };
+    const warp = field(r, 4, 150, 320, o.bend * 30), flat = p => p;
+    const bent = (p, M) => { const w = M(p), d = warp(w); return [w[0] + d[0], w[1] + d[1]]; };
+    /* a bend moves a building and turns it to its street; its walls stay straight and its corners as they were. It is as wide as the
+       tighter of its front and back allow, so on a curve neighbours stand a little apart rather than in each other */
+    const stand = (pg, M) => {
+      const us = pg.map(p => p[0]), vs = pg.map(p => p[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, c = bent([cu, cv], M);
+      const a = bent([u0, cv], M), b = bent([u1, cv], M), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], wide = v => { const p = bent([u0, v], M), q = bent([u1, v], M); return Math.hypot(q[0] - p[0], q[1] - p[1]) / (u1 - u0 || 1); };
+      const t = bent([cu, v0], M), e = bent([cu, v1], M), y = (x[0] * (e[1] - t[1]) - x[1] * (e[0] - t[0])) / (v1 - v0 || 1), k = Math.min(1.15, wide(v0), wide(v1));
+      return pg.map(([u, v]) => { const m = (u - cu) * k, n = (v - cv) * y; return [c[0] + x[0] * m - x[1] * n, c[1] + x[1] * m + x[0] * n]; });
+    };
+    const put = (list, pg, M, least = 8) => { if (pg.length < 3) return; const q = clipRect(stand(pg, M), R); if (q.length > 2 && areaOf(q) > least && (list !== houses || areaOf(q) > 9 && obb(q).wid > 2.4)) list.push(q.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100])); };
     const tree = (p, M, rad = some(1.3, 2.3)) => { const w = M(p), d = warp(w), c = [w[0] + d[0], w[1] + d[1]]; if (c[0] - rad > R.x0 && c[0] + rad < R.x1 && c[1] - rad > R.y0 && c[1] + rad < R.y1) trees.push([c[0], c[1], rad]); };
     const convex = (q, pg) => { let s = 0; for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) s += pg[j][0] * pg[i][1] - pg[i][0] * pg[j][1]; const k = s > 0 ? 1 : -1;
       for (let i = 0; i < pg.length && q.length > 2; i++) { const a = pg[i], b = pg[(i + 1) % pg.length], n = [-(b[1] - a[1]) * k, (b[0] - a[0]) * k]; q = clipHalf(q, n, dot(a, n)); } return q; };
@@ -468,6 +477,7 @@ const BLOCKS = (() => {
       const us = pg.map(p => p[0]), vs = pg.map(p => p[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), mid = (v0 + v1) / 2, wide = v1 - v0, long = u1 - u0, big = areaOf(pg);
       if (big < B * B * .35) return;
       const across = u => { let lo = 1e9, hi = -1e9; pg.forEach((a, i) => { const b = pg[(i + 1) % pg.length]; if ((a[0] - u) * (b[0] - u) <= 0 && a[0] !== b[0]) { const v = a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]); lo = Math.min(lo, v); hi = Math.max(hi, v); } }); return [lo, hi]; };
+      const along = v => { let lo = 1e9, hi = -1e9; pg.forEach((a, i) => { const b = pg[(i + 1) % pg.length]; if ((a[1] - v) * (b[1] - v) <= 0 && a[1] !== b[1]) { const u = a[0] + (b[0] - a[0]) * (v - a[1]) / (b[1] - a[1]); lo = Math.min(lo, u); hi = Math.max(hi, u); } }); return hi >= lo ? [lo, hi] : null; };
       const inside = (p, m) => { const c = across(p[0]); return p[0] > u0 + m && p[0] < u1 - m && p[1] > c[0] + m && p[1] < c[1] - m; };
       const plant = (n, m) => { for (let i = 0; i < n; i++) { const p = [some(u0, u1), some(v0, v1)]; if (inside(p, m)) tree(p, M); } };
       const pick = r(), uc = (u0 + u1) / 2, roomy = big > wide * long * .8 && wide > B * 2 && long > B * 2.6;
@@ -484,12 +494,15 @@ const BLOCKS = (() => {
       const one = wide < B * 1.75, cuts = () => { const n = Math.max(1, Math.round(long / (B * some(.85, 1.05)))), w = Array.from({length:n}, () => some(.65, 1.35)), s = w.reduce((a, b) => a + b, 0); let u = u0; return w.map(x => [u, u += x / s * long]); };
       for (const side of one ? [0] : [-1, 1]) {
         const C = cuts(); C.forEach(([a, b], i) => {
-          const end = i === 0 || i === C.length - 1, built = r() < .3 + .7 * o.full + (end ? .08 : 0), c = across((a + b) / 2), loose = r() > .25 + o.full * .8, gapL = loose ? some(.4, 1.8) : 0, gapR = loose ? some(.4, 1.8) : 0, set = r() < .16 ? some(.6, 1.8) : 0;
+          const end = i === 0 || i === C.length - 1, built = r() < .3 + .7 * o.full + (end ? .08 : 0), c = across((a + b) / 2), loose = r() > .25 + o.full * .8, gapL = loose ? some(.4, 1.8) : 0, gapR = loose ? some(.4, 1.8) : 0, back = r() < .16 ? some(.6, 1.8) : 0;
           const half = side ? Math.max(0, side < 0 ? mid - c[0] : c[1] - mid) : c[1] - c[0]; let d = B * some(.8, 1.3) * (.8 + .25 * o.full); if (end && r() < .3 + .6 * o.full || half - d < B * .22 || !side) d = half; const wing = d < half - B * .3 && r() < .2 + .4 * o.full ? Math.min(half - d, B * some(.35, .9)) : 0, wl = r() < .5, wu = (b - a) * some(.35, .55);
           if (!built || half < 1.5) { const p = [(a + b) / 2, side < 0 ? (c[0] + mid) / 2 : side ? (c[1] + mid) / 2 : mid]; if (r() < o.trees * 1.3 && inside(p, 2.4)) tree(p, M); return; }
-          const x0 = a + gapL, x1 = b - gapR; if (x1 - x0 < 1.5) return;
+          let x0 = a + gapL, x1 = b - gapR; if (x1 - x0 < 1.5) return;
+          /* square to its street: drawn in from a slanting block edge, unless that leaves too little of it */
+          const at = side < 0 || !side ? c[0] : c[1], dir = side > 0 ? -1 : 1, ends = [at + dir * .5, at + dir * (d + wing - .1)].map(along).filter(Boolean), n0 = Math.max(x0, ...ends.map(z => z[0])), n1 = Math.min(x1, ...ends.map(z => z[1])), square = n1 - n0 > Math.max(3.5, (x1 - x0) * .5); if (square) { x0 = n0; x1 = n1; }
+          let front = at; if (square) { const p = across(x0 + .01), q = across(x1 - .01); front = dir > 0 ? Math.max(p[0], q[0]) : Math.min(p[1], q[1]); if (!side) d = Math.min(p[1], q[1]) - front; if (d < 2) return; }
           /* the front follows the street; y runs from the front back into the yard */
-          const F = side < 0 || !side ? c[0] : c[1], s = side > 0 ? -1 : 1, out = -40, q = wing ? (wl ? [[x0, out], [x1, out], [x1, d], [x0 + wu, d], [x0 + wu, d + wing], [x0, d + wing]] : [[x0, out], [x1, out], [x1, d + wing], [x1 - wu, d + wing], [x1 - wu, d], [x0, d]]) : box(x0, set || out, x1, d);
+          const F = front, s = dir, out = square ? 0 : -40, q = wing ? (wl ? [[x0, out], [x1, out], [x1, d], [x0 + wu, d], [x0 + wu, d + wing], [x0, d + wing]] : [[x0, out], [x1, out], [x1, d + wing], [x1 - wu, d + wing], [x1 - wu, d], [x0, d]]) : box(x0, back || out, x1, d);
           let z = convex(q.map(([u, y]) => [u, F + s * y]), pg); if (side && z.length > 2) z = side < 0 ? clipHalf(z, [0, -1], -mid) : clipHalf(z, [0, 1], mid); if (z.length > 2) put(houses, z, M);
           if (!wing && half - d > 5 && r() < o.trees * .8) { const p = [some(a, b), F + s * some(d + 2.6, half - 1)]; if (inside(p, 1.8)) tree(p, M, some(1.1, 1.8)); }
         });
@@ -510,7 +523,7 @@ const BLOCKS = (() => {
       const step = (g, depth) => {
         if (g.length < 3) return; const q = obb(g); if (q.wid < B * .5) return;
         if (q.len <= LEN * 1.35 && q.wid <= W * 1.2) { const ax = q.ax, n = [-ax[1], ax[0]]; if (touches(g)) { const c = centroid(g); fill(g.map(p => [dot(p, ax), dot(p, n)]), ([u, v]) => [ax[0] * u + n[0] * v, ax[1] * u + n[1] * v], Math.hypot(c[0] - C[0], c[1] - C[1]) < reach + W * 1.6 && c[1] > R.y0 && c[0] > R.x0); } return; }
-        const t = (r() - .5) * (.06 + .5 * o.bend), n = [q.ax[0] * Math.cos(t) - q.ax[1] * Math.sin(t), q.ax[0] * Math.sin(t) + q.ax[1] * Math.cos(t)], ds = g.map(p => dot(p, n)), lo = Math.min(...ds), hi = Math.max(...ds), c = lo + (hi - lo) * (q.len > LEN * 3 ? some(.35, .65) : some(.42, .58)), h = Math.max(lane * some(.75, 1.2), main * .8 * Math.pow(.62, depth)) / 2;
+        const t = (r() - .5) * (.06 + .28 * o.bend), n = [q.ax[0] * Math.cos(t) - q.ax[1] * Math.sin(t), q.ax[0] * Math.sin(t) + q.ax[1] * Math.cos(t)], ds = g.map(p => dot(p, n)), lo = Math.min(...ds), hi = Math.max(...ds), c = lo + (hi - lo) * (q.len > LEN * 3 ? some(.35, .65) : some(.42, .58)), h = Math.max(lane * some(.75, 1.2), main * .8 * Math.pow(.62, depth)) / 2;
         step(clipHalf(g, n, c + h), depth + 1); step(clipHalf(g, [-n[0], -n[1]], h - c), depth + 1);
       };
       step(pg, 0);
