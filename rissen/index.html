@@ -85,6 +85,9 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 .link.miss{display:inline;font-weight:inherit}
 /* a table without its roll has no line beside its empty rows */
 [data-noline]{border-bottom-color:transparent!important}[data-noline]>[data-ln]{display:none}
+
+/* a note: a sheet of its own, as long as its words */
+.spread .pg.note{align-self:flex-start}.note .addpart{font:300 17px 'RB Montserrat',sans-serif;margin-top:44px;padding:8px 16px;color:#55554f;background:#fff;border:1px solid #c4c4bf;cursor:pointer}.note .t{text-align:left;padding-left:0}
 </style>
 </head>
 <body data-view="pages">
@@ -143,6 +146,8 @@ const slug = s => String(s).toLowerCase().replace(/[’']/g, '').normalize('NFD'
 const filled = s => typeof s === 'string' && s.trim() !== '';
 /* the back of the book: four sections after the places, each with its own template */
 const BACK = {factions:{id:'factions', name:'Factions', one:'faction', back:true}, fauna:{id:'fauna', name:'Fauna', one:'creature', back:true}, flora:{id:'flora', name:'Flora', one:'plant', back:true}, generators:{id:'generators', name:'Generators', one:'generator', back:true}};
+/* pages for Alex's own reading: they have no page number and never go into the book, the Check tab or an export (Alex, 30 Dec) */
+const NOTES = {id:'notes', name:'Notes', one:'note', back:true};
 const ROOM = {0:'Room', 3:'Who is here', 4:'Notes'};                   /* what a room on a headquarters map holds */
 const STATUSES = ['', 'Draft', 'Final'];
 const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'];
@@ -156,7 +161,7 @@ const Book = {
   /* every region and place with its pages, worked out from the order, so page numbers are never typed */
   index(book = BOOK) {
     let p = book.startPage;
-    const out = {list:[], byId:{}, pages:{}, back:[]};
+    const out = {list:[], byId:{}, pages:{}, back:[], notes:[]};
     const add = (kind, region, obj, name, n) => {
       if (kind === 'gen' && n > 1 && p % 2) { out.list[out.list.length - 1].pages++; p++; }          /* a generator over facing pages starts on a left-hand page; the page before it stays blank */
       const e = {id:obj.id, kind, region, obj, page:p, name, pages:n, real:n}; out.byId[obj.id] = e; if (!n) return;
@@ -167,13 +172,14 @@ const Book = {
     for (const k of ['fauna', 'flora']) add('entries', BACK[k], book[k], BACK[k].name, Math.ceil(book[k].items.length / book[k].per));
     for (const g of book.generators) add('gen', BACK.generators, g, g.name || 'New generator', g.pages);
     for (const e of out.list) for (let i = 0; i < e.pages; i++) out.pages[e.page + i] = {entry:e, n:i};
+    for (const o of book.notes || []) { const e = {id:o.id, kind:'note', region:NOTES, obj:o, page:0, name:o.name || 'New note', pages:1, real:1}; out.byId[o.id] = e; out.notes.push(e); }      /* beside the list, so nothing that goes through the book meets them */
     out.first = book.startPage; out.last = p - 1;
     return out;
   },
   /* where anything with an ID lives in the book */
   where(id, book = BOOK) {
     for (let r = 0; r < book.regions.length; r++) { if (book.regions[r].id === id) return `regions.${r}`; const l = book.regions[r].locs.findIndex(x => x.id === id); if (l >= 0) return `regions.${r}.locs.${l}`; }
-    for (const [k, list] of [['factions', book.factions], ['generators', book.generators]]) for (let i = 0; i < (list || []).length; i++) { if (list[i].id === id) return `${k}.${i}`; const j = (list[i].items || []).findIndex(x => x.id === id); if (j >= 0) return `${k}.${i}.items.${j}`; }
+    for (const [k, list] of [['factions', book.factions], ['generators', book.generators], ['notes', book.notes]]) for (let i = 0; i < (list || []).length; i++) { if (list[i].id === id) return `${k}.${i}`; const j = (list[i].items || []).findIndex(x => x.id === id); if (j >= 0) return `${k}.${i}.items.${j}`; }
     for (const k of ['fauna', 'flora']) if (book[k]) { if (id === k) return k; const j = book[k].items.findIndex(x => x.id === id); if (j >= 0) return `${k}.items.${j}`; }
     return '';
   },
@@ -273,10 +279,11 @@ const Book = {
     });
     for (const k of ['fauna', 'flora']) { const x = b[k] || {}; b[k] = {id:k, title:str(x.title ?? BACK[k].name), per:Math.max(2, Math.min(6, Math.round(+x.per) || 4)), items:items(x.items)}; }
     b.generators = (Array.isArray(b.generators) ? b.generators : S.generators || []).map(g => ({id:str(g.id) || slug(g.name || 'generator'), name:str(g.name), status:str(g.status), notes:str(g.notes), pages:Math.max(1, Math.min(4, Math.round(+g.pages) || 1)), areas:areas(g.areas, 4, 'd20', 1)}));
+    b.notes = (Array.isArray(b.notes) ? b.notes : []).map(o => ({id:str(o.id) || 'note', name:str(o.name), items:(Array.isArray(o.items) && o.items.length ? o.items : [{}]).map(x => ({id:str(x.id), name:str(x.name), desc:str(x.desc)}))}));
     /* one ID, one thing */
     const ids = new Set(Object.keys(BACK)); for (const r of b.regions) { ids.add(r.id); r.locs.forEach(l => ids.add(l.id)); }
     const own = (x, base) => { const q = x.id || slug(base); let id = q, n = 2; while (ids.has(id)) id = q + '-' + n++; ids.add(id); x.id = id; };
-    for (const f of b.factions) { own(f); f.items.forEach(x => own(x, 'item ' + x.name)); } for (const g of b.generators) own(g); for (const k of ['fauna', 'flora']) b[k].items.forEach(x => own(x, k + ' ' + x.name));
+    for (const f of b.factions) { own(f); f.items.forEach(x => own(x, 'item ' + x.name)); } for (const g of b.generators) own(g); for (const o of b.notes) { own(o); o.items.forEach(x => own(x, 'part ' + x.name)); } for (const k of ['fauna', 'flora']) b[k].items.forEach(x => own(x, k + ' ' + x.name));
     return b;
   },
 };
@@ -1186,6 +1193,10 @@ function Page(ix, entry, n, o = {}) {
     if (!edit) return `<div class="t s-${s} ${cls}" data-s="${s}"${st}>${fmt ? fmt(v) : esc(v)}</div>`;
     return `<div class="t s-${s} ${cls}" data-s="${s}" data-k="${k}" data-ph="${esc(ph)}" contenteditable="${PLAIN}" spellcheck="true" role="textbox" aria-label="${esc(ph)}"${fmt ? ` data-fmt="${fmt === keepItems ? 'items' : 'hyphens'}"` : ''}${st}>${fmt ? fmt(v) : esc(v)}</div>`;
   };
+  /* a note: one sheet as long as its words, each part a heading and its text, in the order they were written */
+  if (kind === 'note') return `<section class="pg note${edit ? ' ed' : ''}" data-page="0" data-n="0" data-id="${entry.id}" data-kind="note" lang="en-GB" style="width:${px(PW)};min-height:${px(PH)};box-sizing:border-box;padding:${px(40)} ${px((PW - TW) / 2)}" aria-label="Note">` +
+    `<div data-fr="Title">${F('name', 'title2', 'Note', 'line-height:1.2')}</div>` + L.items.map((x, i) => `<div data-item="${i}" style="margin-top:${px(20)}">${edit || filled(x.name) ? `<div data-fr="Heading">${F(`items.${i}.name`, 'place', 'Heading')}</div>` : ''}<div data-fr="Text" style="margin-top:${px(4)}">${F(`items.${i}.desc`, 'loc', 'Write here', `white-space:pre-wrap;line-height:${px(13.5)}`)}</div></div>`).join('') +
+    (edit ? `<button type="button" class="addpart" data-addpart>Add a part</button>` : '') + '</section>';
   const has = k => edit || filled(Book.get(L, k));
   const slot = (k, label) => edit ? `data-img="${k}" title="${esc(label)}" tabindex="0" role="button"` : '';
   /* a picture: its own vector drawing, or the image itself */
@@ -2352,7 +2363,7 @@ function merge3(b, m, t, key, pick = (p, b, m) => m, path = '') {
   const same = (x, y) => canon(x) === canon(y), at = k => path ? path + '.' + k : String(k); if (same(m, b) || same(m, t)) return t; if (same(t, b)) return m;
   if (Array.isArray(m) && Array.isArray(t)) {
     const B = Array.isArray(b) ? b : [];
-    if (['regions', 'locs', 'items', 'marks', 'lines', 'spots', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x, undefined, pick, at(m.indexOf(mine)))); else if (was === undefined || (key === 'regions' && !same(was, x))) out.push(x); } for (const x of m) { const was = has(B, x); if (has(t, x) === undefined && (was === undefined || (key === 'regions' && !same(was, x)))) out.push(x); } return out; }
+    if (['regions', 'locs', 'items', 'marks', 'lines', 'spots', 'notes', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x, undefined, pick, at(m.indexOf(mine)))); else if (was === undefined || (key === 'regions' && !same(was, x))) out.push(x); } for (const x of m) { const was = has(B, x); if (has(t, x) === undefined && (was === undefined || (key === 'regions' && !same(was, x)))) out.push(x); } return out; }
     return m.length === t.length ? m.map((x, i) => merge3(B[i], x, t[i], undefined, pick, at(i))) : pick(path, b, m, t);
   }
   const plain = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -2544,7 +2555,7 @@ const Merge = {
   slider:(p, v) => { const e = p.endsWith('1') ? ['crowd', 'tumbleweed'] : ['smile', 'skull']; return v <= 0 ? `At the ${e[0]}` : v >= 1 ? `At the ${e[1]}` : v === .5 ? 'In the middle' : `Nearer the ${e[v > .5 ? 1 : 0]}`; },
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
-    const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators'}[top] || 'Settings';
+    const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators', notes:'Notes'}[top] || 'Settings';
     const known = {notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
     const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
   },
@@ -2618,7 +2629,7 @@ const History = {
         const b = e.target.closest('[data-h]'); if (!b) return; const h = b.dataset.h; if (h === 'back') return back(); if (h === 'copy') return Online.copy(book); b.disabled = true; await App.version('before going back');
         if (h === 'all') { loadBook(clone(book)); return notice(`The book is as it was on ${when}.`); }
         const k = $('#hone', d).value, part = clone(old[k]), at = App.path(k), kind = book.factions.some(x => x.id === k) ? 'factions' : 'generators', from = book.regions.find(r => r.locs.some(l => l.id === k)), i = from ? BOOK.regions.findIndex(r => r.id === from.id) : -1;
-        App.edit(k === ROOT ? Object.keys(part).filter(q => !['regions', ...JOINS, 'title', 'bookId', 'hidden'].includes(q)).map(q => [q, part[q]]) : at ? [[at, part]] : i >= 0 ? [[`regions.${i}.locs`, [...BOOK.regions[i].locs, part]]] : from ? [['regions', [...BOOK.regions, {...clone(from), locs:[part]}]]] : [[kind, [...clone(BOOK[kind]), part]]]); d.close(); App.ix = Book.index();
+        App.edit(k === ROOT ? Object.keys(part).filter(q => !['regions', ...JOINS, 'title', 'bookId', 'hidden'].includes(q) && !(q === 'notes' && !part.notes.length)).map(q => [q, part[q]]) : at ? [[at, part]] : i >= 0 ? [[`regions.${i}.locs`, [...BOOK.regions[i].locs, part]]] : from ? [['regions', [...BOOK.regions, {...clone(from), locs:[part]}]]] : [[kind, [...clone(BOOK[kind]), part]]]); d.close(); App.ix = Book.index();
         const name = k === ROOT ? 'The map and book settings are' : Merge.place(k, [old]) + ' is'; if (App.ix.byId[k]) App.go(k); else App.refresh(); if (App.view === 'map') App.map(); notice(`${name} as on ${when}. Nothing else changed.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
       };
     });
@@ -2734,14 +2745,16 @@ const App = {
       if (q && !rows.join('')) return '';
       return `<details data-r="${g.id}"${q || App.openR.has(g.id) ? ' open' : ''}><summary${here ? ' class="here"' : ''}>${g.name}<small>${first}</small></summary>${rows.join('')}<button type="button" class="new" data-new="${g.id}">New ${g.one}</button></details>`;
     }).join('');
+    const N = BOOK.notes.map(o => fits(o.name) ? row(o.id, o.name || 'New note', '', '') : '').join('');
+    const notes = q && !N ? '' : `<hr><details data-r="notes"${q || App.openR.has('notes') ? ' open' : ''}><summary${App.ix.byId[App.cur].kind === 'note' ? ' class="here"' : ''}>Notes<small>Not in the book</small></summary>${N}<button type="button" class="new" data-new="notes">New note</button></details>`;
     const words = App.found($('#filter').value.trim());
-    $('#list').innerHTML = places + (places && back ? '<hr>' : '') + back + (words && (places || back) ? '<hr>' : '') + words || '<p class="none">Nothing in the book has that in it.</p>';
+    $('#list').innerHTML = places + (places && back ? '<hr>' : '') + back + (places || back ? notes : notes.replace('<hr>', '')) + (words && (places || back || notes) ? '<hr>' : '') + words || '<p class="none">Nothing in the book has that in it.</p>';
     const all = App.ix.list.filter(e => e.kind === 'loc').map(e => e.obj); $('#total').textContent = `${all.filter(l => l.status === 'Final').length} of ${all.length} places final. ${Math.round(all.reduce((s, l) => s + Book.progress(l), 0) / (all.length || 1) * 100)}% written.`;
   },
   /* every line you can read on a page, or beside it, with what it is called */
   lines(e) {
     const l = e.obj, out = [], put = (k, v) => { if (typeof v === 'string' && filled(v)) out.push([k, v]); };
-    for (const k of ['title', 'suffix', 'tagline', 'desc', 'intro', 'oneLine', 'notes']) put(k, l[k]);
+    if (e.kind === 'note') put('name', l.name); for (const k of ['title', 'suffix', 'tagline', 'desc', 'intro', 'oneLine', 'notes']) put(k, l[k]);
     (l.quests || []).slice(0, l.questCount).forEach((q, i) => { put(`quests.${i}.0`, q[0]); put(`quests.${i}.1`, q[1]); }); for (const k of ['senses', ...(l.foot === 'art' ? [] : ['cries'])]) (l[k] || []).forEach((v, i) => put(`${k}.${i}`, v));
     (l.places || []).forEach((r, i) => r.forEach((v, j) => { if (e.kind !== 'faction' || [0, 3, 4].includes(j)) put(`places.${i}.${j}`, v); })); (l.ranks || []).slice(0, l.rankCount).forEach((r, i) => r.who.slice(0, r.n).forEach((w, j) => w.forEach((v, c) => put(`ranks.${i}.who.${j}.${c}`, v))));
     if (l.areas) { for (const t of Book.tabs(l)) { put(t.base + 'title', t.tab.title); t.tab.heads.slice(0, t.tab.cols).forEach((h, i) => put(`${t.base}heads.${i}`, h)); } for (const c of Book.cells(l)) put(c.k, c.v); }
@@ -2749,9 +2762,9 @@ const App = {
   },
   found(q) {
     if (q.length < 2) return ''; q = q.toLowerCase(); const all = [];
-    for (const e of App.ix.list) for (const [k, v] of App.lines(e)) { const i = v.toLowerCase().indexOf(q); if (i >= 0) all.push([e, k, v, i]); } if (!all.length) return '';
+    for (const e of [...App.ix.list, ...App.ix.notes]) for (const [k, v] of App.lines(e)) { const i = v.toLowerCase().indexOf(q); if (i >= 0) all.push([e, k, v, i]); } if (!all.length) return '';
     const cut = (v, i) => { let a = Math.max(0, i - 22); while (a > 0 && /\S/.test(v[a - 1])) a--; const z = i + q.length; return `${a ? '…' : ''}${esc(v.slice(a, i))}<mark>${esc(v.slice(i, z))}</mark>${esc(v.slice(z, z + 40))}${v.length > z + 40 ? '…' : ''}`; };
-    return `<p class="hits">In the words: ${all.length}${all.length > 80 ? ', first 80 shown' : ''}</p>` + all.slice(0, 80).map(([e, k, v, i]) => `<button data-id="${esc(e.id)}" data-line="${k}"><span>${esc(e.name)}<em>${cut(v, i)}</em></span><small>${e.page}</small></button>`).join('');
+    return `<p class="hits">In the words: ${all.length}${all.length > 80 ? ', first 80 shown' : ''}</p>` + all.slice(0, 80).map(([e, k, v, i]) => `<button data-id="${esc(e.id)}" data-line="${k}"><span>${esc(e.name)}<em>${cut(v, i)}</em></span><small>${e.page || ''}</small></button>`).join('');
   },
   /* go to one line of the open place and point it out. Lines that are not printed are beside the pages */
   point(k) {
@@ -2764,15 +2777,15 @@ const App = {
   add(g) {
     const n = BOOK[g], single = g === 'fauna' || g === 'flora';
     if (single) { App.go(g); App.addItems([['']]); return; }
-    const id = Book.newId(BACK[g].one), b = {...clone(BOOK), [g]:[...clone(n), {id}]}; Book.normalize(b); App.edit([[g, b[g]]]); App.ix = Book.index(); App.openR.add(g); App.go(id); App.focus('name');
+    const id = Book.newId((BACK[g] || NOTES).one), b = {...clone(BOOK), [g]:[...clone(n), {id}]}; Book.normalize(b); App.edit([[g, b[g]]]); App.ix = Book.index(); App.openR.add(g); App.go(id); App.focus('name');
   },
   focus(k) { if (Phone.on) { App.settings(false); return Writer.open(k); } const f = $(`#pages [data-k="${k}"]`); if (f) { f.focus({preventScroll:true}); f.scrollIntoView({block:'center'}); caretEnd(f); } },
   /* items, creatures and plants: rows of [name, description] */
   addItems(rows) {
-    const o = App.ix.byId[App.cur].obj, p = App.path(App.cur), ids = [], list = rows.map(([name, ...d]) => { const id = Book.newId(`${o.id} ${name}`, ids); ids.push(id); return {id, name:name.trim(), desc:d.join(' ').trim(), art:''}; });
+    const o = App.ix.byId[App.cur].obj, p = App.path(App.cur), ids = [], note = App.ix.byId[App.cur].kind === 'note', list = rows.map(([name, ...d]) => { const id = Book.newId(`${o.id} ${name}`, ids); ids.push(id); return {id, name:name.trim(), desc:d.join(' ').trim(), ...(note ? {} : {art:''})}; });
     const at = o.items.length; App.edit([[p + '.items', [...o.items, ...list]]]); App.openR.add(App.cur); App.redraw(); App.focus(`items.${at}.${filled(list[0].name) ? 'desc' : 'name'}`);
   },
-  scale() { const one = Phone.single, w = $('#pages').clientWidth - (Phone.on ? 16 : 48), z = App.zoom === 'fit' ? Math.min(1.25, w / ((one ? 1 : 2) * PW * U)) : +App.zoom / 100 * (96 / 72) / U; return Math.max(.1, z); },
+  scale() { const note = App.ix.byId[App.cur].kind === 'note', one = Phone.single || note, w = $('#pages').clientWidth - (Phone.on ? 16 : 48), z = App.zoom === 'fit' ? Math.min(note ? .9 : 1.25, w / ((one ? 1 : 2) * PW * U)) : +App.zoom / 100 * (96 / 72) / U; return Math.max(.1, z); },
   pages() {
     const e = App.ix.byId[App.cur], N = e.pages, box = $('#pages'), top = box.scrollTop, spreads = [];
     let row = []; for (let i = 0; i < N; i++) { const left = (e.page + i) % 2 === 0; if ((left || Phone.single) && row.length) { spreads.push(row); row = []; } row.push(i); } if (row.length) spreads.push(row);
@@ -2780,7 +2793,7 @@ const App = {
     if (Phone.on) $$('#pages [data-k]').forEach(f => f.removeAttribute('contenteditable'));
     App.fit(); App.after(); box.scrollTop = top; Writer.redrawn(); Cells.paint();
   },
-  fit() { const z = App.scale(); $$('#pages .spread').forEach(s => { const n = s.querySelectorAll('.pg').length, sh = s.querySelector('.sheet'); s.style.width = n * PW * U * z + 'px'; sh.style.transform = `scale(${z})`; sh.style.width = n * PW * U + 'px'; s.style.setProperty('--h', PH * U * z + 'px'); }); App.zoomLabel(); },
+  fit() { const z = App.scale(); $$('#pages .spread').forEach(s => { const n = s.querySelectorAll('.pg').length, sh = s.querySelector('.sheet'); s.style.width = n * PW * U * z + 'px'; sh.style.transform = `scale(${z})`; sh.style.width = n * PW * U + 'px'; const nt = s.querySelector('.pg.note'); s.style.setProperty('--h', (nt ? nt.offsetHeight : PH * U) * z + 'px'); }); App.zoomLabel(); },
   /* zoom only the pages, keeping whatever is under the pointer (or the middle of the view) where it is */
   zoomTo(z, x, y) {
     const P = $('#pages'), b = P.getBoundingClientRect(); x = x ?? b.left + P.clientWidth / 2; y = y ?? b.top + P.clientHeight / 2;
@@ -2792,7 +2805,7 @@ const App = {
   percent:() => App.scale() * U / (96 / 72) * 100,
   zoomStep(d) { const L = [25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400], p = App.percent(); App.zoomTo(d > 0 ? L.find(v => v > p + 1) || 400 : [...L].reverse().find(v => v < p - 1) || 25); },
   zoomLabel() { const o = $('#zoom option[data-now]'), v = String(App.zoom), have = [...$('#zoom').options].some(x => x !== o && x.value === v); o.hidden = have; o.value = have ? '' : v; o.textContent = have ? '' : Math.round(App.zoom) + '%'; $('#zoom').value = v; },
-  after() { if (!App.ix.byId[App.cur].pages) return; App.warnings(); finishPages($$('#pages .pg'), App.ix.byId[App.cur], true); },
+  after() { if (!App.ix.byId[App.cur].pages) return; if (App.ix.byId[App.cur].kind === 'note') return App.fit(); App.warnings(); finishPages($$('#pages .pg'), App.ix.byId[App.cur], true); },
   warnings() { const by = Collect.warnings(App.ix, App.ix.byId[App.cur]); $$('#pages .warn').forEach(w => { const t = w.dataset.for.split(',').flatMap(n => by[n] || []); w.innerHTML = t.map(x => `<span>${esc(x)}</span>`).join(''); }); },
 };
 function caretEnd(el) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
@@ -2840,7 +2853,7 @@ function pasteInto(el, text) {
     if (left) notice(`${left} pasted row${left > 1 ? 's' : ''} did not fit in this table and ${left > 1 ? 'were' : 'was'} left out.`);
     return;
   }
-  document.execCommand('insertText', false, multi(k) ? text : text.replace(/\s*\n\s*/g, ' ').replace(/\t/g, ' '));
+  document.execCommand('insertText', false, multi(k) || App.ix.byId[App.cur].kind === 'note' && /\.desc$/.test(k) ? text : text.replace(/\s*\n\s*/g, ' ').replace(/\t/g, ' '));
 }
 function wirePages() {
   const P = $('#pages');
@@ -2858,7 +2871,7 @@ function wirePages() {
       if (n) { n.focus({preventScroll:true}); n.scrollIntoView({block:'nearest'}); caretEnd(n); }
     }
   });
-  P.addEventListener('click', e => { const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); App.go(go.dataset.go); return; } const im = e.target.closest('[data-img],[data-bookimg]'); if (im && !e.target.closest('[data-k]')) pickImage(im); });
+  P.addEventListener('click', e => { const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); if (e.target.closest('[data-addpart]')) return App.addItems([['']]); const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); App.go(go.dataset.go); return; } const im = e.target.closest('[data-img],[data-bookimg]'); if (im && !e.target.closest('[data-k]')) pickImage(im); });
   let drag = null; const set = e => { const r = drag.el.getBoundingClientRect(), d = Book.step(((e.clientX - r.left) / r.width * 98 - 4) / 90); App.edit([[App.path(App.cur) + '.scales.' + drag.i, d]], {typing:true}); const dot = $(`#pages [data-scale="${drag.i}"]`), t = $(`#pages [data-track="${drag.i}"]`); dot.style.left = parseFloat(t.style.left) + (4 + 90 * d - 2) * U + 'px'; App.panelSync('scales'); };
   P.addEventListener('pointerdown', e => { const t = e.target.closest('[data-track]'); if (!t) return; drag = {el:t, i:t.dataset.track}; t.setPointerCapture(e.pointerId); set(e); });
   P.addEventListener('pointermove', e => { if (drag) set(e); }); for (const k of ['pointerup', 'pointercancel']) P.addEventListener(k, () => drag = null);
@@ -2925,6 +2938,8 @@ App.panel = () => {
     return picker('Drawing', 'sky', now, [['line', 'Made from the map'], ...(Books.id ? [] : [['burial', 'Burial District skyline']]), ['own', 'My drawing of the whole strip'], ['none', 'No skyline here']]) + `<label class="tog"><input type="checkbox" data-skynames${BOOK.skyNames === false ? '' : ' checked'}> Names, on every skyline in the book</label>${BOOK.skyNames === false ? '' : `<label class="tog"><input type="checkbox" data-skylines${BOOK.skyLines === false ? '' : ' checked'}> Lines from the names to the landmarks</label>`}` + (now === 'own' ? pic(`Skyline, 334 x ${Skyline.high()}pt`, 'sky', l.sky) : '') + (now === 'none' ? '' :
       `<ul class="marks">${G.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}"${m.off ? '' : ' checked'}><label for="mk-${esc(m.id)}">${esc(m.name)}</label></li>`).join('')}${M.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}" aria-label="Show ${esc(Skyline.name(m))}"${m.off ? '' : ' checked'}>${m.extra ? `<input data-markname="${esc(m.id)}" aria-label="Name" value="${esc(m.name)}" placeholder="Name (optional)">` : `<label for="mk-${esc(m.id)}">${esc(Skyline.name(m))}</label>`}<input type="number" data-markat="${esc(m.id)}" aria-label="Direction in degrees" value="${m.at}"><span>${Skyline.point(m.at)}</span>${m.extra ? `<div class="two"><select data-markkind="${esc(m.id)}" aria-label="Shape">${Skyline.kinds().map(([n, k]) => `<option value="${k}"${k === m.kind ? ' selected' : ''}>${n}</option>`).join('')}</select><select data-markfar="${esc(m.id)}" aria-label="How far away">${Skyline.FAR.map(([n, v]) => `<option value="${v}"${v === m.km ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-markgone="${esc(m.id)}">Remove</button></div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-markadd>Add a unique landmark</button><button type="button" data-markall="${M.some(m => !m.off) ? 1 : ''}">${M.some(m => !m.off) ? 'Hide all' : 'Show all'}</button>${(l.marks || []).length ? '<button type="button" data-markreset>Reset</button>' : ''}</div><p class="hint">Untick one to hide it. Drag a landmark on the page to turn it, or type degrees: N is 0, E is 90. Darker is nearer. The ground and the landmarks come from the Map tab. A unique landmark belongs to this place alone, and | starts the second line of its name.</p>`) + SkyArt.panel(); };
   P.innerHTML = head + ({
+    note:() => sec('place', 'Note', field('Name', 'name', l.name) + '<p class="hint">Notes are for you to read. They are never printed or exported, and are saved with the book.</p>' + move(true)) +
+      sec('items', 'Parts', `<ul class="names">${l.items.map((x, i) => `<li><span>${esc(x.name || 'No heading')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the part with no heading')}">Remove</button></li>`).join('')}</ul><div class="row"><button type="button" data-addpart>Add a part</button></div>`),
     faction:() => sec('place', 'Faction', status() + `<div class="two">${field('Name', 'name', l.name)}${field('Under the title', 'suffix', l.suffix)}</div>` + move(true)) + goals('Goals') +
       sec('ranks', 'Hierarchy', `<div class="f"><span>Levels</span>${seg('levels', l.rankCount, upTo(5))}</div>${l.ranks.slice(0, l.rankCount).map((r, t) => `<div class="f"><span>Level ${t + 1}, how many</span><div class="seg">${upTo(4).map(([n]) => `<button type="button" data-rankn="${t}.${n}" aria-pressed="${r.n === n}">${n}</button>`).join('')}</div></div>`).join('')}`) +
       sec('tables', `Members on page ${e.page + 1}`, areaPanel(0)) + map('Headquarters and ways out') + sec('items', `Items on page ${e.page + 3}`, items('an item') + field('Title', 'itemsTitle', l.itemsTitle)) + sec('art', 'Pictures', pic('Splash art', 'splash', l.splash) + white) + notes(),
@@ -2942,7 +2957,7 @@ App.whereIs = (k, e = App.ix.byId[App.cur]) => {
   if (e.kind === 'region') return {short:['place', 'Title'], intro:['', 'Introduction']}[k] || ['', ''];
   if (m[0] === 'areas') { const a = +m[1], sec = e.kind === 'gen' ? 'tables' + a : a ? 'tables2' : 'tables', tab = m[2] === 'tabs' ? Book.tabs(l).find(t => t.a === a && t.t === +m[3]) : null; if (!tab) return [sec, '']; const name = Book.tabName(l, tab), row = m[4] === 'rows', c = row ? +m[6] : m[4] === 'heads' ? +m[5] : -1, col = c < 0 ? '' : tab.tab.heads[c] || `Column ${c + 1}`; return [sec, row ? [name, `row ${+m[5] + 1}`, col !== name && col].filter(Boolean).join(', ') : c < 0 ? 'Table title' : `${name}, column ${c + 1} heading`]; }
   if (m[0] === 'places') return ['map', e.kind === 'faction' ? `Room ${+m[1] + 1}, ${ROOM[m[2]]}` : `Place ${+m[1] + 1}, ${BOOK.placeFields[m[2]]}`];
-  if (m[0] === 'ranks') return ['ranks', `Hierarchy, level ${+m[1] + 1}, ${['rank', 'name', 'notes'][m[4]]}`]; if (m[0] === 'items') return ['items', `${l.items[m[1]] && l.items[m[1]].name || 'No name yet'}, ${m[2] === 'name' ? 'name' : 'description'}`];
+  if (m[0] === 'ranks') return ['ranks', `Hierarchy, level ${+m[1] + 1}, ${['rank', 'name', 'notes'][m[4]]}`]; if (m[0] === 'items') return ['items', `${l.items[m[1]] && l.items[m[1]].name || 'No name yet'}, ${m[2] === 'name' ? (e.kind === 'note' ? 'heading' : 'name') : e.kind === 'note' ? 'text' : 'description'}`];
   if (m[0] === 'senses') return ['', `Senses, ${BOOK.senseNames[m[1]]}`]; if (m[0] === 'quests') return ['quests', `${e.kind === 'faction' ? 'Goals' : 'Types of quest'}, ${+m[1] + 1}`]; if (m[0] === 'cries') return ['foot', `Cries, ${+m[1] + 1}`];
   return {name:['place', 'Name'], itemsTitle:['items', 'Items title'], title:['place', 'Title'], suffix:['place', 'Under the title'], tagline:['', 'Tagline'], desc:['', 'Description']}[k] || ['', ''];
 };
@@ -3029,7 +3044,7 @@ function wirePanel() {
     if ('artload' in b.dataset) { const f = await pickFile('.png,.jpg,.jpeg,.webp'); if (f[0]) await SkyArt.load(f[0]); }
     if ('markreset' in b.dataset) { App.edit([[full('marks'), []]]); App.refresh(); notice('Every landmark is back where the map puts it, and the added ones are gone.', [['Undo', () => App.step('undo', 'redo', 1)]]); }
     if ('town' in b.dataset) { App.edit([[full('seed'), l.seed + 1], ...(l.town && l.town.at ? [[full('town'), {...l.town, at:Town.free(l.seed + 1)}]] : [])]); App.pages(); }
-    if (b.dataset.newplace) return Shape.place(b.dataset.newplace);
+    if (b.dataset.newplace) return Shape.place(b.dataset.newplace); if ('addpart' in b.dataset) return App.addItems([['']]);
     const home = r.back ? r.id : l === r ? 'regions' : `regions.${BOOK.regions.indexOf(r)}.locs`;
     if (b.dataset.move) { const a = Book.get(BOOK, home), i = a.indexOf(l), j = i + +b.dataset.move; if (j < 0 || j >= a.length) return; const n = [...a]; [n[i], n[j]] = [n[j], n[i]]; App.edit([[home, n]]); App.refresh(); }
     if ('delete' in b.dataset && l === r) { if (BOOK.regions.length < 2) return notice('This is the only region, and a book needs one. Add another first.'); if (r.locs.length && !await ask(`Delete ${r.name}?`, `Its ${r.locs.length === 1 ? 'place goes' : r.locs.length + ' places go'} with it. You can undo this.`, 'Delete it')) return; }
@@ -3154,7 +3169,7 @@ const stamp = () => { const v = String(BOOK.exportNo || 1).padStart(2, '0'); ret
 async function exportBook() { download(`${Books.file()}_Everything_${stamp()}.zip`, await zipFiles(bookFiles()), 'application/zip'); }
 function exportDialog(kind = 'pdf') {
   const e = App.ix.byId[App.cur], K = [['pdf', 'PDF', 'The finished pages, with bookmarks and working contents-bar links'], ['booklet', 'PDF booklet', 'Pages in folding order, two to a side, to print on both sides of A4 and fold in half'], ['idml', 'IDML', 'For Affinity: real tables, named styles, the contents bars as master pages. Pictures come in as empty frames'], ['md', 'Markdown', 'One file per place, faction and generator, in a zip'], ['xlsx', 'Spreadsheet', 'One workbook for the whole book, with your lists as drop-downs'], ['all', 'Everything', 'The whole book, to keep or to open on another computer']];
-  dialog('Export', `<fieldset class="kinds"><legend class="vh">What to export</legend>${K.map(([k, n, t]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? ' checked' : ''}><span><b>${n}</b> ${t}</span></label>`).join('')}</fieldset><div id="opts" class="two"><label class="f"><span>Pages</span><select id="scope"><option value="all">The whole book, ${App.ix.first} to ${App.ix.last}</option><option value="region">${esc(e.region.name)}</option><option value="one">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</option></select></label><label class="f" id="laid"><span>Laid out as</span><select id="how"><option value="pages">Single pages</option><option value="spreads">Spreads</option></select></label><label class="f" id="fold"><span>Folded as</span><select id="per"><option value="0">One booklet</option><option value="4">Sections of 4 sheets</option></select></label></div><p class="hint" id="sheets"></p><label class="f half"><span>Version number</span><input id="ver" inputmode="numeric" value="${BOOK.exportNo || 1}"></label><p id="prog" role="status"></p><div class="row end"><button type="button" class="main" id="doit">Export</button></div>`, d => {
+  dialog('Export', `<fieldset class="kinds"><legend class="vh">What to export</legend>${K.map(([k, n, t]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? ' checked' : ''}><span><b>${n}</b> ${t}</span></label>`).join('')}</fieldset><div id="opts" class="two"><label class="f"><span>Pages</span><select id="scope"><option value="all">The whole book, ${App.ix.first} to ${App.ix.last}</option>${e.kind === 'note' ? '' : `<option value="region">${esc(e.region.name)}</option><option value="one">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</option>`}</select></label><label class="f" id="laid"><span>Laid out as</span><select id="how"><option value="pages">Single pages</option><option value="spreads">Spreads</option></select></label><label class="f" id="fold"><span>Folded as</span><select id="per"><option value="0">One booklet</option><option value="4">Sections of 4 sheets</option></select></label></div><p class="hint" id="sheets"></p><label class="f half"><span>Version number</span><input id="ver" inputmode="numeric" value="${BOOK.exportNo || 1}"></label><p id="prog" role="status"></p><div class="row end"><button type="button" class="main" id="doit">Export</button></div>`, d => {
     const pick = sc => App.ix.list.filter(x => sc === 'all' || (sc === 'region' ? x.region.id === e.region.id : x === e));
     const show = ev => {
       const k = $('[name=kind]:checked', d).value, bk = k === 'booklet', E = pick($('#scope', d).value), n = E.reduce((a, x) => a + x.pages, 0), left = E[0].page % 2 === 0, S = bookletSides(n, left, 0).length / 2, per = $('#per', d); $('#opts', d).hidden = k !== 'pdf' && k !== 'idml' && !bk; $('#laid', d).hidden = k !== 'pdf'; $('#fold', d).hidden = $('#sheets', d).hidden = !bk;
