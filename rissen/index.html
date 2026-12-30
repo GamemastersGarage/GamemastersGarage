@@ -28,7 +28,7 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 .spread{margin:0 auto 28px;position:relative}.sheet{display:flex;transform-origin:0 0;height:var(--h);width:max-content}.spread .pg{flex:none}.spread .pg+.pg{box-shadow:-1px 0 0 #ddd}
 .stage,.pg{color:#1d1d1b;color-scheme:light}.pg{position:relative;background:#fff;overflow:clip}.warn{margin:.5rem 0 0;color:var(--bad);font-weight:600}.warn span{display:block}
 .pg [data-go]{cursor:pointer;pointer-events:auto}.pg a{text-decoration:none}.ed [data-k]{overflow-wrap:normal;line-break:auto;cursor:text;outline:0;border-radius:2px;min-width:1em}.ed [data-k]:hover{box-shadow:0 0 0 2px rgba(0,0,0,.09)}.ed [data-k]:focus{box-shadow:0 0 0 3px #8fb4c9;background:rgba(255,255,255,.85)}
-.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed [data-check=places]{pointer-events:none}.ed [data-check=places] :is([data-k],[data-shift]){pointer-events:auto}.ed .plc.none [data-k]:empty::before{background:#fff;opacity:1}.ed .in:empty{display:inline-block!important}
+.pg .t{white-space:pre-line}.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed [data-check=places]{pointer-events:none}.ed [data-check=places] :is([data-k],[data-shift]){pointer-events:auto}.ed .plc.none [data-k]:empty::before{background:#fff;opacity:1}.ed .in:empty{display:inline-block!important}
 .ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.cut{overflow:hidden;text-wrap-style:auto!important}.full{overflow:clip}.ed .cut[data-cut]:not(.opened):not(:hover){-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat}
 .cut.opened{overflow:visible;position:relative;z-index:6;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 8px #8fb4c9}.cut.opened:focus,.cut.opened [data-k]:focus{background:#fff}.full:has(.opened){overflow:visible}.plc:has(.opened){z-index:6}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
 #panel{border-left:1px solid var(--rule);overflow:auto;padding:.9rem}h2{font:22px/1.15 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}h3{font-size:14px;font-weight:600;margin:1.3rem 0 .35rem}
@@ -1753,7 +1753,7 @@ async function exportIDML({entries, onStep, onWarn, cancelled}) {
   function paras(el, O) {
     const s = el.dataset.s, st = STY[s], out = [];
     if ('runs' in el.dataset) {
-      const runs = [...el.childNodes].map(n => n.nodeType === 1 ? [n.textContent, n.dataset.s && STY[n.dataset.s].run ? STY[n.dataset.s].name : ''] : [n.data, '']).filter(r => r[0]);
+      const runs = [...el.childNodes].map(n => n.nodeType === 1 ? [n.textContent.replace(/\n/g, LS), n.dataset.s && STY[n.dataset.s].run ? STY[n.dataset.s].name : ''] : [n.data, '']).filter(r => r[0]);
       return runs.length ? [{style:st.name, runs}] : [];
     }
     if (el.querySelector('br')) return [...el.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).map(n => ({style:st.name, runs:[[n.data.trim(), '']]}));
@@ -1888,7 +1888,7 @@ const MD = (() => {
   const front = (e, pairs, more = '') => '---\n' + pairs.map(([k, v]) => `${k}: ${q(v)}`).join('\n') + (e.pages ? `\npages: "${e.page}-${e.page + e.real - 1}"` : '') + more + `\n---\n\n# ${e.name}\n\n`;
   const goals = (l, name) => H(name, 'quests') + tbl(['Verb', 'Object'], l.quests.slice(0, l.questCount).map(x => x.slice(0, 2))) + '\n';
   const ways = (l, ix) => H('Ways out', 'exits') + tbl(['Direction', 'To', 'Page'], DIRS.filter(d => ix.byId[l.exits[d]]).map(d => [DIR_NAMES[d], ix.byId[l.exits[d]].name, String(ix.byId[l.exits[d]].page)])) + '\n';
-  const items = l => Book.sorted(l.items).map(([x]) => H(x.name, 'item ' + x.id, 3) + x.desc + '\n').join('\n');
+  const items = l => Book.sorted(l.items).map(([x]) => H(x.name, 'item ' + x.id, 3) + x.desc.replace(/\n/g, '<br>') + '\n').join('\n');
   const faction = (e, ix) => { const l = e.obj;
     return front(e, [['id', l.id], ['kind', 'faction'], ['name', l.name], ['suffix', l.suffix], ['status', l.status]]) + H('Tagline', 'tagline') + l.tagline + '\n\n' + H('Description', 'description') + l.desc + '\n\n' + goals(l, 'Goals') +
       H('Hierarchy', 'hierarchy') + tbl(['Level', 'Rank', 'Name', 'Notes'], l.ranks.slice(0, l.rankCount).flatMap((r, t) => r.who.slice(0, r.n).map(w => [String(t + 1), ...w]))) + '\n' + tables(l, 0, 'faction') +
@@ -1937,7 +1937,7 @@ const MD = (() => {
     for (let i = 1; i < parts.length; i += 3) { secs[parts[i + 1].trim()] = parts[i + 2].trim(); heads[parts[i + 1].trim()] = parts[i].trim(); }
     const rows = s => s == null ? null : s.split('\n').filter(l => /^\s*\|/.test(l)).map(l => { const p = l.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').split(/(?<!\\)\|/); return p.map(uncell); }).filter((r, i) => i !== 1);
     if (meta.kind === 'region') { if (meta.name) set.name = meta.name; if (meta.title) set.short = meta.title; if (meta.contents_bar_name != null) set.nav = meta.contents_bar_name; if (secs.introduction != null) set.intro = secs.introduction; return [{id:meta.id, set}]; }
-    const list = Object.keys(secs).filter(k => k.startsWith('item ')).map(k => ({id:k.slice(5).trim(), set:{name:heads[k], desc:secs[k].replace(/\s*\n\s*/g, ' ')}}));
+    const list = Object.keys(secs).filter(k => k.startsWith('item ')).map(k => ({id:k.slice(5).trim(), set:{name:heads[k], desc:secs[k].replace(/\s*\n\s*/g, ' ').replace(/<br>/g, '\n')}}));
     if (meta.kind === 'entries') return [{id:meta.id, set:meta.title != null ? {title:meta.title} : {}}, ...list];
     for (const [k, p] of [['name', 'name'], ['title', 'title'], ['suffix', 'suffix'], ['code', 'code'], ['contents_bar_name', 'nav'], ['status', 'status'], ['one_line', 'oneLine']]) if (meta[k] != null) set[p] = meta[k];
     for (const [k, p] of [['feeling_pleasant_to_grim', 'scales.0'], ['feeling_busy_to_empty', 'scales.1']]) if (meta[k] !== undefined && isFinite(+meta[k])) set[p] = Book.step(meta[k]);
@@ -2650,9 +2650,11 @@ function caretTo(el, n) { const w = document.createTreeWalker(el, NodeFilter.SHO
 /* ---------- typing on the page ---------- */
 const readField = el => { let t = ''; (function w(n) { for (const c of n.childNodes) if (c.nodeType === 3) t += c.data; else if (c.localName === 'br') t += '\n'; else { if (/^(div|p)$/.test(c.localName) && t && !t.endsWith('\n')) t += '\n'; w(c); } })(el); return t.replace(/\u00a0/g, ' ').replace(/\n$/, ''); };
 const multi = k => k === 'desc' || k === 'intro';
+/* Alt + Enter puts a line break in these; names, titles, headings and quest types stay on one line */
+const breaks = k => multi(k) || !/^(name|short|suffix|nav)$|title$|^quests\.|\.heads\.|^items\.\d+\.name$/i.test(k);
 function typed(el) {
   const k = el.dataset.k; let v = readField(el); if (!v) { if (el.firstChild) el.textContent = ''; }
-  if (!multi(k)) v = v.replace(/\s*\n\s*/g, ' ');
+  if (!breaks(k)) v = v.replace(/\s*\n\s*/g, ' ');
   App.edit([[App.path(App.cur) + '.' + k, v]], {typing:true});
   const p = /^places\.(\d+)\.([12])$/.exec(k); if (p) { const a = App.ix.byId[App.cur].obj.places[p[1]], c = el.parentElement.querySelector('.cm'); if (c) c.textContent = filled(a[1]) && filled(a[2]) ? ', ' : ' '; }
   if (k.startsWith('places.')) { const pl = el.closest('.plc'); const i = +pl.dataset.place, none = !App.ix.byId[App.cur].obj.places[i].some(filled); pl.classList.toggle('none', none); if (none) Keys.add = {id:App.cur, i}; }
@@ -2691,6 +2693,7 @@ function wirePages() {
     const el = e.target.closest('[data-k]');
     if (!el) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-img],[data-bookimg]')) { e.preventDefault(); pickImage(e.target); } return; }
     if (e.key === 'Escape') { el.blur(); return; }
+    if (e.key === 'Enter' && e.altKey && !e.isComposing && breaks(el.dataset.k)) { e.preventDefault(); document.execCommand('insertLineBreak'); return; }
     if (e.key === 'Enter' && !(multi(el.dataset.k)) && !e.isComposing) {
       e.preventDefault(); const g = gridOf(el.dataset.k); let n = null;
       if (g && g[0] !== 'places' && g[0] !== 'quests') n = $(`#pages [data-k="${g[0]}.${g[1] + (e.shiftKey ? -1 : 1)}${g[2] < 0 ? '' : '.' + g[2]}"]`);
@@ -2838,6 +2841,7 @@ function wirePanel() {
   P.addEventListener('input', e => { const k = e.target.dataset.p; if (!k || e.target.localName === 'select' || e.target.type === 'checkbox') return; App.edit([[full(k), e.target.value]], {typing:true}); clearTimeout(App.tPanel); App.tPanel = setTimeout(() => { App.ix = Book.index(); App.pages(); App.list(); }, 250); });
   P.addEventListener('input', e => { const k = e.target.dataset.townset; if (!k || e.target.type !== 'range') return; const w = App.path(App.cur) + '.town'; App.edit([[w, {...(Book.get(BOOK, w) || {}), [k]:+e.target.value}]], {typing:true}); clearTimeout(App.tPanel); App.tPanel = setTimeout(() => App.pages(), 60); });
   P.addEventListener('paste', e => { if (!('additem' in e.target.dataset)) return; const t = e.clipboardData.getData('text/plain'); if (/[\n\t]/.test(t.trim())) { e.preventDefault(); const r = itemRows(t); if (r.length) App.addItems(r); } });
+  P.addEventListener('keydown', e => { if (e.key === 'Enter' && e.altKey && e.target.localName === 'textarea') { e.preventDefault(); document.execCommand('insertText', false, '\n'); } });
   P.addEventListener('keydown', e => { if (e.key === 'Enter' && 'additem' in e.target.dataset) e.target.blur(); });
   P.addEventListener('change', async e => {
     const t = e.target, k = t.dataset.p, l = App.ix.byId[App.cur].obj;
@@ -3154,7 +3158,7 @@ function wirePicker() {
   P.addEventListener('keydown', e => {
     const c = cell(e); if (!c || e.isComposing) return;
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { e.preventDefault(); if (!Picker.el) return Picker.open(c, true); const n = Picker.opts.length; if (n) Picker.mark(Picker.at < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (Picker.at + (e.key === 'ArrowDown' ? 1 : n - 1)) % n); }
-    else if (e.key === 'Enter' && Picker.el && Picker.at >= 0) Picker.take(Picker.at);
+    else if (e.key === 'Enter' && !e.altKey && Picker.el && Picker.at >= 0) Picker.take(Picker.at);
     else if (e.key === 'Escape' && Picker.el) { e.stopPropagation(); e.preventDefault(); Picker.close(); }
   }, true);
 }
@@ -3279,8 +3283,8 @@ function wirePhone() {
   $('#pages').addEventListener('click', DoubleTap.tap, true);
   try { Phone.two = !!localStorage.getItem('rissen-spread'); } catch (e) {} $('#two').setAttribute('aria-pressed', Phone.two);
   const P = $('#pages'), t = $('#wtext');
-  t.addEventListener('input', () => { if (!multi(Writer.k) && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); Writer.type(t.value); Writer.grow(); Writer.names(); });
-  t.addEventListener('keydown', e => { if (e.key === 'Escape') Writer.close(); if (e.key === 'Enter' && !e.isComposing && !multi(Writer.k)) { e.preventDefault(); Writer.step(e.shiftKey ? -1 : 1); } });
+  t.addEventListener('input', () => { if (!breaks(Writer.k) && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); Writer.type(t.value); Writer.grow(); Writer.names(); });
+  t.addEventListener('keydown', e => { if (e.key === 'Escape') Writer.close(); if (e.key === 'Enter' && e.altKey && breaks(Writer.k)) { e.preventDefault(); document.execCommand('insertText', false, '\n'); return; } if (e.key === 'Enter' && !e.isComposing && !multi(Writer.k)) { e.preventDefault(); Writer.step(e.shiftKey ? -1 : 1); } });
   t.addEventListener('paste', e => { const s = e.clipboardData.getData('text/plain').replace(/\n+$/, ''), el = Writer.el(); if (!el || !/[\t\n]/.test(s) || !(gridOf(Writer.k) || /^items\.\d+\.name$/.test(Writer.k))) return; e.preventDefault(); pasteInto(el, s); });
   $('#writer').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; if (b.dataset.w) return b.dataset.w === 'done' ? Writer.close() : Writer.step(+b.dataset.w);
