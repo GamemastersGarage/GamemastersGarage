@@ -29,8 +29,11 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 .stage,.pg{color:#1d1d1b;color-scheme:light}.pg{position:relative;background:#fff;overflow:clip}.warn{margin:.5rem 0 0;color:var(--bad);font-weight:600}.warn span{display:block}
 .pg [data-go]{cursor:pointer;pointer-events:auto}.pg a{text-decoration:none}.ed [data-k]{overflow-wrap:normal;line-break:auto;cursor:text;outline:0;border-radius:2px;min-width:1em}.ed [data-k]:hover{box-shadow:0 0 0 2px rgba(0,0,0,.09)}.ed [data-k]:focus{box-shadow:0 0 0 3px #8fb4c9;background:rgba(255,255,255,.85)}
 .pg .t{white-space:pre-line}.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed [data-check=places]{pointer-events:none}.ed [data-check=places] :is([data-k],[data-shift]){pointer-events:auto}.ed .plc.none [data-k]:empty::before{background:#fff;opacity:1}.ed .in:empty{display:inline-block!important}
-.ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.cut{overflow:hidden;text-wrap-style:auto!important}.full{overflow:clip}.ed .cut[data-cut]:not(.opened):not(:hover){-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat}
-.ed.tight [data-fr^=Rank] .t:empty{font-size:13px;line-height:14px}
+.ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.cut{overflow:hidden;text-wrap-style:auto!important}.full{overflow:clip}.ed .cut[data-cut]:not(.opened):not(:hover){-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat,linear-gradient(#000,#000) bottom right/36px 20px no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat,linear-gradient(#000,#000) bottom right/36px 20px no-repeat}
+.ed.tight [data-check=column] .t:empty:not([data-tr]:not([data-tr=head]) *){zoom:var(--ask)}.ed.tight [data-check=column] .t:empty:not([data-tr]:not([data-tr=head]) *):is(:focus,.now){zoom:1;margin-bottom:calc((var(--ask) - 1)*1lh)!important;position:relative;z-index:6;background:#fff}
+.ed .cut:not(.opened,:empty){position:relative}.ed .cut:not(.opened,:empty)::before,.ed .full:is([data-check=column],[data-check=entry]):not(:has(.opened))::after{content:'\2022\2022\2022';position:absolute;right:0;bottom:0;height:20px;padding:0 2px 0 6px;background:#fff;color:#000;font:700 15px/20px Montserrat,sans-serif;letter-spacing:1px;text-indent:0;text-transform:none;pointer-events:none;z-index:1}
+.ed .full:is([data-check=column],[data-check=entry]):not(:has(.opened)){-webkit-mask:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.12)),linear-gradient(#000,#000) bottom right/36px 20px no-repeat;mask:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.12)),linear-gradient(#000,#000) bottom right/36px 20px no-repeat}
+body.guides #pages .pg::after{content:'';position:absolute;left:var(--x);top:96px;width:668px;height:984px;box-shadow:0 0 0 1.5px #e0218a;pointer-events:none;z-index:9}
 .cut.opened{overflow:visible;position:relative;z-index:6;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 8px #8fb4c9}.cut.opened:focus,.cut.opened [data-k]:focus{background:#fff}.full:has(.opened){overflow:visible}.plc:has(.opened){z-index:6}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
 #panel{border-left:1px solid var(--rule);overflow:auto;padding:.9rem}h2{font:22px/1.15 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}h3{font-size:14px;font-weight:600;margin:1.3rem 0 .35rem}
 #head{position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.9rem .9rem .3rem;background:var(--paper);z-index:2}#head h2{margin:0}#now{margin:.15rem 0 0;min-height:1.45em;font-size:12.5px;color:var(--mid)}#now b{font-weight:600;color:var(--ink)}#panel .editing>summary{background:var(--desk);box-shadow:-.9rem 0 0 var(--desk),.9rem 0 0 var(--desk),inset 0 0 0 0 #000}#panel .editing>summary::after{content:'Editing';float:right;font-size:12.5px;font-weight:300;color:var(--mid)}#list summary.here{background:var(--desk)}#panel details{border-top:1px solid var(--rule)}#panel summary{padding:.6rem 0}#panel details>div{padding-bottom:.9rem}
@@ -97,6 +100,7 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 <div class="tabs" role="tablist"><button type="button" role="tab" data-view="pages" aria-selected="true">Pages</button><button type="button" role="tab" data-settings aria-selected="false">Settings</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button><button type="button" role="tab" data-view="check" aria-selected="false">Check</button></div>
 <button id="undo" type="button" disabled>Undo</button><button id="redo" type="button" disabled>Redo</button>
 <label class="tog pg-only"><input id="prompts" type="checkbox" checked> Prompts</label>
+<label class="tog pg-only"><input id="guides" type="checkbox"> Margins</label>
 <span class="gap"></span>
 <button type="button" data-dark>Dark mode</button>
 <button id="status" type="button" title="Saving, opening and earlier versions"></button>
@@ -1374,7 +1378,7 @@ function Page(ix, entry, n, o = {}) {
         `<div style="position:absolute;left:${px(W + 14)};right:0;top:0"><div data-fr="Name">${F(`items.${i}.name`, 'place', 'Name')}</div><div data-fr="Description" style="margin-top:${px(4)}">${F(`items.${i}.desc`, 'pdesc', 'Description')}</div></div>`, '', `data-item="${i}" data-check="entry"`); }).join('');
   }
   const blank = n >= entry.real, body = blank ? '' : {region:[r1, r2], loc:[p1, p2, p3, p4], faction:[p1, f2, p3, f4]}[kind]?.[n]() ?? (kind === 'gen' ? g1() : entries());
-  return `<section class="pg${edit ? ' ed' : ''}" data-page="${no}" data-n="${n}" data-id="${entry.id}"${edit ? ` data-kind="${kind}"` : ''} style="width:${px(PW)};height:${px(PH)}" aria-label="Page ${no}">${nav()}${body}</section>`;
+  return `<section class="pg${edit ? ' ed' : ''}" data-page="${no}" data-n="${n}" data-id="${entry.id}"${edit ? ` data-kind="${kind}"` : ''} style="width:${px(PW)};height:${px(PH)}${edit ? `;--x:${px(X)}` : ''}" aria-label="Page ${no}">${nav()}${body}</section>`;
 }
 
 /* ---------- the keys on a map: only written ones are drawn, and the one being added ---------- */
@@ -1470,7 +1474,7 @@ function alignTables(pgs) {
    When a column, a map key or an entry holds more than its room, the longest texts lose their last lines, one line at a time, until everything fits: every row
    keeps at least one line. Text wider than its column is cut at the column's edge. Only the look is cut, never the words: the field being edited shows them all
    (Cut.open), on top of its neighbours. checkPage measures the pages before this, so the warnings give the true amount.
-   On the screen the grey prompts take room that the book does not need. They never cut words: a column they make too long runs on into the foot margin. */
+   On the screen the grey prompts take room that the book does not need. They give way before any words are cut (Cut.prompts). Nothing runs into the margins. */
 const Cut = {
   clear(pg) { for (const el of pg.querySelectorAll('.cut')) { el.classList.remove('cut', 'opened'); for (const k of ['maxHeight', 'maxWidth', 'marginBottom', 'top', 'left', 'minWidth']) el.style[k] = ''; el.style.removeProperty('--last'); el.style.removeProperty('--end'); delete el.dataset.cut; } pg.querySelectorAll('.full').forEach(x => x.classList.remove('full')); },
   over(box) {
@@ -1480,11 +1484,11 @@ const Cut = {
     for (const c of box.children) { const r = c.getBoundingClientRect(); bot = Math.max(bot, r.bottom); sum += r.height; }
     return (Math.max(bot, kind === 'column' ? b.top + sum : 0) - b.bottom) * k;
   },
-  /* how much of what is over comes from the prompts alone, as far as the foot margin holds it. Where it does not, the blank names and notes of a hierarchy are set smaller */
-  prompts(pg, box) {
-    if (!pg.classList.contains('ed') || box.dataset.check !== 'column') return 0;
-    const book = (Collect.overs[pg.dataset.page] || [])[[...pg.querySelectorAll('[data-check="column"]')].indexOf(box)]; if (book === undefined) return 0;
-    const room = PH - 538 - 4, more = () => Math.max(0, Cut.over(box) - Math.max(0, book)); if (more() > room) pg.classList.add('tight'); return Math.min(room, more());
+  /* grey prompts give way before any words do: blank fields outside the table rows are set smaller, only as far as the column needs */
+  prompts(pg) {
+    pg.classList.remove('tight'); if (!pg.classList.contains('ed')) return;
+    const long = () => [...pg.querySelectorAll('[data-check="column"]')].some(c => Cut.over(c) > .75); if (!long()) return;
+    pg.classList.add('tight'); for (const z of [.8, .65, .5, .4, .3]) { pg.style.setProperty('--ask', z); if (!long()) break; }
   },
   /* the texts that stand side by side in one row are cut to the same number of lines */
   groups(box) {
@@ -1499,14 +1503,14 @@ const Cut = {
   },
   set(el, h) { el.classList.add('cut'); if (h) { el.dataset.cut = h; el.style.maxHeight = h + 'px'; el.style.setProperty('--last', getComputedStyle(el).lineHeight); } el.scrollTop = el.scrollLeft = 0; },
   page(pg) {
-    Cut.clear(pg); pg.classList.remove('tight');
+    Cut.clear(pg); Cut.prompts(pg);
     for (const box of pg.querySelectorAll('[data-check="column"],[data-check="places"],[data-check="entry"]')) {
-      const more = Cut.prompts(pg, box), high = () => Cut.over(box) - more; let over = high(); if (over <= .75) continue; const G = Cut.groups(box);
+      let over = Cut.over(box); if (over <= .75) continue; const G = Cut.groups(box);
       for (let go = 0; go < 8 && over > .75; go++) {
         let left = over, did = false;
         while (left > .3) { let m = null; for (const g of G) if (g.cap > 1 && (!m || g.cap - (g.small ? 2 : 0) >= m.cap - (m.small ? 2 : 0))) m = g; if (!m) break; m.cap--; left -= m.lead / U; did = true; }
         if (!did) break; for (const g of G) for (const [el, n] of g.els) if (n > g.cap) Cut.set(el, g.cap * g.lead);
-        over = high();
+        over = Cut.over(box);
       }
       if (over > .75) box.classList.add('full');
     }
@@ -1648,14 +1652,14 @@ const Collect = (() => {
     finishPages(pgs, e); return pgs;
   }
   /* what does not fit, measured on the pages as they print: the grey prompts on the screen take room that the book does not need */
-  let own = null; const overs = {};                                 // by page: how far each column is over as it prints
+  let own = null;
   function warnings(ix, e) {
     if (!own) { own = document.createElement('div'); own.className = 'stage'; own.setAttribute('aria-hidden', 'true'); own.inert = true; document.body.append(own); }
     own.innerHTML = Array.from({length:e.pages}, (_, i) => Page(ix, e, i, {edit:false})).join(''); const pgs = [...own.querySelectorAll('.pg')], by = {};
-    if (e.kind === 'gen') alignTables(pgs); pgs.forEach(p => { by[p.dataset.page] = checkPage(p); overs[p.dataset.page] = [...p.querySelectorAll('[data-check="column"]')].map(Cut.over); }); own.innerHTML = ''; return by;
+    if (e.kind === 'gen') alignTables(pgs); pgs.forEach(p => by[p.dataset.page] = checkPage(p)); own.innerHTML = ''; return by;
   }
   const clear = () => { if (host) host.innerHTML = ''; };
-  return {page, set, clear, warnings, overs, ascent, face, words};
+  return {page, set, clear, warnings, ascent, face, words};
 })();
 async function fontsReady() { await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready; }
 
@@ -2805,7 +2809,7 @@ const App = {
   percent:() => App.scale() * U / (96 / 72) * 100,
   zoomStep(d) { const L = [25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400], p = App.percent(); App.zoomTo(d > 0 ? L.find(v => v > p + 1) || 400 : [...L].reverse().find(v => v < p - 1) || 25); },
   zoomLabel() { const o = $('#zoom option[data-now]'), v = String(App.zoom), have = [...$('#zoom').options].some(x => x !== o && x.value === v); o.hidden = have; o.value = have ? '' : v; o.textContent = have ? '' : Math.round(App.zoom) + '%'; $('#zoom').value = v; },
-  after() { if (!App.ix.byId[App.cur].pages) return; if (App.ix.byId[App.cur].kind === 'note') return App.fit(); App.warnings(); finishPages($$('#pages .pg'), App.ix.byId[App.cur], true); },
+  after() { if (!App.ix.byId[App.cur].pages) return; if (App.ix.byId[App.cur].kind === 'note') return App.fit(); finishPages($$('#pages .pg'), App.ix.byId[App.cur], true); App.warnings(); },
   warnings() { const by = Collect.warnings(App.ix, App.ix.byId[App.cur]); $$('#pages .warn').forEach(w => { const t = w.dataset.for.split(',').flatMap(n => by[n] || []); w.innerHTML = t.map(x => `<span>${esc(x)}</span>`).join(''); }); },
 };
 function caretEnd(el) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
@@ -3226,6 +3230,7 @@ async function start() {
   addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey) || App.view !== 'pages' || $('#dialog').open) return; e.preventDefault(); const over = e.target.closest && e.target.closest('#pages'), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); App.zoomTo(App.percent() * Math.exp(-Math.max(-60, Math.min(60, d)) * .006), over ? e.clientX : undefined, over ? e.clientY : undefined); }, {passive:false});
   let g0 = 0; addEventListener('gesturestart', e => { if (App.view !== 'pages') return; e.preventDefault(); g0 = App.percent(); }); addEventListener('gesturechange', e => { if (App.view !== 'pages' || !g0) return; e.preventDefault(); App.zoomTo(g0 * e.scale, e.clientX, e.clientY); });
   const dark = on => { document.documentElement.classList.toggle('dark', on); $$('[data-dark]').forEach(b => { b.textContent = on ? 'Light mode' : 'Dark mode'; }); }; dark(document.documentElement.classList.contains('dark'));
+  { const g = $('#guides'), show = () => document.body.classList.toggle('guides', g.checked); try { g.checked = localStorage.getItem('rissen-guides') === '1'; } catch (e) {} show(); g.onchange = () => { show(); try { localStorage.setItem('rissen-guides', g.checked ? '1' : ''); } catch (e) {} }; }
   $$('[data-dark]').forEach(b => { b.onclick = () => { const on = !document.documentElement.classList.contains('dark'); dark(on); try { localStorage.setItem('rissen-dark', on ? '1' : ''); } catch (e) {} }; });
   $('#dialog').addEventListener('close', () => document.body.append($('#notice'))); $('#prompts').onchange = e => { App.prompts = e.target.checked; App.pages(); }; $('#export').onclick = () => exportDialog(); $('#status').onclick = () => Online.hold ? Online.choose() : saveDialog(); Books.wire(); $('#menu').onclick = () => document.body.classList.toggle('list-open');
   addEventListener('resize', () => { if (App.zoom === 'fit') App.fit(); });
