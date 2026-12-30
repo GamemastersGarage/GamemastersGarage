@@ -18,7 +18,7 @@ input:not([type]),input[type=search],select,textarea{width:100%;padding:.4rem .5
 :focus-visible{outline:2px solid var(--ink);outline-offset:1px}::placeholder{color:var(--soft)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #bar{grid-column:1/-1;display:flex;align-items:center;gap:.6rem;padding:.5rem .9rem;border-bottom:1px solid var(--ink);min-width:0}
-#bookset{border:0;padding:.2rem .3rem;font:22px/1 'RB Bebas',sans-serif;letter-spacing:.2em;text-transform:uppercase}#bookset:hover{text-decoration:underline;text-underline-offset:.25em}
+#bookset{border:0;padding:.2rem .3rem;font:22px/1 'RB Bebas',sans-serif;letter-spacing:.2em;text-transform:uppercase}#bookset:hover span{text-decoration:underline;text-underline-offset:.25em}#bookset{display:flex;align-items:center;gap:.15rem;min-width:0;max-width:19rem}#bookset span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bookset i{flex:none;border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
 .tabs{display:flex;margin-left:.75rem;gap:.2rem}.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0}.tabs [aria-selected=true]{border-color:var(--ink);font-weight:600}
 .gap{flex:1}#status{border:0;color:var(--mid);max-width:22rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em}#status.bad{color:var(--bad);font-weight:600}
 .tog{display:flex;align-items:center;gap:.35rem;white-space:nowrap}body:not([data-view=pages]) .pg-only{visibility:hidden}#menu{display:none}
@@ -76,12 +76,17 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 #wnote{margin:.3rem .1rem 0;font-size:12.5px;line-height:1.3;color:var(--mid);text-align:right}
 .hits{margin:.6rem .5rem .2rem;font-weight:600}#list mark,.found{background:#f3e08c;color:#1d1d1b}.found{outline:4px solid #f3e08c}.copyrow{margin:.6rem 0}.saves{max-height:22rem}.saves li>span{min-width:0;overflow-wrap:anywhere}.vers button{flex:none}
 #panel label.roll{display:flex;align-items:center;gap:.4rem;margin-bottom:.25rem;width:fit-content;cursor:pointer}#panel label.roll input{width:auto;margin:0}
+
+/* the menu of books */
+#books{position:fixed;z-index:18;width:min(20rem,calc(100vw - 16px));max-height:calc(100vh - 5rem);overflow:auto;background:var(--paper);border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.14);padding:.35rem}#books button{display:block;width:100%;border:0;text-align:left;padding:.55rem .6rem;overflow-wrap:anywhere}#books button:hover{background:var(--fill)}#books [aria-current]{font-weight:600}#books em{display:block;font-style:normal;font-weight:300;font-size:12.5px;color:var(--mid)}#books hr{border:0;border-top:1px solid var(--rule);margin:.35rem .5rem}#books p{margin:0;padding:0 .6rem;font-size:12.5px;color:var(--mid)}#books summary{font-weight:300;color:var(--mid);padding:.55rem .6rem}
+#bookside{display:none;margin:.7rem .7rem 0}
+@media(max-width:52rem),(pointer:coarse) and (max-height:32rem){#bookside{display:block;min-height:44px}#books button,#books summary{min-height:44px}}
 </style>
 </head>
 <body data-view="pages">
 <header id="bar">
 <button id="menu" type="button">Contents</button>
-<button id="bookset" type="button" title="Book settings">Rissen</button>
+<button id="bookset" type="button" data-books aria-haspopup="menu" aria-expanded="false"><span id="bookname">Rissen</span><i aria-hidden="true"></i></button>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-view="pages" aria-selected="true">Pages</button><button type="button" role="tab" data-settings aria-selected="false">Settings</button><button type="button" role="tab" data-view="map" aria-selected="false">Map</button><button type="button" role="tab" data-view="check" aria-selected="false">Check</button></div>
 <button id="undo" type="button" disabled>Undo</button><button id="redo" type="button" disabled>Redo</button>
 <label class="tog pg-only"><input id="prompts" type="checkbox" checked> Prompts</label>
@@ -91,11 +96,12 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 <button id="export" class="main" type="button">Export</button>
 </header>
 <section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><p id="wnote" hidden>interactive, powder keg, knife edge</p></section>
-<aside id="side" aria-label="Contents"><label><span class="vh">Find a name or any words</span><input id="filter" type="search" placeholder="Find names or words"></label><div id="list"></div><p id="total"></p><button type="button" data-dark>Dark mode</button></aside>
+<aside id="side" aria-label="Contents"><button id="bookside" type="button" data-books aria-haspopup="menu" aria-expanded="false">Books</button><label><span class="vh">Find a name or any words</span><input id="filter" type="search" placeholder="Find names or words"></label><div id="list"></div><p id="total"></p><button type="button" data-dark>Dark mode</button></aside>
 <main id="v-pages"><div id="stagebox"><div id="pages"></div><div id="zoombox" role="group" aria-label="Zoom the pages"><button id="two" type="button" aria-pressed="false">Spread</button><button id="zout" type="button" aria-label="Zoom out">−</button><select id="zoom" aria-label="Zoom"><option value="fit">Fit width</option><option data-now hidden value=""></option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select><button id="zin" type="button" aria-label="Zoom in">+</button></div></div><aside id="panel" aria-label="Settings"></aside></main>
-<main id="v-map" hidden><div id="maptools" role="toolbar" aria-label="Map tools"></div><div id="mapitem"></div><div id="mapbox"><canvas id="mapcanvas" tabindex="0" aria-label="Map of Rissen. Arrow keys move what is chosen"></canvas><div id="mapzoom" role="group" aria-label="Zoom the map"><button type="button" data-mapzoom=".67" aria-label="Zoom out">−</button><button type="button" data-mapzoom="0">Fit</button><button type="button" data-mapzoom="1.5" aria-label="Zoom in">+</button></div></div><div id="mapsky"></div></main>
+<main id="v-map" hidden><div id="maptools" role="toolbar" aria-label="Map tools"></div><div id="mapitem"></div><div id="mapbox"><canvas id="mapcanvas" tabindex="0" aria-label="Map. Arrow keys move what is chosen"></canvas><div id="mapzoom" role="group" aria-label="Zoom the map"><button type="button" data-mapzoom=".67" aria-label="Zoom out">−</button><button type="button" data-mapzoom="0">Fit</button><button type="button" data-mapzoom="1.5" aria-label="Zoom in">+</button></div></div><div id="mapsky"></div></main>
 <main id="v-check" hidden><div id="checklist"></div></main>
 <div id="notice" role="alert" hidden></div>
+<div id="books" role="group" aria-label="Books" hidden></div>
 <dialog id="dialog"></dialog>
 <input id="file" type="file" hidden>
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
@@ -152,7 +158,7 @@ const Book = {
       const e = {id:obj.id, kind, region, obj, page:p, name, pages:n, real:n}; out.byId[obj.id] = e; if (!n) return;
       out.list.push(e); if (region.back && !out.back.some(x => x.id === region.id)) out.back.push({...region, page:p, to:obj.id}); p += n;
     };
-    for (const r of book.regions) { add('region', r, r, r.name, 2); for (const l of r.locs) add('loc', r, l, l.name, 4); }
+    for (const r of book.regions) { add('region', r, r, r.name || 'New region', 2); for (const l of r.locs) add('loc', r, l, l.name || 'New place', 4); }
     for (const f of book.factions) add('faction', BACK.factions, f, f.name || 'New faction', 4);
     for (const k of ['fauna', 'flora']) add('entries', BACK[k], book[k], BACK[k].name, Math.ceil(book[k].items.length / book[k].per));
     for (const g of book.generators) add('gen', BACK.generators, g, g.name || 'New generator', g.pages);
@@ -214,7 +220,7 @@ const Book = {
     const str = v => v == null ? '' : String(v);
     const row = (a, n) => Array.from({length:n}, (_, i) => str(a && a[i]));
     const rows = (a, n, k) => Array.from({length:n}, (_, i) => row(a && a[i], k));
-    b.format = 'rissen-book'; b.version = 3; b.title = str(b.title) || 'Rissen'; b.startPage = +b.startPage || S.startPage;
+    b.format = 'rissen-book'; b.version = 3; if (!b.bookId) delete b.bookId; if (!b.hidden) delete b.hidden; b.title = str(b.title) || (b.bookId ? 'No title yet' : 'Rissen'); b.startPage = +b.startPage || S.startPage;
     b.senseNames = row(b.senseNames || S.senseNames, 5); b.senseIcons = row(b.senseIcons, 5); b.placeFields = row(b.placeFields || S.placeFields, 5);
     delete b.lists;                                                   /* V02 to V52 had lists to pick from; a table's own go below, where it is made afresh */
     /* the table areas of one page or another, whatever version they come from */
@@ -717,7 +723,7 @@ const MapTab = {
     for (const l of M.lines) { const C = Land.course(l); for (let i = 1; i < C.length; i++) { const [a, b] = [C[i - 1], C[i]], px = (x - v.x) / v.k, py = (y - v.y) / v.k, ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * ux + (py - a[1]) * uy) / (ux * ux + uy * uy || 1))); if (Math.hypot(a[0] + t * ux - px, a[1] + t * uy - py) * v.k < 9) return {t:'lines', id:l.id}; } }
     return null;
   },
-  picture() { const k = .8, dpr = 3, c = document.createElement('canvas'); const w = Math.round(Land.WIDE * k), h = Math.round(Land.TALL * k); c.width = w * dpr; c.height = h * dpr; const was = MapTab.view; MapTab.view = {k, x:0, y:0}; MapTab.paint({canvas:c, w, h, dpr}); MapTab.view = was; c.toBlob(b => download(`Rissen_Map_Guide_${stamp()}.png`, b, 'image/png')); },
+  picture() { const k = .8, dpr = 3, c = document.createElement('canvas'); const w = Math.round(Land.WIDE * k), h = Math.round(Land.TALL * k); c.width = w * dpr; c.height = h * dpr; const was = MapTab.view; MapTab.view = {k, x:0, y:0}; MapTab.paint({canvas:c, w, h, dpr}); MapTab.view = was; c.toBlob(b => download(`${Books.file()}_Map_Guide_${stamp()}.png`, b, 'image/png')); },
 };
 
 function wireMap() {
@@ -1318,11 +1324,13 @@ function Page(ix, entry, n, o = {}) {
   /* ---------- region opening spread: V17's, at V20 sizes ---------- */
   const r1 = () => { const y = CT + 167.87 + 14; return splash('short', '', 'art', 'Add the region art') + at(X, y, TW, 538 - y, `<div data-fr="Region introduction">${F('intro', 'desc', 'Region introduction', 'white-space:pre-wrap;')}</div>`, '', 'data-check="column" lang="en-GB"'); };
   function r2() {
-    const H = 195.87, m = IMAGES.has(L.map), s = 38, cx = X + TW / 2, cy = 431, h = Math.sqrt(3) * s;
+    /* seven hexes in a flower; more than that in five columns of three, a little smaller */
+    const many = L.locs.length > 7, H = 195.87, m = IMAGES.has(L.map), s = many ? 34.5 : 38, cx = X + TW / 2, cy = many ? 417 : 431, h = Math.sqrt(3) * s;
+    const hexes = [[0, 0], [0, -1], [1, -.5], [1, .5], [0, 1], [-1, .5], [-1, -.5], ...(many ? [[2, 0], [-2, 0], [2, -1], [-2, -1], [2, 1], [-2, 1], [1, 1.5], [-1, 1.5]] : [])];
     let o = m ? at(X, CT, TW, H, picture(L.map, TW, H, 'contain'), 'overflow:hidden;', 'data-slot="map" ' + slot('map', 'Add the region map')) : fillBox(X, CT, TW, H, BOX, 'data-slot="map" ' + slot('map', 'Add the region map'));
-    [[0, 0], [0, -1], [1, -.5], [1, .5], [0, 1], [-1, .5], [-1, -.5]].forEach(([dx, dy], i) => {
+    hexes.forEach(([dx, dy], i) => {
       const l = L.locs[i]; if (!l) return; const x = cx + 1.5 * s * dx, y = cy + h * dy, e = ix.byId[l.id], pts = [[1, 0], [.5, .8660254], [-.5, .8660254], [-1, 0], [-.5, -.8660254], [.5, -.8660254]].map(([a, b]) => `${(s + s * a).toFixed(3)},${(h / 2 + s * b).toFixed(3)}`).join(' ');
-      o += at(x - s, y - h / 2, 2 * s, h, `<svg aria-hidden="true" width="${px(2 * s)}" height="${px(h)}" viewBox="0 0 ${2 * s} ${h}" style="position:absolute;left:0;top:0;overflow:visible"><polygon points="${pts}" fill="none" stroke="${ICON}" stroke-width=".6"/></svg><div data-fr="Hex ${i + 1}" style="position:relative;width:${px(58)}"><div class="s-hexlab" data-s="hexlab">${esc(l.name)}</div><div class="s-hexnum" data-s="hexnum">${e.page}</div></div>`, 'display:flex;align-items:center;justify-content:center;', `data-go="${l.id}" data-link="${e.page}" class="hx"`);
+      o += at(x - s, y - h / 2, 2 * s, h, `<svg aria-hidden="true" width="${px(2 * s)}" height="${px(h)}" viewBox="0 0 ${2 * s} ${h}" style="position:absolute;left:0;top:0;overflow:visible"><polygon points="${pts}" fill="none" stroke="${ICON}" stroke-width=".6"/></svg><div data-fr="Hex ${i + 1}" style="position:relative;width:${px(many ? 53 : 58)}"><div class="s-hexlab" data-s="hexlab">${esc(l.name)}</div><div class="s-hexnum" data-s="hexnum">${e.page}</div></div>`, 'display:flex;align-items:center;justify-content:center;', `data-go="${l.id}" data-link="${e.page}" class="hx"`);
     });
     return o;
   }
@@ -1861,7 +1869,7 @@ async function exportIDML({entries, onStep, onWarn, cancelled}) {
   const fams = [['Bebas', ['Regular']], ['Crimson', ['Bold', 'Roman']], ['Montserrat', ['Light', 'Light Italic', 'SemiBold']]];
   const fonts = HEAD + `<idPkg:Fonts ${NS}>${fams.map(([n, ss], i) => `<FontFamily Self="di${i}" Name="${n}">${ss.map((s, j) => `<Font Self="di${i}f${j}" FontFamily="${n}" Name="${n} ${s}" PostScriptName="$ID/" Status="Installed" FontStyleName="${s}" FontType="OpenTypeCFF" WritingScript="0" FullName="${n} ${s}" FullNameNative="${n} ${s}" FontStyleNameNative="${s}" PlatformName="$ID/" Version=""/>`).join('')}</FontFamily>`).join('')}</idPkg:Fonts>`;
   const start = entries[0].page, prefs = HEAD + `<idPkg:Preferences ${NS}><DocumentPreference PageHeight="${PH}" PageWidth="${PW}" PagesPerDocument="${count}" FacingPages="true" DocumentBleedTopOffset="8.504" DocumentBleedBottomOffset="8.504" DocumentBleedInsideOrLeftOffset="8.504" DocumentBleedOutsideOrRightOffset="8.504" DocumentBleedUniformSize="true" AllowPageShuffle="true" PageBinding="LeftToRight" ColumnDirection="Horizontal" Intent="PrintIntent" StartPageNumber="${start}"/>${margin('R')}<GridPreference DocumentGridShown="false" DocumentGridSnapto="false" HorizontalGridlineDivision="72" HorizontalGridSubdivision="6" VerticalGridlineDivision="72" VerticalGridSubdivision="6" GridsInBack="true" BaselineGridShown="false" BaselineStart="48" BaselineDivision="12" BaselineViewThreshold="25" BaselineGridRelativeOption="TopOfPageOfBaselineGridRelativeOption" BaselineColor="LightBlue" GridColor="LightGray"/><ViewPreference HorizontalMeasurementUnits="Points" VerticalMeasurementUnits="Points" RulerOrigin="PageOrigin" TypographicMeasurementUnits="Points" TextSizeMeasurementUnits="Points" LineMeasurementUnits="Points"/></idPkg:Preferences>`;
-  const design = HEAD + `<?aid style="50" type="document" readerVersion="6.0" featureSet="257" product="16.0(32)" ?>\n<Document ${NS} Self="d" StoryList="${stories.map(s => s[0]).join(' ')} ubs" Name="Rissen" ZeroPoint="0 0" ActiveLayer="layer1" CMYKProfile="Coated FOGRA39 (ISO 12647-2:2004)" RGBProfile="sRGB IEC61966-2.1" SolidColorIntent="UseColorSettings" AfterBlendingIntent="UseColorSettings" DefaultImageIntent="UseColorSettings" RGBPolicy="PreserveEmbeddedProfiles" CMYKPolicy="CombinationOfPreserveAndSafeCmyk" AccurateLABSpots="false"><Language Self="Language/$ID/English%3a UK" Name="$ID/English: UK" SingleQuotes="‘’" DoubleQuotes="“”" PrimaryLanguageName="$ID/English" SublanguageName="$ID/UK" Id="270" HyphenationVendor="Hunspell" SpellingVendor="Hunspell"/><idPkg:Graphic src="Resources/Graphic.xml"/><idPkg:Fonts src="Resources/Fonts.xml"/><idPkg:Styles src="Resources/Styles.xml"/><idPkg:Preferences src="Resources/Preferences.xml"/><idPkg:Tags src="XML/Tags.xml"/><Layer Self="layer1" Name="Layer 1" Visible="true" Locked="false" IgnoreWrap="false" ShowGuides="true" LockGuides="false" UI="true" Expendable="true" Printable="true"><Properties><LayerColor type="enumeration">LightBlue</LayerColor></Properties></Layer>${masters.map(m => `<idPkg:MasterSpread src="MasterSpreads/MasterSpread_${m[0]}.xml"/>`).join('')}${spreads.map(s => `<idPkg:Spread src="Spreads/Spread_${s[0]}.xml"/>`).join('')}<Section Self="sec1" Length="${count}" Name="" ContinueNumbering="false" IncludeSectionPrefix="false" PageNumberStyle="Arabic" PageStart="${firstPage}" PageNumberStart="${start}" Marker="" SectionPrefix=""/><idPkg:BackingStory src="XML/BackingStory.xml"/>${stories.map(s => `<idPkg:Story src="Stories/Story_${s[0]}.xml"/>`).join('')}</Document>`;
+  const design = HEAD + `<?aid style="50" type="document" readerVersion="6.0" featureSet="257" product="16.0(32)" ?>\n<Document ${NS} Self="d" StoryList="${stories.map(s => s[0]).join(' ')} ubs" Name="${esc(BOOK.title)}" ZeroPoint="0 0" ActiveLayer="layer1" CMYKProfile="Coated FOGRA39 (ISO 12647-2:2004)" RGBProfile="sRGB IEC61966-2.1" SolidColorIntent="UseColorSettings" AfterBlendingIntent="UseColorSettings" DefaultImageIntent="UseColorSettings" RGBPolicy="PreserveEmbeddedProfiles" CMYKPolicy="CombinationOfPreserveAndSafeCmyk" AccurateLABSpots="false"><Language Self="Language/$ID/English%3a UK" Name="$ID/English: UK" SingleQuotes="‘’" DoubleQuotes="“”" PrimaryLanguageName="$ID/English" SublanguageName="$ID/UK" Id="270" HyphenationVendor="Hunspell" SpellingVendor="Hunspell"/><idPkg:Graphic src="Resources/Graphic.xml"/><idPkg:Fonts src="Resources/Fonts.xml"/><idPkg:Styles src="Resources/Styles.xml"/><idPkg:Preferences src="Resources/Preferences.xml"/><idPkg:Tags src="XML/Tags.xml"/><Layer Self="layer1" Name="Layer 1" Visible="true" Locked="false" IgnoreWrap="false" ShowGuides="true" LockGuides="false" UI="true" Expendable="true" Printable="true"><Properties><LayerColor type="enumeration">LightBlue</LayerColor></Properties></Layer>${masters.map(m => `<idPkg:MasterSpread src="MasterSpreads/MasterSpread_${m[0]}.xml"/>`).join('')}${spreads.map(s => `<idPkg:Spread src="Spreads/Spread_${s[0]}.xml"/>`).join('')}<Section Self="sec1" Length="${count}" Name="" ContinueNumbering="false" IncludeSectionPrefix="false" PageNumberStyle="Arabic" PageStart="${firstPage}" PageNumberStart="${start}" Marker="" SectionPrefix=""/><idPkg:BackingStory src="XML/BackingStory.xml"/>${stories.map(s => `<idPkg:Story src="Stories/Story_${s[0]}.xml"/>`).join('')}</Document>`;
   const enc = s => fflate.strToU8(s), files = {mimetype:[enc('application/vnd.adobe.indesign-idml-package'), {level:0}],
     'META-INF/container.xml':enc(HEAD + '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="designmap.xml" media-type="text/xml"/></rootfiles></container>'),
     'designmap.xml':enc(design), 'Resources/Graphic.xml':enc(graphic), 'Resources/Fonts.xml':enc(fonts), 'Resources/Styles.xml':enc(styles), 'Resources/Preferences.xml':enc(prefs),
@@ -2047,17 +2055,140 @@ const Sheet = (() => {
   return {write, read, edits};
 })();
 
+/* ---------- more than one book (V57, Alex 30 Dec 2026) ----------
+   One book is open at a time, and each is kept wholly apart: its own store in this browser, its own work folder, its own branch on GitHub.
+   The first book, Rissen, has no ID and stays exactly where it always was. Changing books loads the page afresh, so nothing of one is ever in memory with another.
+   The list of books and the GitHub key are shared; they live in the first book's store. */
+const Books = {
+  id:(() => { let v = ''; try { v = sessionStorage.getItem('rissen-book') ?? localStorage.getItem('rissen-book') ?? ''; } catch (e) {} return /^[a-z0-9-]{1,60}$/.test(v) ? v : ''; })(),
+  store:id => 'rissen-book-editor' + (id ? ':' + id : ''),
+  key:k => k + (Books.id ? ':' + Books.id : ''),                     /* for what the browser remembers per book */
+  branch:id => 'book-' + id,
+  json:() => Books.id ? 'book.json' : 'rissen-book.json', xlsx:() => Books.id ? 'Book.xlsx' : 'Rissen_Book.xlsx',
+  /* the start of every exported file's name */
+  file:(title = BOOK.title) => Books.id ? slug(title).split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('_') : 'Rissen',
+  same:b => (b.bookId || '') === Books.id,
+  list:async () => { const L = await Shared.get('books').catch(() => null) || []; return L.some(b => !b.id) ? L : [{id:'', title:'Rissen'}, ...L]; },
+  /* keep what the menu says about one book */
+  note:(id, o) => Shared.update('books', L => { L = L || []; const b = L.find(x => x.id === id); if (b) Object.assign(b, o); else L.push({id, ...o}); return L; }).catch(e => console.warn('books', e)),
+  /* the open book's title, wherever it shows */
+  titles() {
+    const t = BOOK.title; $('#bookname').textContent = t; $$('[data-books]').forEach(b => b.setAttribute('aria-label', `${t}. Change book, start a new one, or change its settings`)); document.title = t + ' Book Editor';
+    const now = canon([t, !!BOOK.hidden]); if (Books.noted !== now && (BOOK.regions.length || !Books.id)) { Books.noted = now; Books.note(Books.id, {title:t, hidden:!!BOOK.hidden}); }
+  },
+
+  /* ---------- a new book, or a new region or place ---------- */
+  /* the table set-up used most, so that a new place starts with the headings the others have */
+  usual(a, book) {
+    const n = new Map(); for (const l of book.regions.flatMap(r => r.locs)) { const A = l.areas[a], T = A.tabs.slice(0, A.count), k = canon([A.count, T.map(t => [t.die, t.cols, t.title, t.heads.slice(0, t.cols), t.roll !== false])]), x = n.get(k); if (x) x.n++; else n.set(k, {n:1, A, words:T.some(t => filled(t.title) || t.heads.some(filled))}); }
+    const x = [...n.values()].sort((p, q) => q.words - p.words || q.n - p.n)[0]; if (!x) return {};
+    return {count:x.A.count, tabs:x.A.tabs.map((t, i) => i < x.A.count ? {title:t.title, die:t.die, cols:t.cols, heads:clone(t.heads), ...(t.roll === false ? {roll:false} : {})} : {})};
+  },
+  /* somewhere open on the map: beside the rest of its region, or beside the other places */
+  spot(region, book) {
+    const all = book.regions.flatMap(r => r.locs).map(l => l.xy).filter(Boolean), near = (region.locs || []).map(l => l.xy).filter(Boolean), mean = i => near.reduce((s, p) => s + p[i], 0) / near.length, [x, y] = near.length ? [mean(0), mean(1)] : [Land.WIDE / 2, Land.TALL / 2], room = near.length ? 60 : 180;
+    for (let n = 0; n < 600; n++) { const r = 34 * Math.sqrt(n), a = n * 2.39996, p = [Math.round(x + r * Math.cos(a)), Math.round(y + r * Math.sin(a))]; if (p[0] > 30 && p[1] > 30 && p[0] < Land.WIDE - 30 && p[1] < Land.TALL - 30 && all.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= room)) return p; }
+    return [Math.round(x), Math.round(y)];
+  },
+  place(region, book, id) { const L = region.locs || [], suffix = L.length > 1 && L.every(l => l.suffix === L[0].suffix) ? L[0].suffix : ''; return {id, name:'New place', suffix, xy:Books.spot(region, book), seed:1 + Math.floor(Math.random() * 900), ground:'plain', sky:'line', areas:[0, 1].map(a => Books.usual(a, book))}; },
+  /* the same layouts, table headings and senses as the open book, a blank map and none of its words */
+  blank(title) {
+    const id = `${slug(title).slice(0, 40).replace(/-$/, '')}-${Book.tail()}`, b = {format:'rissen-book', bookId:id, title, startPage:BOOK.startPage, senseNames:clone(BOOK.senseNames), senseIcons:clone(BOOK.senseIcons), placeFields:clone(BOOK.placeFields), skyNames:BOOK.skyNames !== false, skyLines:BOOK.skyLines !== false, ...(BOOK.skyArt ? {skyArt:clone(BOOK.skyArt)} : {}), map:Land.blank(), factions:[], generators:[], regions:[]};
+    b.regions = [{id:'region-' + Book.tail(), name:'New region', locs:[{...Books.place({locs:[]}, BOOK, 'place-' + Book.tail()), xy:Books.spot({}, b)}]}]; return Book.normalize(b);
+  },
+  /* put a book in a store of its own, and on the list */
+  async make(b, images) {
+    const id = b.bookId; if (!id || (await Books.list()).some(x => x.id === id)) throw new Error('There is already a book of that name.');
+    const D = Store(Books.store(id)); if (await D.get('book')) throw new Error('There is already a book of that name.');
+    for (const i of images) await D.putImage({id:i.id, name:i.name, type:i.type, blob:i.blob, vec:i.vec || null}); if (await D.saveBook(b, 0) === null) throw new Error('It could not be saved.');
+    await Books.note(id, {title:b.title, hidden:false}); return id;
+  },
+  /* everything written so far is put away first; if that fails, this book stays open */
+  async open(id, back) {
+    if (id === Books.id || App.moving) return; Writer.close(); if (document.activeElement) document.activeElement.blur();
+    const until = async (f, ms) => { for (const t = Date.now(); Date.now() - t < ms;) { if (f()) return true; await new Promise(r => setTimeout(r, 30)); } return f(); };
+    if (App.dirty) { clearTimeout(App.tSave); await App.save(); } await until(() => App.blocked || App.saveError || (!App.dirty && !App.savings), 15000);
+    if (App.blocked || App.saveError || App.dirty || App.savings) { notice(`${BOOK.title} is not saved yet, so it stays open. ${App.saveError || 'Look under Saving first.'}`, [], 'stop'); return; }
+    if ($('#dialog').open) $('#dialog').close(); notice(`Saving ${BOOK.title}, then opening the other book.`);
+    clearTimeout(App.tFolder); if (Folder.ready) { await until(() => !Folder.busy, 10000); await App.toFolder(); await until(() => !Folder.busy, 10000); }
+    if (Online.leaving()) { Online.sync(); await until(() => !Online.leaving() && !Online.busy, 12000); }
+    if (App.dirty) { App.moving = false; return Books.open(id, back); }                /* something came in from another device meanwhile */
+    await Books.note(Books.id, {waiting:Online.on && (Online.todo || Online.hold)});
+    try { sessionStorage.setItem('rissen-book', id); localStorage.setItem('rissen-book', id); if (back) sessionStorage.setItem('rissen-back', id); } catch (e) { notice('This browser does not let the editor change books. Its settings block saving for this page.', [], 'stop'); return; }
+    App.moving = true; location.reload();
+  },
+  /* the books on GitHub: one branch each, with a small file saying what it is called */
+  async online() {
+    if (!Online.on) return false; const had = await Books.list(), refs = await Online.api('/git/matching-refs/heads/' + Books.branch('')); let news = false;
+    for (const r of refs) {
+      const id = r.ref.replace('refs/heads/' + Books.branch(''), ''), b = had.find(x => x.id === id); if (!/^[a-z0-9-]{1,60}$/.test(id) || id === Books.id || (b && (b.sha === r.object.sha || b.waiting))) continue;
+      try { const f = await Online.api(`/contents/about.json?ref=${encodeURIComponent(Books.branch(id))}`), o = JSON.parse(fflate.strFromU8(b64bytes(f.content.replace(/\s/g, '')))); await Books.note(id, {title:String(o.title || 'No title yet'), hidden:!!o.hidden, sha:r.object.sha}); news = true; } catch (e) { if (e && e.code === 0) throw e; console.warn('book', id, e); }
+    }
+    return news;
+  },
+
+  /* ---------- the menu under the title ---------- */
+  async menu(at) {
+    const M = $('#books'); if (!M.hidden) return Books.shut(); Books.from = at; const r = at.getBoundingClientRect(), draw = async () => {
+      const L = (await Books.list()).map(b => b.id === Books.id ? {...b, title:BOOK.title, hidden:false, waiting:false} : b), on = document.activeElement && M.contains(document.activeElement) ? document.activeElement.dataset.open ?? document.activeElement.dataset.do : null;
+      const row = (b, back) => `<button type="button" data-open="${esc(b.id)}"${back ? ' data-back' : ''}${b.id === Books.id ? ' aria-current="true"' : ''}><span>${esc(b.title)}${b.id === Books.id ? '<em>Open now</em>' : b.waiting ? '<em>Has changes that are not online yet. Open it to send them</em>' : ''}</span></button>`, gone = L.filter(b => b.hidden);
+      M.innerHTML = `<div>${L.filter(b => !b.hidden).map(b => row(b)).join('')}</div><hr><button type="button" data-do="new">New book</button><button type="button" data-do="settings">Settings for this book</button>${gone.length ? `<details><summary>Taken off the list</summary>${gone.map(b => row(b, true)).join('')}</details>` : ''}<p role="status"></p>`;
+      if (on != null) { const f = $(`[data-open="${on}"],[data-do="${on}"]`, M); if (f) f.focus(); }
+    };
+    await draw(); M.hidden = false; M.style.left = Math.max(8, Math.min(r.left, innerWidth - M.offsetWidth - 8)) + 'px'; M.style.top = r.bottom + 4 + 'px'; at.setAttribute('aria-expanded', 'true'); $('[aria-current]', M).focus();
+    if (Online.on) { const say = t => { const p = $('p', M); if (p) p.textContent = t; }; try { if (await Books.online() && !M.hidden) await draw(); } catch (e) { say(e && e.code === 0 ? 'Offline. Books started on another device may be missing.' : ''); } }
+  },
+  shut(focus) { const M = $('#books'); if (M.hidden) return; M.hidden = true; $$('[data-books]').forEach(b => b.setAttribute('aria-expanded', 'false')); if (focus && Books.from) Books.from.focus(); },
+  fresh() {
+    dialog('New book', `<label class="f"><span>Title</span><input id="newtitle" maxlength="80" autocomplete="off"></label><p>It starts with one region holding one place, laid out like ${esc(BOOK.title)}: the same pages, table headings, senses and icons, with a blank map and no words.</p><p class="hint">It is saved apart from ${esc(BOOK.title)}, which does not change.${Online.on ? ' It goes online to the same private repository, and shows on your other devices.' : ''}</p><p id="newsay" role="status"></p><div class="row end"><button type="button" class="main" id="newgo">Make the book</button></div>`, d => {
+      d.oninput = d.onclick = null; const t = $('#newtitle', d), go = async () => {
+        const title = t.value.trim(), b = $('#newgo', d); if (!title) { $('#newsay', d).textContent = 'Give it a title first. You can change it later.'; return t.focus(); } if (b.disabled) return; b.disabled = true;
+        try { const book = Books.blank(title), s = JSON.stringify(book); await Books.open(await Books.make(book, [...IMAGES.values()].filter(i => s.includes(`"${i.id}"`)))); } catch (e) { const q = $('#newsay', d); if (q) q.textContent = 'The book could not be made: ' + e.message; } b.disabled = false;
+      }; $('#newgo', d).onclick = go; t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; t.focus();
+    });
+  },
+  async takeOff() { if (!await ask(`Take “${BOOK.title}” off the list?`, 'Nothing is deleted. It stays saved, and you can open it again from Taken off the list, under the title.', 'Take it off the list')) return; App.edit([['hidden', true]]); Books.titles(); await Books.open(''); },
+  wire() {
+    $$('[data-books]').forEach(b => { b.onclick = () => Books.menu(b); }); const M = $('#books');
+    M.onclick = e => { const b = e.target.closest('button'); if (!b) return; Books.shut(); document.body.classList.remove('list-open'); if (b.dataset.do === 'new') return Books.fresh(); if (b.dataset.do === 'settings') return bookDialog(); if (b.dataset.open !== undefined) Books.open(b.dataset.open, 'back' in b.dataset); };
+    addEventListener('pointerdown', e => { if (!M.hidden && !M.contains(e.target) && !e.target.closest('[data-books]')) Books.shut(); }, true);
+    M.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); return Books.shut(true); } const d = {ArrowDown:1, ArrowUp:-1}[e.key]; if (!d) return; e.preventDefault(); const L = [...M.querySelectorAll('button,summary')].filter(x => x.offsetParent), i = L.indexOf(document.activeElement); L[(i + d + L.length) % L.length].focus(); };
+  },
+};
+/* regions and places: adding, moving and deleting them */
+const Shape = {
+  MOST:15, fresh:new Set(),                                            /* a region's opening page has room for 15 hexes */
+  /* a name follows the title typed on the page until the name is changed by itself */
+  follow(k, v, e = App.ix.byId[App.cur]) { return Shape.fresh.has(e.id) && k === (e.kind === 'region' ? 'short' : 'title') ? [[App.path(e.id) + '.name', v.trim() || (e.kind === 'region' ? 'New region' : 'New place')]] : []; },
+  tight(n, what) { if (n > 7) notice(`That is ${n} ${what}. The contents bar at the top of each page is sized for 7, so short names fit best from here. Each has a Contents bar name you can shorten in its settings.`); },
+  region() {
+    const id = Book.newId('region'), loc = Book.newId('place'), b = clone(BOOK), r = {id, name:'New region', locs:[]}; b.regions.push(r); r.locs.push(Books.place(r, {...b, regions:b.regions.slice(0, -1)}, loc)); Book.normalize(b);
+    App.edit([['regions', [...BOOK.regions, b.regions[b.regions.length - 1]]]]); Shape.fresh.add(id).add(loc); App.ix = Book.index(); App.openR.add(id); App.go(id); App.focus('short'); Shape.tight(BOOK.regions.length, 'regions');
+  },
+  place(rid) {
+    const i = BOOK.regions.findIndex(r => r.id === rid); if (i < 0) return; if (BOOK.regions[i].locs.length >= Shape.MOST) return notice(`A region holds up to ${Shape.MOST} places, which is all its opening page has room for.`);
+    const id = Book.newId('place'), b = clone(BOOK), r = b.regions[i]; r.locs.push(Books.place(r, b, id)); Book.normalize(b);
+    App.edit([[`regions.${i}.locs`, [...BOOK.regions[i].locs, r.locs[r.locs.length - 1]]]]); Shape.fresh.add(id); App.ix = Book.index(); App.openR.add(rid); App.go(id); App.focus('title'); Shape.tight(r.locs.length, 'places in this region');
+  },
+  to(rid) {
+    const l = App.ix.byId[App.cur].obj, a = BOOK.regions.indexOf(App.ix.byId[App.cur].region), z = BOOK.regions.findIndex(r => r.id === rid); if (z < 0 || a === z) return; if (BOOK.regions[z].locs.length >= Shape.MOST) { App.panel(); return notice(`${BOOK.regions[z].name} already holds ${Shape.MOST} places, which is all its opening page has room for.`); }
+    App.edit([[`regions.${a}.locs`, BOOK.regions[a].locs.filter(x => x !== l)], [`regions.${z}.locs`, [...BOOK.regions[z].locs, l]]]); App.openR.add(rid); App.refresh(); notice(`${l.name} is now in ${BOOK.regions[z].name}.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
+  },
+};
+
 /* ---------- saving: this browser always, and a work folder on the computer when one is chosen ---------- */
-const DB = (() => {
+const Store = name => {
   let p = null;
-  const open = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('rissen-book-editor', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('images', {keyPath:'id'}); r.result.createObjectStore('versions', {keyPath:'t'}); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const open = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('images', {keyPath:'id'}); r.result.createObjectStore('versions', {keyPath:'t'}); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
   const run = async (s, mode, fn) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction(s, mode), q = fn(t.objectStore(s)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error || new Error('Saving failed')); }); };
-  return {get:k => run('kv', 'readonly', s => s.get(k)), set:(k, v) => run('kv', 'readwrite', s => s.put(v, k)), del:k => run('kv', 'readwrite', s => s.delete(k)),
+  return {get:k => run('kv', 'readonly', s => s.get(k)), update:async (k, fn) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'), s = t.objectStore('kv'), q = s.get(k); q.onsuccess = () => s.put(fn(q.result), k); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error || new Error('Saving failed')); }); }, set:(k, v) => run('kv', 'readwrite', s => s.put(v, k)), del:k => run('kv', 'readwrite', s => s.delete(k)),
     images:() => run('images', 'readonly', s => s.getAll()), putImage:i => run('images', 'readwrite', s => s.put(i)),
     versions:() => run('versions', 'readonly', s => s.getAll()), putVersion:v => run('versions', 'readwrite', s => s.put(v)), delVersion:t => run('versions', 'readwrite', s => s.delete(t)),
     /* save the book only if no other window has saved it since this one last did */
     saveBook:async (book, rev, at) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'), s = t.objectStore('kv'), q = s.get('rev'); let clash = false; q.onsuccess = () => { if ((q.result || 0) !== rev) { clash = true; return; } s.put(book, 'book'); s.put(rev + 1, 'rev'); s.put(at || Date.now(), 'at'); }; t.oncomplete = () => ok(clash ? null : rev + 1); t.onerror = t.onabort = () => no(t.error || new Error('Saving failed')); }); }};
-})();
+};
+/* the open book's own store, and what all the books share */
+const DB = Store(Books.store(Books.id)), Shared = Books.id ? Store(Books.store('')) : DB;
 
 const Images = {
   add(rec) {
@@ -2117,7 +2248,7 @@ const Images = {
 
 /* everything the book saves, as files: the same set goes into the work folder and into the zip */
 function bookFiles() {
-  const out = {'rissen-book.json':JSON.stringify(BOOK, null, 1), 'Rissen_Book.xlsx':Sheet.write()};
+  const out = {[Books.json()]:JSON.stringify(BOOK, null, 1), [Books.xlsx()]:Sheet.write()};
   for (const [k, v] of Object.entries(MD.files())) out['markdown/' + k] = v;
   for (const i of Images.used()) out[`images/${i.id}.${Images.ext(i)}`] = i.blob;
   return out;
@@ -2142,8 +2273,9 @@ const Folder = {
     Folder.busy = true; Folder.error = ''; let locked = '';
     try {
       /* the book as each file last had it, so an outside edit can be told apart from an older line */
-      if (!Folder.first) { const f = await Folder.read('rissen-book.json'); try { Folder.first = f ? Book.normalize(JSON.parse(await f.text())) : clone(BOOK); } catch (e) { Folder.first = clone(BOOK); } }
-      let old = null; const now = clone(BOOK), files = bookFiles(), outside = [], xl = 'Rissen_Book.xlsx', textSum = Folder.sum(fflate.strToU8(files['rissen-book.json']));
+      if (!Folder.first) { const f = await Folder.read(Books.json()); try { Folder.first = f ? Book.normalize(JSON.parse(await f.text())) : clone(BOOK); if (!Books.same(Folder.first)) Folder.first = null; } catch (e) { Folder.first = clone(BOOK); } }
+      if (!Folder.first) { Folder.first = null; Folder.ready = false; Folder.error = 'That work folder holds another of your books, so nothing was written to it. Choose another folder.'; return false; }
+      let old = null; const now = clone(BOOK), files = bookFiles(), outside = [], xl = Books.xlsx(), textSum = Folder.sum(fflate.strToU8(files[Books.json()]));
       /* is a file what the editor would write now ('same'), or what the editor itself wrote before, here or in another window ('ours')? The words decide, not the date:
          a reload in the middle of writing, or a second window, leaves dates this window never saw */
       const text = (path, b) => { if (path !== xl) return fflate.strFromU8(b); try { return JSON.stringify(Sheet.read(b)); } catch (e) { return null; } };
@@ -2197,7 +2329,7 @@ function splitBook(b) {
 }
 function joinBook(p) {
   const root = p[ROOT]; if (!root) return null; let whole = true; const get = id => { if (!p[id]) whole = false; return p[id]; };
-  const b = {...root, regions:root.regions.map(r => ({...r, locs:r.locs.map(get)}))}; for (const k of JOINS) b[k] = root[k].map(get); for (const k of WHOLE) b[k] = get(k);
+  const seen = new Set(), once = id => !seen.has(id) && !!seen.add(id), b = {...root, regions:root.regions.map(r => ({...r, locs:r.locs.filter(once).map(get)}))}; for (const k of JOINS) b[k] = root[k].map(get); for (const k of WHOLE) b[k] = get(k);
   return whole ? b : null;
 }
 /* what both sides last had, this device's, the other's. Where both changed the same words, pick(path, had, mine, theirs) says which stay: this device's, unless told otherwise */
@@ -2205,7 +2337,7 @@ function merge3(b, m, t, key, pick = (p, b, m) => m, path = '') {
   const same = (x, y) => canon(x) === canon(y), at = k => path ? path + '.' + k : String(k); if (same(m, b) || same(m, t)) return t; if (same(t, b)) return m;
   if (Array.isArray(m) && Array.isArray(t)) {
     const B = Array.isArray(b) ? b : [];
-    if (['regions', 'locs', 'items', 'marks', 'lines', 'spots', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x, undefined, pick, at(m.indexOf(mine)))); else if (was === undefined) out.push(x); } for (const x of m) if (has(t, x) === undefined && has(B, x) === undefined) out.push(x); return out; }
+    if (['regions', 'locs', 'items', 'marks', 'lines', 'spots', ...JOINS].includes(key)) { const id = x => x && x.id || x, has = (L, x) => L.find(y => id(y) === id(x)), out = []; for (const x of t) { const mine = has(m, x), was = has(B, x); if (mine !== undefined) out.push(merge3(was, mine, x, undefined, pick, at(m.indexOf(mine)))); else if (was === undefined || (key === 'regions' && !same(was, x))) out.push(x); } for (const x of m) { const was = has(B, x); if (has(t, x) === undefined && (was === undefined || (key === 'regions' && !same(was, x)))) out.push(x); } return out; }
     return m.length === t.length ? m.map((x, i) => merge3(B[i], x, t[i], undefined, pick, at(i))) : pick(path, b, m, t);
   }
   const plain = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -2214,11 +2346,13 @@ function merge3(b, m, t, key, pick = (p, b, m) => m, path = '') {
 }
 
 const Online = {
-  repo:'', key:'', branch:'', state:'', error:'', head:'', root:'', tree:{}, old:new Set(), base:{}, first:null, S:{}, busy:false, again:false, todo:false, failed:new Set(),
+  repo:'', key:'', home:'', state:'', error:'', head:'', root:'', tree:{}, old:new Set(), base:{}, first:null, S:{}, busy:false, again:false, todo:false, failed:new Set(),
   get on() { return !!Online.key; },
+  /* the first book is on the repository's own branch; every other book has one to itself, which shares nothing with it */
+  get branch() { return Books.id ? Books.branch(Books.id) : Online.home; },
   async start() {
-    const c = await DB.get('github').catch(() => null); if (!c || !c.key) { if (!BOOK.regions.length) Online.setup(); return; }
-    Object.assign(Online, {repo:c.repo, key:c.key, branch:c.branch}); const k = await DB.get('online').catch(() => null);
+    const c = await Shared.get('github').catch(() => null); if (!c || !c.key) { if (!BOOK.regions.length) Online.setup(); return; }
+    Object.assign(Online, {repo:c.repo, key:c.key, home:c.branch}); const k = await DB.get('online').catch(() => null);
     Online.away = await DB.get('away').catch(() => null) || null; Online.recall(k); Online.go();
   },
   /* carry on from the last version this device and the repository agreed on, so words written since then still count as changes */
@@ -2232,21 +2366,21 @@ const Online = {
   async connect(repo, key) {
     Online.hold = false;
     while (Online.busy) await tick(); clearTimeout(Online.t);
-    const was = {repo:Online.repo, key:Online.key, branch:Online.branch}; Object.assign(Online, {repo, key});
+    const was = {repo:Online.repo, key:Online.key, home:Online.home}; Object.assign(Online, {repo, key});
     try {
       const r = await Online.api(''); if (!r.private) throw new Error('That repository is public, so anyone could read the book. Make it private on GitHub first, in its Settings.'); if (r.permissions && !r.permissions.push) throw new Error('The key can read this repository but not save to it. Set Contents to Read and write.');
-      Object.assign(Online, {branch:r.default_branch || 'main', error:'', failed:new Set()});
+      Object.assign(Online, {home:r.default_branch || 'main', error:'', failed:new Set()});
     } catch (e) { Object.assign(Online, was); throw e instanceof Error ? e : new Error({0:'GitHub could not be reached. Check your connection.', 401:'GitHub does not accept that key. Copy it again, all of it.', 403:'The key is not allowed to open that repository.', 404:'No repository of that name is open to this key. Check the name, and that you chose it when you made the key.'}[e.code] || 'GitHub answered: ' + e.message); }
-    await DB.set('github', {repo, key, branch:Online.branch}); Online.recall(await DB.get('online').catch(() => null)); await Online.go();
+    await Shared.set('github', {repo, key, branch:Online.home}); Online.recall(await DB.get('online').catch(() => null)); await Online.go();
   },
-  async leave() { clearTimeout(Online.t); Object.assign(Online, {repo:'', key:'', state:'', error:'', base:{}, S:{}, first:null, todo:false, away:null}); await DB.del('github'); await DB.del('away'); App.status(); },
+  async leave() { clearTimeout(Online.t); Object.assign(Online, {repo:'', key:'', state:'', error:'', base:{}, S:{}, first:null, todo:false, away:null}); await Shared.del('github'); await DB.del('away'); App.status(); },
   changed() { if (!Online.on) return; Online.todo = true; clearTimeout(Online.t); Online.since = Online.since || Date.now(); Online.t = setTimeout(Online.sync, Math.max(500, Math.min(6000, Online.since + 45000 - Date.now()))); },
   async sync() {
     if (!Online.on || App.blocked || Online.hold) return; if (Online.busy) { Online.again = true; return; }
     Online.busy = true; clearTimeout(Online.t); App.status(); let tries = 0;
     try {
       do { Online.again = false; await Online.fetch(); await Online.returning(); await Online.pull(); Online.since = 0; Online.todo = false; if (!await Online.push()) { Online.again = true; if (++tries > 5) throw {code:409}; } } while (Online.again);
-      Online.state = 'on'; Online.error = ''; Online.wait = 0; await Online.returned(); await Online.pictures();
+      Online.state = 'on'; Online.error = ''; Online.wait = 0; if (Books.waiting) { Books.waiting = false; Books.note(Books.id, {waiting:false}); } await Online.returned(); await Online.pictures();
     } catch (e) {
       if (!Online.on) return; Online.todo = true;
       if (e && e.code === 'later') { Online.state = 'off'; Online.hold = true; Online.error = 'Not online yet: choose what to keep'; return notice('Your changes here are safe, but they don’t go online until you choose what to keep.', [['Choose now', Online.choose]], 'stop'); }
@@ -2258,7 +2392,7 @@ const Online = {
   text:async sha => { const b = await Online.api('/git/blobs/' + sha); return new Uint8Array(b64bytes(b.content.replace(/\s/g, ''))); },
   /* what changed there since last time. GitHub can answer with a slightly old state just after a save, so heads already left behind are passed over */
   async fetch() {
-    let head; try { head = (await Online.api('/git/ref/heads/' + Online.branch)).object.sha; } catch (e) { if (e.code === 409 || (e.code === 404 && !Online.head)) return; throw e; }
+    let head; try { head = (await Online.api('/git/ref/heads/' + Online.branch)).object.sha; } catch (e) { if (e.code === 409 || (e.code === 404 && (Books.id || !Online.head))) return; throw e; }
     if (head === Online.head || Online.old.has(head)) return;
     const r = await Online.read(head); Online.old.add(head); Object.assign(Online, r, {head});
   },
@@ -2270,7 +2404,7 @@ const Online = {
     return {S, tree, root, at:top.committer && Date.parse(top.committer.date) || 0};
   },
   async pull() {
-    const S = Online.S; if (!S[ROOT]) return; const read = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.parse(v)])), had = Object.keys(S).some(id => S[id] !== Online.base[id]) ? Object.fromEntries(Object.entries(Merge.tidy(read(Online.first || Online.base))).map(([k, v]) => [k, canon(v)])) : {}; const mine = splitBook(BOOK), out = {}, got = []; let clash = 0;
+    const S = Online.S; if (!S[ROOT]) return; if (!Books.same(JSON.parse(S[ROOT]))) throw {code:-1, message:'the online copy is of another book'}; const read = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, JSON.parse(v)])), had = Object.keys(S).some(id => S[id] !== Online.base[id]) ? Object.fromEntries(Object.entries(Merge.tidy(read(Online.first || Online.base))).map(([k, v]) => [k, canon(v)])) : {}; const mine = splitBook(BOOK), out = {}, got = []; let clash = 0;
     for (const id of new Set([...Object.keys(S), ...Object.keys(mine)])) {
       const r = S[id], b = had[id], m = mine[id] && canon(mine[id]);
       if (!r || r === Online.base[id] || r === m) { out[id] = mine[id] || JSON.parse(r); continue; }
@@ -2295,12 +2429,14 @@ const Online = {
   async sha(u) { const h = fflate.strToU8(`blob ${u.length}\0`), b = new Uint8Array(h.length + u.length); b.set(h); b.set(u, h.length); return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(x => x.toString(16).padStart(2, '0')).join(''); },
   /* everything that changed goes up as one save. False means the other device saved first: look again, then retry */
   async push() {
-    if (!BOOK.regions.length) return true; const mine = splitBook(BOOK), want = {}, tree = [], next = {...Online.tree}, c = {};
+    if (!BOOK.regions.length) return true; if (!Books.same(BOOK)) throw {code:-1, message:'the open book is not the one this branch is for'}; const mine = splitBook(BOOK), want = {}, tree = [], next = {...Online.tree}, c = {};
     for (const [id, v] of Object.entries(mine)) { c[id] = canon(v); want[`book/${id}.json`] = JSON.stringify(JSON.parse(c[id]), null, 1); }
     for (const [k, v] of Object.entries(MD.files())) want['markdown/' + k] = v;
+    if (Books.id) want['about.json'] = JSON.stringify({title:BOOK.title, hidden:!!BOOK.hidden});
     for (const [path, text] of Object.entries(want)) { const sha = await Online.sha(fflate.strToU8(text)); if (Online.tree[path] !== sha) { tree.push({path, mode:'100644', type:'blob', content:text}); next[path] = sha; } }
     for (const path in Online.tree) if (/^(book|markdown)\//.test(path) && !(path in want)) { tree.push({path, mode:'100644', type:'blob', sha:null}); delete next[path]; }
     /* GitHub takes nothing else until an empty repository has its first file */
+    if (!Online.head && Books.id) { if (!await Online.begin()) return false; Object.assign(next, Online.tree); }
     if (!Online.head) { const r = await Online.api('/contents/README.md', {method:'PUT', body:{message:'Start the book', content:btoa('The book, saved here by its editor. The words are in the markdown folder.\n')}}); Online.head = r.commit.sha; Online.root = r.commit.tree.sha; Online.old.add(Online.head); }
     for (const i of Images.used()) {
       const path = `images/${i.id}.${Images.ext(i)}`; if (next[path] || Online.failed.has(i.id)) continue; const u = await toBytes(i.blob); let s = ''; for (let k = 0; k < u.length; k += 32768) s += String.fromCharCode(...u.subarray(k, k + 32768));
@@ -2311,6 +2447,14 @@ const Online = {
     const k = await Online.api('/git/commits', {method:'POST', body:{message:names.length > 4 ? `${names.length} pages` : names.join(', ') || 'Pictures and text files', tree:t.sha, parents:[Online.head]}});
     try { await Online.api('/git/refs/heads/' + Online.branch, {method:'PATCH', body:{sha:k.sha, force:false}}); } catch (e) { if (e.code === 422 || e.code === 409) return false; throw e; }
     Online.old.add(k.sha); Object.assign(Online, {head:k.sha, root:t.sha, tree:next, S:{...c}, base:c, first:null}); await Online.keep(); return true;
+  },
+  /* a branch for a new book. It starts from nothing, so it has no file and no save in common with any other book. False: another device has just made it */
+  async begin() {
+    const files = [{path:'README.md', mode:'100644', type:'blob', content:'A book, saved here by its editor. The words are in the markdown folder.\n'}], make = () => Online.api('/git/trees', {method:'POST', body:{tree:files}});
+    let t; try { t = await make(); } catch (e) { if (e.code !== 409) throw e; await Online.api('/contents/README.md', {method:'PUT', body:{message:'Start the books', content:btoa('Books, saved here by their editor.\n')}}); t = await make(); }
+    const k = await Online.api('/git/commits', {method:'POST', body:{message:'Start the book', tree:t.sha, parents:[]}});
+    try { await Online.api('/git/refs', {method:'POST', body:{ref:'refs/heads/' + Online.branch, sha:k.sha}}); } catch (e) { if (e.code === 422) return false; throw e; }
+    Object.assign(Online, {head:k.sha, root:t.sha, tree:{'README.md':(t.tree || []).find(x => x.path === 'README.md')?.sha || ''}}); Online.old.add(k.sha); return true;
   },
   choose() { Online.hold = false; Online.error = ''; return Online.sync(); },
   async pictures(text = JSON.stringify(BOOK)) {
@@ -2323,7 +2467,7 @@ const Online = {
   unsent() { if (!Online.on || !Online.base[ROOT]) return null; const read = Object.fromEntries(Object.entries(Online.base).map(([k, v]) => [k, JSON.parse(v)])), from = Merge.tidy(read), to = splitBook(BOOK), l = Merge.list(from, to, [to, from], new Set()), extra = Merge.whole(from, to); return {n:l.n + extra.n, html:extra.html + l.html}; },
   pending() { const u = Online.unsent(); return u && u.n ? `<details class="copyrow" open><summary>${u.n === 1 ? 'One change here is' : u.n + ' changes here are'} not online yet</summary>${u.html}<div class="row"><button type="button" data-a="copy">Download a copy of this work</button></div></details>` : ''; },
   /* the book with its pictures, as a file the editor can open again */
-  async copy(book = BOOK, t = Date.now()) { const s = JSON.stringify(book), z = {'rissen-book.json':JSON.stringify(book, null, 1)}; for (const i of IMAGES.values()) if (s.includes(`"${i.id}"`)) z[`images/${i.id}.${Images.ext(i)}`] = i.blob; const d = new Date(t), p = n => String(n).padStart(2, '0'); download(`Rissen_Offline_Copy_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`, await zipFiles(z), 'application/zip'); },
+  async copy(book = BOOK, t = Date.now()) { const s = JSON.stringify(book), z = {[Books.json()]:JSON.stringify(book, null, 1)}; for (const i of IMAGES.values()) if (s.includes(`"${i.id}"`)) z[`images/${i.id}.${Images.ext(i)}`] = i.blob; const d = new Date(t), p = n => String(n).padStart(2, '0'); download(`${Books.file()}_Offline_Copy_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`, await zipFiles(z), 'application/zip'); },
   /* the internet is back. Before anything is joined, the book as it was written offline is kept as a version of its own */
   async returning() {
     if (!Online.away || Online.trip) return; const u = Online.unsent(); if (!u || !u.n) { Online.trip = {n:0}; return; }
@@ -2453,13 +2597,13 @@ const History = {
   },
   /* what a book from before has that this one does not, and the choice of bringing back all of it or one page */
   look(book, when, back) {
-    const now = splitBook(BOOK), old = splitBook(book), sides = [now, old], ids = [...new Set([...Object.keys(old), ...Object.keys(now)])].filter(k => canon(old[k]) !== canon(now[k])), l = Merge.list(now, old, sides, new Set()), w = Merge.whole(now, old), one = ids.filter(k => old[k] && (now[k] || BOOK.factions.concat(BOOK.generators).every(x => x.id !== k)));
+    const now = splitBook(BOOK), old = splitBook(book), sides = [now, old], ids = [...new Set([...Object.keys(old), ...Object.keys(now)])].filter(k => canon(old[k]) !== canon(now[k])), l = Merge.list(now, old, sides, new Set()), w = Merge.whole(now, old), one = ids.filter(k => old[k]);
     dialog(`The book on ${when}`, ids.length ? `<p>Going back would change this: what is there now is crossed out, what was there then is in bold.</p>${w.html}${l.html}<div class="row end"><button type="button" class="main" data-h="all">Go back to this whole book</button></div><h3>Or bring back one page only</h3><div class="row"><select id="hone" aria-label="Page">${one.map(k => `<option value="${esc(k)}">${esc(k === ROOT ? 'Map and book settings' : Merge.place(k, [old]))}</option>`).join('')}</select><button type="button" data-h="one">Bring back this page</button></div><p class="hint">The book as it is now is kept under Earlier versions first, so you can come forward again.</p><div class="row"><button type="button" data-h="copy">Download this version</button><button type="button" data-h="back">Back to the list</button></div>` : '<p>It is the same as the book you have open.</p><div class="row"><button type="button" data-h="back">Back to the list</button></div>', d => {
       d.oninput = null; d.onclick = async e => {
         const b = e.target.closest('[data-h]'); if (!b) return; const h = b.dataset.h; if (h === 'back') return back(); if (h === 'copy') return Online.copy(book); b.disabled = true; await App.version('before going back');
         if (h === 'all') { loadBook(clone(book)); return notice(`The book is as it was on ${when}.`); }
-        const k = $('#hone', d).value, part = clone(old[k]), at = App.path(k), kind = book.factions.some(x => x.id === k) ? 'factions' : 'generators';
-        App.edit(k === ROOT ? Object.keys(part).filter(q => !['regions', ...JOINS].includes(q)).map(q => [q, part[q]]) : at ? [[at, part]] : [[kind, [...clone(BOOK[kind]), part]]]); d.close(); App.ix = Book.index();
+        const k = $('#hone', d).value, part = clone(old[k]), at = App.path(k), kind = book.factions.some(x => x.id === k) ? 'factions' : 'generators', from = book.regions.find(r => r.locs.some(l => l.id === k)), i = from ? BOOK.regions.findIndex(r => r.id === from.id) : -1;
+        App.edit(k === ROOT ? Object.keys(part).filter(q => !['regions', ...JOINS, 'title', 'bookId', 'hidden'].includes(q)).map(q => [q, part[q]]) : at ? [[at, part]] : i >= 0 ? [[`regions.${i}.locs`, [...BOOK.regions[i].locs, part]]] : from ? [['regions', [...BOOK.regions, {...clone(from), locs:[part]}]]] : [[kind, [...clone(BOOK[kind]), part]]]); d.close(); App.ix = Book.index();
         const name = k === ROOT ? 'The map and book settings are' : Merge.place(k, [old]) + ' is'; if (App.ix.byId[k]) App.go(k); else App.refresh(); if (App.view === 'map') App.map(); notice(`${name} as on ${when}. Nothing else changed.`, [['Undo', () => App.step('undo', 'redo', 1)]]);
       };
     });
@@ -2497,7 +2641,7 @@ const App = {
     const ch = list.map(([p, v]) => [p, Book.get(BOOK, p), v]).filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b)); if (!ch.length) return false;
     ch.forEach(([p, , v]) => Book.set(BOOK, p, v));
     const last = App.undo[App.undo.length - 1], now = Date.now();
-    if (o.typing && last && last.typing && last.id === App.cur && ch.length === 1 && last.ch.length === 1 && last.ch[0][0] === ch[0][0] && now - last.t < 1200 && !App.redo.length) { last.ch[0][2] = ch[0][2]; last.t = now; }
+    if (o.typing && last && last.typing && last.id === App.cur && ch.length === last.ch.length && ch.every((c, i) => c[0] === last.ch[i][0]) && now - last.t < 1200 && !App.redo.length) { ch.forEach((c, i) => last.ch[i][2] = c[2]); last.t = now; }
     else { App.undo.push({ch, id:App.cur, t:now, typing:!!o.typing}); if (App.undo.length > 500) App.undo.shift(); }
     App.redo = []; App.changed(); return true;
   },
@@ -2519,13 +2663,14 @@ const App = {
   changed() { App.dirty = true; App.at = Date.now(); App.buttons(); clearTimeout(App.tSave); App.tSave = setTimeout(App.save, 500); clearTimeout(App.tFolder); App.tFolder = setTimeout(App.toFolder, 2500); Online.changed(); App.status(); },
 
   async save() {
-    if (App.blocked || !App.dirty) return; App.dirty = false;
+    if (App.blocked || !App.dirty) return; App.dirty = false; App.savings = (App.savings || 0) + 1;
     try {
+      if (!Books.same(BOOK)) throw new Error('it belongs to another book');
       const book = clone(BOOK), rev = await DB.saveBook(book, App.rev, App.at);
       if (rev === null) { App.blocked = true; App.status(); await Merge.windows(); return; }
       App.rev = rev; App.had = book; App.saveError = '';
       if (!App.lastVersion || Date.now() - App.lastVersion > 10 * 60000) await App.version('');
-    } catch (e) { App.dirty = true; App.saveError = 'This browser could not save the book: ' + e.message + '. Use Export, Everything, to keep your work.'; }
+    } catch (e) { App.dirty = true; App.saveError = 'This browser could not save the book: ' + e.message + '. Use Export, Everything, to keep your work.'; } finally { App.savings--; }
     App.status();
   },
   async version(why, book = BOOK) { const t = Math.max(Date.now(), (App.lastVersion || 0) + 1); App.lastVersion = t; await DB.putVersion({t, why, z:History.pack(book)}); for (const x of History.old(await DB.versions())) await DB.delVersion(x); return t; },
@@ -2551,20 +2696,20 @@ const App = {
   /* which spread is at the top of the window, and how far down it: the next place opens at the same part (Alex, 22 Dec) */
   part() { const P = $('#pages'), t = P.getBoundingClientRect().top, S = $$('#pages .sheet'); let i = S.findIndex(s => s.getBoundingClientRect().bottom > t + 1); if (i < 0) i = S.length - 1; if (i < 0 || P.scrollTop < 2) return null; const r = S[i].getBoundingClientRect(); return {i, y:(t - r.top) / r.height, x:P.scrollLeft}; },
   toPart(a) { const P = $('#pages'), S = $$('#pages .sheet'); if (!a || !S.length) { P.scrollTop = 0; return; } const r = S[Math.min(a.i, S.length - 1)].getBoundingClientRect(); P.scrollTop += r.top - P.getBoundingClientRect().top + a.y * r.height; P.scrollLeft = a.x; },
-  go(id) { if (!App.ix.byId[id]) return; Writer.close(); const was = App.ix.byId[App.cur], part = App.view === 'pages' && was && was.kind === App.ix.byId[id].kind ? App.part() : null; App.cur = id; try { localStorage.setItem('rissen-last', id); } catch (e) {} if (App.view !== 'pages') App.show('pages'); else App.refresh(); App.toPart(part); document.body.classList.remove('list-open'); const a = $(`#list details [data-id="${id}"]`); if (a) (a.closest('details').open ? a : a.closest('details')).scrollIntoView({block:'nearest'}); },
+  go(id) { if (!App.ix.byId[id]) return; Writer.close(); const was = App.ix.byId[App.cur], part = App.view === 'pages' && was && was.kind === App.ix.byId[id].kind ? App.part() : null; App.cur = id; try { localStorage.setItem(Books.key('rissen-last'), id); } catch (e) {} if (App.view !== 'pages') App.show('pages'); else App.refresh(); App.toPart(part); document.body.classList.remove('list-open'); const a = $(`#list details [data-id="${id}"]`); if (a) (a.closest('details').open ? a : a.closest('details')).scrollIntoView({block:'nearest'}); },
   settings(on) { document.body.classList.toggle('panel-open', on); $$('.tabs button').forEach(b => b.setAttribute('aria-selected', on ? 'settings' in b.dataset : b.dataset.view === App.view)); },
   show(v) { Writer.close(); App.view = v; App.settings(false); for (const k of ['pages', 'map', 'check']) $('#v-' + k).hidden = k !== v; document.body.dataset.view = v; if (v === 'pages') App.refresh(); if (v === 'check') App.check(); if (v === 'map') App.map(); },
   /* redraw, and leave the caret where it was */
   refresh() { const f = document.activeElement && document.activeElement.closest('#pages [data-k]'), k = f && f.dataset.k, was = k && f.textContent, at = k && caretAt(f); App.redraw(); if (k) { const n = $(`#pages [data-k="${k}"]`); if (n) { n.focus({preventScroll:true}); caretTo(n, shifted(was, n.textContent, at)); } } },
-  redraw() { App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; App.list(); App.pages(); App.panel(); App.buttons(); },
+  redraw() { App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; App.list(); App.pages(); App.panel(); App.buttons(); Books.titles(); },
   list() {
     const q = slug($('#filter').value || '-').replace('untitled', '');
     const places = BOOK.regions.map(r => {
       const e = App.ix.byId[r.id], here = App.ix.byId[App.cur] && App.ix.byId[App.cur].region === r;
       const L = r.locs.filter(l => !q || slug(l.name).includes(q)); if (q && !L.length && !slug(r.name).includes(q)) return '';
       return `<details data-r="${r.id}"${q || App.openR.has(r.id) ? ' open' : ''}><summary${here ? ' class="here"' : ''}>${esc(r.name)}<small>${e.page}</small></summary><button data-id="${r.id}"${App.cur === r.id ? ' aria-current="page"' : ''}><span>Region introduction</span><small>${e.page}</small></button>` +
-        L.map(l => `<button data-id="${l.id}"${App.cur === l.id ? ' aria-current="page"' : ''}><span>${esc(l.name)}<em>${l.status === 'Final' ? 'Final' : Math.round(Book.progress(l) * 100) + '% written'}</em></span><small>${App.ix.byId[l.id].page}</small></button>`).join('') + '</details>';
-    }).join('');
+        L.map(l => `<button data-id="${l.id}"${App.cur === l.id ? ' aria-current="page"' : ''}><span>${esc(l.name)}<em>${l.status === 'Final' ? 'Final' : Math.round(Book.progress(l) * 100) + '% written'}</em></span><small>${App.ix.byId[l.id].page}</small></button>`).join('') + `<button type="button" class="new" data-newplace="${esc(r.id)}">Add a place</button></details>`;
+    }).join('') + (q || !BOOK.regions.length ? '' : '<button type="button" class="new" data-newregion>Add a region</button>');
     const fits = x => !q || slug(x || '-').includes(q), row = (id, name, sub, page, at) => `<button data-id="${esc(id)}"${at === undefined ? '' : ` data-at="${at}"`}${App.cur === id && at === undefined ? ' aria-current="page"' : ''}><span>${esc(name)}${sub ? `<em>${sub}</em>` : ''}</span><small>${page || ''}</small></button>`;
     const back = Object.values(BACK).map(g => {
       const X = BOOK[g.id], single = g.id === 'fauna' || g.id === 'flora', here = App.ix.byId[App.cur].region.id === g.id, first = (App.ix.back.find(x => x.id === g.id) || {}).page || '';
@@ -2644,7 +2789,7 @@ const breaks = k => multi(k) || !/^(name|short|suffix|nav)$|title$|^quests\.|\.h
 function typed(el) {
   const k = el.dataset.k; let v = readField(el); if (!v) { if (el.firstChild) el.textContent = ''; }
   if (!breaks(k)) v = v.replace(/\s*\n\s*/g, ' ');
-  App.edit([[App.path(App.cur) + '.' + k, v]], {typing:true});
+  App.edit([[App.path(App.cur) + '.' + k, v], ...Shape.follow(k, v)], {typing:true}); if (k === 'name') Shape.fresh.delete(App.cur);
   const p = /^places\.(\d+)\.([12])$/.exec(k); if (p) { const a = App.ix.byId[App.cur].obj.places[p[1]], c = el.parentElement.querySelector('.cm'); if (c) c.textContent = filled(a[1]) && filled(a[2]) ? ', ' : ' '; }
   if (k.startsWith('places.')) { const pl = el.closest('.plc'); const i = +pl.dataset.place, none = !App.ix.byId[App.cur].obj.places[i].some(filled); pl.classList.toggle('none', none); if (none) Keys.add = {id:App.cur, i}; }
   if (el === document.activeElement) Cut.open(el);
@@ -2681,7 +2826,7 @@ function wirePages() {
   const P = $('#pages');
   P.addEventListener('input', e => { const el = e.target.closest('[data-k]'); if (el) typed(el); });
   P.addEventListener('focusin', e => { const el = e.target.closest('[data-k]'); if (el) { App.editing = {id:App.cur, k:el.dataset.k}; App.mark(); Cut.open(el); } });
-  P.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('[data-k]'); if (!el) return; Cut.close(el); const v = Book.get(BOOK, App.path(App.cur) + '.' + el.dataset.k) || ''; if (v !== v.trim()) App.edit([[App.path(App.cur) + '.' + el.dataset.k, v.trim()]], {typing:true}); if (el.dataset.fmt) { const h = (el.dataset.fmt === 'items' ? keepItems : keepHyphens)(v.trim()); if (el.innerHTML !== h) el.innerHTML = h; } else if (v !== v.trim()) el.textContent = v.trim(); if (/^(name|short|items\.\d+\.name)$/.test(el.dataset.k)) setTimeout(() => { if (el.isConnected) App.refresh(); }); });
+  P.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('[data-k]'); if (!el) return; Cut.close(el); const v = Book.get(BOOK, App.path(App.cur) + '.' + el.dataset.k) || ''; if (v !== v.trim()) App.edit([[App.path(App.cur) + '.' + el.dataset.k, v.trim()]], {typing:true}); if (el.dataset.fmt) { const h = (el.dataset.fmt === 'items' ? keepItems : keepHyphens)(v.trim()); if (el.innerHTML !== h) el.innerHTML = h; } else if (v !== v.trim()) el.textContent = v.trim(); if (/^(name|short|title|items\.\d+\.name)$/.test(el.dataset.k)) setTimeout(() => { if (el.isConnected) App.refresh(); }); });
   P.addEventListener('paste', e => { const el = e.target.closest('[data-k]'); if (!el) return; e.preventDefault(); pasteInto(el, e.clipboardData.getData('text/plain')); });
   P.addEventListener('keydown', e => {
     const el = e.target.closest('[data-k]');
@@ -2739,7 +2884,7 @@ App.panel = () => {
   const e = App.ix.byId[App.cur], l = e.obj, P = $('#panel'), openSecs = $$('#panel details').length ? new Set($$('#panel details[open]').map(d => d.dataset.s)) : new Set();
   const sec = (id, title, body) => `<details data-s="${id}"${openSecs.has(id) ? ' open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
   if (e.kind === 'region') {
-    P.innerHTML = `<div id="head"><h2>${esc(l.name)}</h2><p id="now" aria-live="polite"></p></div>` + sec('place', 'Names', field('Name', 'name', l.name) + field('Title on the page', 'short', l.short) + field('Contents bar name', 'nav', l.nav, {ph:navLines(l.short || l.name).join(' | ')}) + '<p class="hint">A | starts the second line.</p>') + sec('tables', 'Pictures', pic('Region art', 'art', l.art) + pic('Region map', 'map', l.map)); App.mark(); return;
+    P.innerHTML = `<div id="head"><h2>${esc(l.name)}</h2><p id="now" aria-live="polite"></p></div>` + sec('place', 'Names', field('Name', 'name', l.name) + field('Title on the page', 'short', l.short) + field('Contents bar name', 'nav', l.nav, {ph:navLines(l.short || l.name).join(' | ')}) + `<p class="hint">A | starts the second line.</p><div class="row"><button type="button" data-move="-1">Move earlier</button><button type="button" data-move="1">Move later</button><button type="button" data-delete>Delete</button></div><div class="row"><button type="button" data-newplace="${esc(l.id)}">Add a place to this region</button></div>`) + sec('tables', 'Pictures', pic('Region art', 'art', l.art) + pic('Region map', 'map', l.map)); App.mark(); return;
   }
   const K = e.kind, dest = App.ix.list.filter(x => (x.kind === 'region' || x.kind === 'loc') && x.id !== e.id), exit = d => picker(DIR_NAMES[d], 'exits.' + d, l.exits[d] || '', [['', 'Nothing'], ...dest.map(x => [x.id, `${x.name} ${x.page}`])]);
   const areaPanel = a => { const A = l.areas[a], T = Book.tabs(l).filter(x => x.a === a), S = setups();
@@ -2757,7 +2902,7 @@ App.panel = () => {
   const white = `<label class="c"><input type="checkbox" data-p="titleWhite"${l.titleWhite ? ' checked' : ''}> White title over the art</label>`, notes = () => sec('notes', 'Working notes' + (filled(l.notes) ? '' : ' (none)'), field('Never printed', 'notes', l.notes, {area:16}));
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
   const skyPanel = () => { const now = ['burial', 'line', 'none'].includes(l.sky) ? l.sky : 'own', M = Skyline.list(l), G = Skyline.layers(l);
-    return picker('Drawing', 'sky', now, [['line', 'Made from the map'], ['burial', 'Burial District skyline'], ['own', 'My drawing of the whole strip'], ['none', 'No skyline here']]) + `<label class="tog"><input type="checkbox" data-skynames${BOOK.skyNames === false ? '' : ' checked'}> Names, on every skyline in the book</label>${BOOK.skyNames === false ? '' : `<label class="tog"><input type="checkbox" data-skylines${BOOK.skyLines === false ? '' : ' checked'}> Lines from the names to the landmarks</label>`}` + (now === 'own' ? pic(`Skyline, 334 x ${Skyline.high()}pt`, 'sky', l.sky) : '') + (now === 'none' ? '' :
+    return picker('Drawing', 'sky', now, [['line', 'Made from the map'], ...(Books.id ? [] : [['burial', 'Burial District skyline']]), ['own', 'My drawing of the whole strip'], ['none', 'No skyline here']]) + `<label class="tog"><input type="checkbox" data-skynames${BOOK.skyNames === false ? '' : ' checked'}> Names, on every skyline in the book</label>${BOOK.skyNames === false ? '' : `<label class="tog"><input type="checkbox" data-skylines${BOOK.skyLines === false ? '' : ' checked'}> Lines from the names to the landmarks</label>`}` + (now === 'own' ? pic(`Skyline, 334 x ${Skyline.high()}pt`, 'sky', l.sky) : '') + (now === 'none' ? '' :
       `<ul class="marks">${G.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}"${m.off ? '' : ' checked'}><label for="mk-${esc(m.id)}">${esc(m.name)}</label></li>`).join('')}${M.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}" aria-label="Show ${esc(Skyline.name(m))}"${m.off ? '' : ' checked'}>${m.extra ? `<input data-markname="${esc(m.id)}" aria-label="Name" value="${esc(m.name)}" placeholder="Name (optional)">` : `<label for="mk-${esc(m.id)}">${esc(Skyline.name(m))}</label>`}<input type="number" data-markat="${esc(m.id)}" aria-label="Direction in degrees" value="${m.at}"><span>${Skyline.point(m.at)}</span>${m.extra ? `<div class="two"><select data-markkind="${esc(m.id)}" aria-label="Shape">${Skyline.kinds().map(([n, k]) => `<option value="${k}"${k === m.kind ? ' selected' : ''}>${n}</option>`).join('')}</select><select data-markfar="${esc(m.id)}" aria-label="How far away">${Skyline.FAR.map(([n, v]) => `<option value="${v}"${v === m.km ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-markgone="${esc(m.id)}">Remove</button></div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-markadd>Add a unique landmark</button><button type="button" data-markall="${M.some(m => !m.off) ? 1 : ''}">${M.some(m => !m.off) ? 'Hide all' : 'Show all'}</button>${(l.marks || []).length ? '<button type="button" data-markreset>Reset</button>' : ''}</div><p class="hint">Untick one to hide it. Drag a landmark on the page to turn it, or type degrees: N is 0, E is 90. Darker is nearer. The ground and the landmarks come from the Map tab. A unique landmark belongs to this place alone, and | starts the second line of its name.</p>`) + SkyArt.panel(); };
   P.innerHTML = head + ({
     faction:() => sec('place', 'Faction', status() + `<div class="two">${field('Name', 'name', l.name)}${field('Under the title', 'suffix', l.suffix)}</div>` + move(true)) + goals('Goals') +
@@ -2765,7 +2910,7 @@ App.panel = () => {
       sec('tables', `Members on page ${e.page + 1}`, areaPanel(0)) + map('Headquarters and ways out') + sec('items', `Items on page ${e.page + 3}`, items('an item') + field('Title', 'itemsTitle', l.itemsTitle)) + sec('art', 'Pictures', pic('Splash art', 'splash', l.splash) + white) + notes(),
     entries:() => sec('items', e.region.name, items('a name')) + sec('place', 'Page', field('Title', 'title', l.title) + `<div class="f"><span>How many to a page</span>${seg('per', l.per, [2, 3, 4, 5, 6].map(n => [n, n]))}</div>`),
     gen:() => sec('place', 'Generator', status() + field('Name', 'name', l.name) + `<div class="f"><span>Pages</span>${seg('pagecount', l.pages, upTo(4))}</div>${l.areas.slice(l.pages).some(A => A.tabs.some(t => t.rows.flat().some(filled))) ? '<p class="hint">The hidden pages are kept, and come back if you raise the number.</p>' : ''}` + move(true)) + Array.from({length:l.pages}, (_, a) => sec('tables' + a, `Tables on page ${e.page + a}`, areaPanel(a))).join('') + notes(),
-    loc:() => sec('place', 'Place', status() + field('Name', 'name', l.name) + `<div class="two">${field('Title', 'title', l.title)}${field('Under the title', 'suffix', l.suffix)}</div>` + field('Contents bar name', 'nav', l.nav, {ph:navLines(l.name).join(' | ')}) + field('One-line description, not printed', 'oneLine', l.oneLine, {area:3}) + move()) + goals('Types of quest') +
+    loc:() => sec('place', 'Place', status() + field('Name', 'name', l.name) + `<div class="two">${field('Title', 'title', l.title)}${field('Under the title', 'suffix', l.suffix)}</div>` + field('Contents bar name', 'nav', l.nav, {ph:navLines(l.name).join(' | ')}) + field('One-line description, not printed', 'oneLine', l.oneLine, {area:3}) + `<label class="f"><span>Region</span><select data-toregion>${BOOK.regions.map(r => `<option value="${esc(r.id)}"${r === e.region ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>` + move(true)) + goals('Types of quest') +
       sec('sky', 'Skyline', skyPanel()) + sec('tables', `Tables on page ${e.page + 1}`, areaPanel(0) + roomPics()) + sec('tables2', `Tables on page ${e.page + 3}`, areaPanel(1)) +
       sec('foot', 'Cries or a picture', seg('foot', l.foot, [['cries', 'Cries'], ['art', 'Picture']]) + (l.foot === 'art' ? pic(`Picture, 334 x ${l.footH}pt`, 'footArt', l.footArt) + `<label class="f half"><span>Height in points</span><input type="number" min="20" max="400" data-footh value="${l.footH}"></label><div class="row"><button type="button" data-footfill>Fill the space under the tables</button></div>${l.cries.some(filled) ? '<p class="hint">The cries are kept, and come back if you switch.</p>' : ''}` : '')) +
       map('Map and ways out') + sec('art', 'Pictures', pic('Splash art', 'splash', l.splash) + white) + notes(),
@@ -2827,13 +2972,14 @@ const townSet = l => { const o = BLOCKS.opts(l.town), bar = (k, name) => `<label
 App.panelSync = k => { const i = $(`#panel [data-p="${k}"]`); if (i && document.activeElement !== i) i.value = Book.get(App.ix.byId[App.cur].obj, k) ?? ''; };
 function wirePanel() {
   const P = $('#panel'), full = k => App.path(App.cur) + '.' + k;
-  P.addEventListener('input', e => { const k = e.target.dataset.p; if (!k || e.target.localName === 'select' || e.target.type === 'checkbox') return; App.edit([[full(k), e.target.value]], {typing:true}); clearTimeout(App.tPanel); App.tPanel = setTimeout(() => { App.ix = Book.index(); App.pages(); App.list(); }, 250); });
+  P.addEventListener('input', e => { const k = e.target.dataset.p; if (!k || e.target.localName === 'select' || e.target.type === 'checkbox') return; App.edit([[full(k), e.target.value], ...Shape.follow(k, e.target.value)], {typing:true}); if (k === 'name') Shape.fresh.delete(App.cur); clearTimeout(App.tPanel); App.tPanel = setTimeout(() => { App.ix = Book.index(); App.pages(); App.list(); }, 250); });
   P.addEventListener('input', e => { const k = e.target.dataset.townset; if (!k || e.target.type !== 'range') return; const w = App.path(App.cur) + '.town'; App.edit([[w, {...(Book.get(BOOK, w) || {}), [k]:+e.target.value}]], {typing:true}); clearTimeout(App.tPanel); App.tPanel = setTimeout(() => App.pages(), 60); });
   P.addEventListener('paste', e => { if (!('additem' in e.target.dataset)) return; const t = e.clipboardData.getData('text/plain'); if (/[\n\t]/.test(t.trim())) { e.preventDefault(); const r = itemRows(t); if (r.length) App.addItems(r); } });
   P.addEventListener('keydown', e => { if (e.key === 'Enter' && e.altKey && e.target.localName === 'textarea') { e.preventDefault(); document.execCommand('insertText', false, '\n'); } });
   P.addEventListener('keydown', e => { if (e.key === 'Enter' && 'additem' in e.target.dataset) e.target.blur(); });
   P.addEventListener('change', async e => {
     const t = e.target, k = t.dataset.p, l = App.ix.byId[App.cur].obj;
+    if ('toregion' in t.dataset) return Shape.to(t.value);
     if ('additem' in t.dataset) { if (t.value.trim()) App.addItems([[t.value]]); return; }
     if (t.dataset.roll) { const [a, i] = t.dataset.roll.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.roll`), t.checked ? '' : false]]); App.refresh(); return; }
     if (t.dataset.setup) { const [a, i] = t.dataset.setup.split('.'), src = setups()[t.value]; if (src) { App.edit(Object.entries(Book.setup(src.tab)).map(([k, v]) => [full(`areas.${a}.tabs.${i}.${k}`), v])); App.refresh(); } return; }
@@ -2863,8 +3009,10 @@ function wirePanel() {
     if ('artload' in b.dataset) { const f = await pickFile('.png,.jpg,.jpeg,.webp'); if (f[0]) await SkyArt.load(f[0]); }
     if ('markreset' in b.dataset) { App.edit([[full('marks'), []]]); App.refresh(); notice('Every landmark is back where the map puts it, and the added ones are gone.', [['Undo', () => App.step('undo', 'redo', 1)]]); }
     if ('town' in b.dataset) { App.edit([[full('seed'), l.seed + 1], ...(l.town && l.town.at ? [[full('town'), {...l.town, at:Town.free(l.seed + 1)}]] : [])]); App.pages(); }
-    const home = r.back ? r.id : `regions.${BOOK.regions.indexOf(r)}.locs`;
+    if (b.dataset.newplace) return Shape.place(b.dataset.newplace);
+    const home = r.back ? r.id : l === r ? 'regions' : `regions.${BOOK.regions.indexOf(r)}.locs`;
     if (b.dataset.move) { const a = Book.get(BOOK, home), i = a.indexOf(l), j = i + +b.dataset.move; if (j < 0 || j >= a.length) return; const n = [...a]; [n[i], n[j]] = [n[j], n[i]]; App.edit([[home, n]]); App.refresh(); }
+    if ('delete' in b.dataset && l === r) { if (BOOK.regions.length < 2) return notice('This is the only region, and a book needs one. Add another first.'); if (r.locs.length && !await ask(`Delete ${r.name}?`, `Its ${r.locs.length === 1 ? 'place goes' : r.locs.length + ' places go'} with it. You can undo this.`, 'Delete it')) return; }
     if ('delete' in b.dataset) { const name = App.ix.byId[l.id].name, a = Book.get(BOOK, home), i = a.indexOf(l); App.edit([[home, a.filter(x => x !== l)]]); App.cur = (a[i + 1] || a[i - 1] || BOOK.regions[0]).id; App.refresh(); if ($('#pages')) $('#pages').scrollTop = 0; notice(`${name} is deleted.`, [['Undo', () => App.step('undo', 'redo', 1)]]); return; }
     if (b.dataset.rmitem) { const x = l.items[b.dataset.rmitem]; App.edit([[full('items'), l.items.filter(q => q !== x)]]); App.refresh(); notice(`${x.name || 'The unnamed one'} is removed.`, [['Undo', () => App.step('undo', 'redo', 1)]]); }
     if (b.dataset.levels) { App.edit([[full('rankCount'), +b.dataset.levels]]); App.refresh(); } if (b.dataset.rankn) { const [t, n] = b.dataset.rankn.split('.'); App.edit([[full(`ranks.${t}.n`), +n]]); App.refresh(); }
@@ -2889,9 +3037,9 @@ function ask(title, text, yes) { return new Promise(ok => { const d = dialog(tit
 
 function bookDialog() {
   const inp = (l, k, v) => `<label class="f"><span>${l}</span><input data-b="${k}" value="${esc(v)}"></label>`;
-  dialog('The book', `<div class="two">${inp('Title', 'title', BOOK.title)}${inp('First page number (even)', 'startPage', BOOK.startPage)}</div><h3>Senses</h3><p class="hint">The names show in the Markdown and spreadsheet. The icons show on every page.</p>${BOOK.senseNames.map((s, i) => `<div class="two">${inp('Sense ' + (i + 1), 'senseNames.' + i, s)}${pic('Icon', 'senseIcons.' + i, BOOK.senseIcons[i])}</div>`).join('')}<h3>What each map place holds</h3><div class="two">${BOOK.placeFields.map((s, i) => inp('Line ' + (i + 1), 'placeFields.' + i, s)).join('')}</div>`, d => {
-    d.oninput = e => { const k = e.target.dataset.b; if (!k) return; let v = e.target.value; if (k === 'startPage') { v = parseInt(v, 10); if (!(v > 0) || v % 2) { e.target.setCustomValidity('Spreads need an even first page.'); e.target.reportValidity(); return; } e.target.setCustomValidity(''); } App.edit([[k, v]], {typing:true}); App.refresh(); };
-    d.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pic) { const f = await pickFile('.svg,.png,.jpg,.jpeg,.webp'); if (f[0]) { await placeImage(f[0], b.dataset.pic); bookDialog(); } } if (b.dataset.nopic) { App.edit([[b.dataset.nopic, '']]); App.refresh(); bookDialog(); } };
+  dialog('Settings for this book', `<div class="two">${inp('Title', 'title', BOOK.title)}${inp('First page number (even)', 'startPage', BOOK.startPage)}</div><h3>Senses</h3><p class="hint">The names show in the Markdown and spreadsheet. The icons show on every page.</p>${BOOK.senseNames.map((s, i) => `<div class="two">${inp('Sense ' + (i + 1), 'senseNames.' + i, s)}${pic('Icon', 'senseIcons.' + i, BOOK.senseIcons[i])}</div>`).join('')}<h3>What each map place holds</h3><div class="two">${BOOK.placeFields.map((s, i) => inp('Line ' + (i + 1), 'placeFields.' + i, s)).join('')}</div>${Books.id ? '<div class="row"><button type="button" data-takeoff>Take this book off the list</button></div>' : ''}`, d => {
+    d.oninput = e => { const k = e.target.dataset.b; if (!k) return; let v = e.target.value; if (k === 'startPage') { v = parseInt(v, 10); if (!(v > 0) || v % 2) { e.target.setCustomValidity('Spreads need an even first page.'); e.target.reportValidity(); return; } e.target.setCustomValidity(''); } if (k === 'title' && !v.trim()) return; App.edit([[k, v]], {typing:true}); App.refresh(); };
+    d.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if ('takeoff' in b.dataset) return Books.takeOff(); if (b.dataset.pic) { const f = await pickFile('.svg,.png,.jpg,.jpeg,.webp'); if (f[0]) { await placeImage(f[0], b.dataset.pic); bookDialog(); } } if (b.dataset.nopic) { App.edit([[b.dataset.nopic, '']]); App.refresh(); bookDialog(); } };
   });
 }
 
@@ -2901,7 +3049,7 @@ async function saveDialog() {
   const fold = !f.supported() ? '<p>This browser cannot keep a work folder up to date. Chrome and Edge can. Here, use Export, Everything, to keep a copy.</p>' :
     f.handle ? `<p>${f.ready ? `The work folder “${esc(f.handle.name)}” is kept up to date as you type.` : `The work folder is “${esc(f.handle.name)}”. The browser asks for your permission each time the editor is opened.`}${f.error ? ` <strong>${esc(f.error)}</strong>` : ''}</p><div class="row">${f.ready ? '<button type="button" data-a="now">Save to it now</button>' : '<button type="button" class="main" data-a="allow">Reconnect</button>'}<button type="button" data-a="pick">Choose another folder</button><button type="button" data-a="forget">Stop using it</button></div>` :
       '<p>Choose a folder on your computer and the editor keeps it up to date as you type: the book itself, Markdown files, the spreadsheet and your pictures.</p><div class="row"><button type="button" class="main" data-a="pick">Choose a work folder</button></div>';
-  dialog('Saving', `<p>${App.saveError ? `<strong>${esc(App.saveError)}</strong>` : 'Your words are saved in this browser as you type.'}</p><h3>Online</h3>${on ? `<p>${Online.error ? `<strong>${esc(Online.error)}.</strong> ` : ''}The book is also kept in <a href="https://github.com/${esc(Online.repo)}/commits" target="_blank" rel="noopener noreferrer">${esc(Online.repo)}</a>, with every save it has had.</p>${Online.pending()}${off ? '<p class="hint">This device can open the editor without internet.</p>' : ''}<div class="row"><button type="button" data-a="sync">Save and check now</button><button type="button" data-a="github">Change the key</button><button type="button" data-a="leave">Disconnect this device</button></div>` : '<p>Keep the book in a private GitHub repository, and it is the same on every device you connect.</p><div class="row"><button type="button" data-a="github">Connect to GitHub</button></div>'}<h3>Work folder</h3>${fold}<h3>Open</h3><p>Open a saved book, or bring in words from the spreadsheet or Markdown files.</p><div class="row"><button type="button" data-a="open">Open files</button></div><h3>Earlier versions</h3>${on ? '<div class="row"><button type="button" data-a="saves">Look through every online save</button></div>' : ''}${vs.length ? `<p class="hint">Kept on this device. Looking at one changes nothing until you say so.</p><ul class="vers">${vs.map(v => `<li><span>${History.when(v.t)}${v.why ? ', ' + esc(v.why) : ''}</span><button type="button" data-v="${v.t}">Look</button></li>`).join('')}</ul>` : '<p>None yet. One is kept about every ten minutes while you write.</p>'}`, d => {
+  dialog('Saving', `<p>${App.saveError ? `<strong>${esc(App.saveError)}</strong>` : 'Your words are saved in this browser as you type.'}</p><h3>Online</h3>${on ? `<p>${Online.error ? `<strong>${esc(Online.error)}.</strong> ` : ''}The book is also kept in <a href="https://github.com/${esc(Online.repo)}/commits${Books.id ? '/' + esc(Online.branch) : ''}" target="_blank" rel="noopener noreferrer">${esc(Online.repo)}</a>, with every save it has had.</p>${Online.pending()}${off ? '<p class="hint">This device can open the editor without internet.</p>' : ''}<div class="row"><button type="button" data-a="sync">Save and check now</button><button type="button" data-a="github">Change the key</button><button type="button" data-a="leave">Disconnect this device</button></div>` : '<p>Keep the book in a private GitHub repository, and it is the same on every device you connect.</p><div class="row"><button type="button" data-a="github">Connect to GitHub</button></div>'}<h3>Work folder</h3>${fold}<h3>Open</h3><p>Open a saved book, or bring in words from the spreadsheet or Markdown files.</p><div class="row"><button type="button" data-a="open">Open files</button></div><h3>Earlier versions</h3>${on ? '<div class="row"><button type="button" data-a="saves">Look through every online save</button></div>' : ''}${vs.length ? `<p class="hint">Kept on this device. Looking at one changes nothing until you say so.</p><ul class="vers">${vs.map(v => `<li><span>${History.when(v.t)}${v.why ? ', ' + esc(v.why) : ''}</span><button type="button" data-v="${v.t}">Look</button></li>`).join('')}</ul>` : '<p>None yet. One is kept about every ten minutes while you write.</p>'}`, d => {
     d.oninput = null; d.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
       if (a === 'pick') { await chooseFolder(); } if (a === 'allow') { if (await Folder.allow()) { App.toFolder(); saveDialog(); } } if (a === 'now') { await App.toFolder(); saveDialog(); } if (a === 'forget') { await Folder.forget(); App.status(); saveDialog(); }
@@ -2915,11 +3063,14 @@ async function saveDialog() {
 async function chooseFolder() {
   let h; try { h = await showDirectoryPicker({mode:'readwrite', id:'rissen'}); } catch (e) { if (e.name !== 'AbortError') notice('That folder could not be opened: ' + e.message, [], 'stop'); return; }
   try {
-    let n = 0, book = null; for await (const [k] of h.entries()) { if (k === 'rissen-book.json') book = true; if (!k.startsWith('.')) n++; }
-    if (n && !book) { h = await h.getDirectoryHandle('Rissen book', {create:true}); try { await h.getFileHandle('rissen-book.json'); book = true; } catch (e) {} }
+    /* 'mine': this book is already there. 'other': a different book is, so this one never writes beside it */
+    const holds = async h => { let n = 0, other = false; for await (const [k, v] of h.entries()) { if (!k.startsWith('.')) n++; if (k === Books.json()) { let b = null; try { b = JSON.parse(await (await v.getFile()).text()); } catch (e) {} if (!b || Books.same(b)) return 'mine'; other = true; } else if (k === 'book.json' || k === 'rissen-book.json') other = true; } return other ? 'other' : n ? 'files' : ''; };
+    let has = await holds(h); const top = h, name = Books.id ? BOOK.title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/^[ .]+|[ .]+$/g, '').slice(0, 60) || 'Book' : 'Rissen book';
+    for (let i = 1; has === 'files' || has === 'other'; i++) { h = await top.getDirectoryHandle(i > 1 ? `${name} ${i}` : name, {create:true}); has = await holds(h); }
+    const book = has === 'mine';
     let base = 0;
     if (book) {
-      const f = await (await h.getFileHandle('rissen-book.json')).getFile(), text = await f.text(); base = f.lastModified + 10000;
+      const f = await (await h.getFileHandle(Books.json())).getFile(), text = await f.text(); base = f.lastModified + 10000;
       if (text !== JSON.stringify(BOOK, null, 1)) {
         const pick = await new Promise(ok => { const d = dialog('This folder already holds a book', `<p>It was saved ${new Date(f.lastModified).toLocaleString('en-GB', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'})}. Which one do you want to work on?</p><div class="row end"><button type="button" data-w="here">The one open here</button><button type="button" class="main" data-w="folder">The one in the folder</button></div>`, d => { d.oninput = null; d.onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.w) { ok(b.dataset.w); d.close(); } }; }); d.addEventListener('close', () => ok(''), {once:true}); });
         if (!pick) return;
@@ -2933,8 +3084,9 @@ async function chooseFolder() {
   } catch (e) { notice('That folder could not be used: ' + e.message, [], 'stop'); }
 }
 /* a picture from a saved book keeps the ID the book knows it by */
-async function restoreImage(name, blob) { const id = name.replace(/\.[^.]+$/, ''), ext = (name.split('.').pop() || '').toLowerCase(); if (!/^img-/.test(id) || IMAGES.has(id)) return; const type = {svg:'image/svg+xml', jpg:'image/jpeg', webp:'image/webp', gif:'image/gif'}[ext] || 'image/png', b = new Blob([await blob.arrayBuffer()], {type}); const rec = {id, name, type, blob:b, vec:type === 'image/svg+xml' ? await Images.vector(await b.text()) : null}; await DB.putImage(rec); Images.add(rec); }
-function loadBook(b) { BOOK = Book.normalize(b); App.undo = []; App.redo = []; App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; if ($('#dialog').open) $('#dialog').close(); App.show('pages'); App.refresh(); App.changed(); }
+async function restoreImage(name, blob) { if (IMAGES.has(name.replace(/\.[^.]+$/, ''))) return; const rec = await savedImage(name, blob); if (rec) { await DB.putImage(rec); Images.add(rec); } }
+async function savedImage(name, blob) { const id = name.replace(/\.[^.]+$/, ''), ext = (name.split('.').pop() || '').toLowerCase(); if (!/^img-/.test(id)) return null; const type = {svg:'image/svg+xml', jpg:'image/jpeg', webp:'image/webp', gif:'image/gif'}[ext] || 'image/png', b = new Blob([await blob.arrayBuffer()], {type}); return {id, name, type, blob:b, vec:type === 'image/svg+xml' ? await Images.vector(await b.text()) : null}; }
+function loadBook(b) { b.bookId = Books.id; BOOK = Book.normalize(b); App.undo = []; App.redo = []; App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; if ($('#dialog').open) $('#dialog').close(); App.show('pages'); App.refresh(); App.changed(); }
 /* the spreadsheet and Markdown files: only fields that differ are changed, and only after a look at the count */
 async function importText(files) {
   try {
@@ -2964,8 +3116,14 @@ async function importText(files) {
 async function openFiles(fs) {
   const text = fs.filter(f => /\.(xlsx|md)$/i.test(f.name)), book = fs.find(f => /\.(json|zip)$/i.test(f.name));
   if (book) try {
-    let json; if (/\.zip$/i.test(book.name)) { const z = fflate.unzipSync(new Uint8Array(await book.arrayBuffer())), k = Object.keys(z).find(n => /(^|\/)rissen-book\.json$/.test(n)); if (!k) throw new Error('There is no Rissen book in this zip.'); json = JSON.parse(fflate.strFromU8(z[k])); const pre = k.replace(/rissen-book\.json$/, 'images/'); for (const n in z) if (n.startsWith(pre) && z[n].length) await restoreImage(n.slice(pre.length), new Blob([z[n]])); } else json = JSON.parse(await book.text());
-    json = Book.normalize(json); if (!await ask('Open this book?', 'It takes the place of the book that is open now. That one is kept under Earlier versions.', 'Open it')) return;
+    let json; const pics = []; if (/\.zip$/i.test(book.name)) { const z = fflate.unzipSync(new Uint8Array(await book.arrayBuffer())), k = Object.keys(z).find(n => /(^|\/)(rissen-)?book\.json$/.test(n)); if (!k) throw new Error('There is no book in this zip.'); json = JSON.parse(fflate.strFromU8(z[k])); const pre = k.replace(/(rissen-)?book\.json$/, 'images/'); for (const n in z) if (n.startsWith(pre) && z[n].length) pics.push([n.slice(pre.length), new Blob([z[n]])]); } else json = JSON.parse(await book.text());
+    json = Book.normalize(json);
+    /* a copy of another book never takes the place of the open one */
+    if (!Books.same(json)) {
+      const id = json.bookId || '', had = (await Books.list()).find(b => b.id === id); if (had) return notice(`That file is a copy of ${had.title}, and ${BOOK.title} is open. Open ${had.title} from the title at the top first, then open the file there.`, [], 'stop'); if (!/^[a-z0-9-]{1,60}$/.test(id)) throw new Error('it does not say which book it is');
+      if (!await ask(`Open “${json.title}”?`, `It is a different book, so it goes on your list beside ${BOOK.title}, which does not change.`, 'Open it')) return; const recs = []; for (const [n, b] of pics) { const r = await savedImage(n, b); if (r) recs.push(r); } return Books.open(await Books.make(json, recs));
+    }
+    for (const p of pics) await restoreImage(...p); if (!await ask('Open this book?', 'It takes the place of the book that is open now. That one is kept under Earlier versions.', 'Open it')) return;
     await App.version('before opening another book'); loadBook(json);
   } catch (e) { notice(`“${book.name}” could not be opened: ${e.message}`, [], 'stop'); return; }
   if (text.length && await importText(text) && $('#dialog').open) $('#dialog').close();
@@ -2973,7 +3131,7 @@ async function openFiles(fs) {
 
 /* ---------- export ---------- */
 const stamp = () => { const v = String(BOOK.exportNo || 1).padStart(2, '0'); return `V${v}`; };
-async function exportBook() { download(`Rissen_Everything_${stamp()}.zip`, await zipFiles(bookFiles()), 'application/zip'); }
+async function exportBook() { download(`${Books.file()}_Everything_${stamp()}.zip`, await zipFiles(bookFiles()), 'application/zip'); }
 function exportDialog(kind = 'pdf') {
   const e = App.ix.byId[App.cur], K = [['pdf', 'PDF', 'The finished pages, with bookmarks and working contents-bar links'], ['booklet', 'PDF booklet', 'Pages in folding order, two to a side, to print on both sides of A4 and fold in half'], ['idml', 'IDML', 'For Affinity: real tables, named styles, the contents bars as master pages. Pictures come in as empty frames'], ['md', 'Markdown', 'One file per place, faction and generator, in a zip'], ['xlsx', 'Spreadsheet', 'One workbook for the whole book, with your lists as drop-downs'], ['all', 'Everything', 'The whole book, to keep or to open on another computer']];
   dialog('Export', `<fieldset class="kinds"><legend class="vh">What to export</legend>${K.map(([k, n, t]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? ' checked' : ''}><span><b>${n}</b> ${t}</span></label>`).join('')}</fieldset><div id="opts" class="two"><label class="f"><span>Pages</span><select id="scope"><option value="all">The whole book, ${App.ix.first} to ${App.ix.last}</option><option value="region">${esc(e.region.name)}</option><option value="one">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</option></select></label><label class="f" id="laid"><span>Laid out as</span><select id="how"><option value="pages">Single pages</option><option value="spreads">Spreads</option></select></label><label class="f" id="fold"><span>Folded as</span><select id="per"><option value="0">One booklet</option><option value="4">Sections of 4 sheets</option></select></label></div><p class="hint" id="sheets"></p><label class="f half"><span>Version number</span><input id="ver" inputmode="numeric" value="${BOOK.exportNo || 1}"></label><p id="prog" role="status"></p><div class="row end"><button type="button" class="main" id="doit">Export</button></div>`, d => {
@@ -2989,11 +3147,11 @@ function exportDialog(kind = 'pdf') {
       const entries = pick(sc), what = sc === 'all' ? 'Book' : slug(sc === 'region' ? e.region.name : e.name).split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
       const step = (p, n) => { const q = $('#prog', d); if (q) q.textContent = `Setting ${n}, ${Math.round(p * 100)}%`; }, o = {entries, onStep:step, onWarn:w => warns.add(w), cancelled:() => stop};
       try {
-        if (k === 'pdf') { const sp = $('#how', d).value === 'spreads', by = await exportPDF({...o, spreads:sp}); if (!by) return; download(`Rissen_A5_${what}_${sp ? 'spreads' : 'pages'}_${v}.pdf`, by, 'application/pdf'); }
-        if (k === 'booklet') { const by = await exportPDF({...o, booklet:{per:+$('#per', d).value}}); if (!by) return; download(`Rissen_A5_${what}_booklet_${v}.pdf`, by, 'application/pdf'); }
-        if (k === 'idml') { const by = await exportIDML(o); if (!by) return; download(`Rissen_A5_${what}_${v}.idml`, by, 'application/vnd.adobe.indesign-idml-package'); }
-        if (k === 'md') download(`Rissen_Markdown_${v}.zip`, await zipFiles(MD.files()), 'application/zip');
-        if (k === 'xlsx') download(`Rissen_Book_${v}.xlsx`, Sheet.write(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        if (k === 'pdf') { const sp = $('#how', d).value === 'spreads', by = await exportPDF({...o, spreads:sp}); if (!by) return; download(`${Books.file()}_A5_${what}_${sp ? 'spreads' : 'pages'}_${v}.pdf`, by, 'application/pdf'); }
+        if (k === 'booklet') { const by = await exportPDF({...o, booklet:{per:+$('#per', d).value}}); if (!by) return; download(`${Books.file()}_A5_${what}_booklet_${v}.pdf`, by, 'application/pdf'); }
+        if (k === 'idml') { const by = await exportIDML(o); if (!by) return; download(`${Books.file()}_A5_${what}_${v}.idml`, by, 'application/vnd.adobe.indesign-idml-package'); }
+        if (k === 'md') download(`${Books.file()}_Markdown_${v}.zip`, await zipFiles(MD.files()), 'application/zip');
+        if (k === 'xlsx') download(`${Books.file()}_Book_${v}.xlsx`, Sheet.write(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         if (k === 'all') await exportBook();
         BOOK.exportNo = ver + 1; App.changed(); $('#ver', d).value = ver + 1;
         $('#prog', d).innerHTML = warns.size ? `Exported. ${warns.size} thing${warns.size > 1 ? 's do' : ' does'} not fit:<span class="ws">${[...warns].slice(0, 8).map(esc).join('<br>')}${warns.size > 8 ? '<br>The Check tab lists the rest.' : ''}</span>` : 'Exported to your downloads.';
@@ -3018,11 +3176,14 @@ App.check = async () => {
 async function start() {
   $('#pagecss').textContent = pageCSS(); let fresh = false;
   try { for (const i of await DB.images()) Images.add(i); const b = await DB.get('book'); App.rev = await DB.get('rev') || 0; App.at = await DB.get('at') || 0; if (b) { BOOK = Book.normalize(b); App.had = clone(BOOK); } else fresh = true; const v = await DB.versions(); App.lastVersion = v.length ? Math.max(...v.map(x => x.t)) : 0; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { App.saveError = 'This browser is not letting the editor save (private window?). Use Export, Everything, to keep your work.'; }
+  /* a book this device has only heard of comes from GitHub; with no way to fetch it, the first book opens */
+  if (!BOOK && Books.id) { const t = (await Books.list()).find(b => b.id === Books.id), k = await Shared.get('github').catch(() => null); if (!t || !k) { try { sessionStorage.setItem('rissen-book', ''); localStorage.setItem('rissen-book', ''); } catch (e) {} if (!App.saveError) return location.reload(); } BOOK = Book.normalize({...clone(SEED), bookId:Books.id, title:t && t.title, regions:[], generators:[], factions:[{id:'new-faction'}]}); fresh = false; }
   if (!BOOK) BOOK = Book.normalize(clone(SEED));
-  await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem('rissen-last') || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
+  if (Books.id) { const t = (await Books.list()).find(b => b.id === Books.id); Books.waiting = !!(t && t.waiting); }
+  await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem(Books.key('rissen-last')) || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
   try { const z = localStorage.getItem('rissen-zoom'); if (+z) App.zoom = +z; } catch (e) {}
   await fontsReady(); wirePages(); wirePanel(); wireCells(); wireGrips(); wireMap(); wirePhone(); wireReorder(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
-  $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.line) App.point(b.dataset.line); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
+  $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const np = e.target.closest('[data-newplace]'); if (np) return Shape.place(np.dataset.newplace); if (e.target.closest('[data-newregion]')) return Shape.region(); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.line) App.point(b.dataset.line); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) App.go(b.dataset.id); });
   $('#undo').onclick = () => App.step('undo', 'redo', 1); $('#redo').onclick = () => App.step('redo', 'undo', 2); $('#zoom').onchange = e => App.zoomTo(e.target.value === 'fit' ? 'fit' : +e.target.value); $('#zin').onclick = () => App.zoomStep(1); $('#zout').onclick = () => App.zoomStep(-1); $('#two').onclick = () => Phone.spread(!Phone.two);
@@ -3031,12 +3192,12 @@ async function start() {
   let g0 = 0; addEventListener('gesturestart', e => { if (App.view !== 'pages') return; e.preventDefault(); g0 = App.percent(); }); addEventListener('gesturechange', e => { if (App.view !== 'pages' || !g0) return; e.preventDefault(); App.zoomTo(g0 * e.scale, e.clientX, e.clientY); });
   const dark = on => { document.documentElement.classList.toggle('dark', on); $$('[data-dark]').forEach(b => { b.textContent = on ? 'Light mode' : 'Dark mode'; }); }; dark(document.documentElement.classList.contains('dark'));
   $$('[data-dark]').forEach(b => { b.onclick = () => { const on = !document.documentElement.classList.contains('dark'); dark(on); try { localStorage.setItem('rissen-dark', on ? '1' : ''); } catch (e) {} }; });
-  $('#dialog').addEventListener('close', () => document.body.append($('#notice'))); $('#prompts').onchange = e => { App.prompts = e.target.checked; App.pages(); }; $('#export').onclick = () => exportDialog(); $('#status').onclick = () => Online.hold ? Online.choose() : saveDialog(); $('#bookset').onclick = bookDialog; $('#menu').onclick = () => document.body.classList.toggle('list-open');
+  $('#dialog').addEventListener('close', () => document.body.append($('#notice'))); $('#prompts').onchange = e => { App.prompts = e.target.checked; App.pages(); }; $('#export').onclick = () => exportDialog(); $('#status').onclick = () => Online.hold ? Online.choose() : saveDialog(); Books.wire(); $('#menu').onclick = () => document.body.classList.toggle('list-open');
   addEventListener('resize', () => { if (App.zoom === 'fit') App.fit(); });
   addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'z' && !$('#dialog').open) { e.preventDefault(); e.shiftKey ? App.step('redo', 'undo', 2) : App.step('undo', 'redo', 1); } else if (k === 'y') { e.preventDefault(); App.step('redo', 'undo', 2); } else if (k === 's') { e.preventDefault(); clearTimeout(App.tSave); App.save().then(() => App.toFolder()); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) App.save(); }); addEventListener('beforeunload', e => { if (App.dirty && !App.blocked) { App.save(); e.preventDefault(); } if (Online.leaving()) { Online.sync(); e.preventDefault(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) App.save(); }); addEventListener('beforeunload', e => { if (App.moving) return; if (App.dirty && !App.blocked) { App.save(); e.preventDefault(); } if (Online.leaving()) { Online.sync(); e.preventDefault(); } });
   /* the browser forgets its permission for the folder on every reload. With the book online the folder is only an extra copy, so it is offered under Saving and not asked about each time */
-  document.body.classList.add('on'); Offline.start(); wireOnline(); await Online.start();
+  document.body.classList.add('on'); Offline.start(); wireOnline(); try { if (sessionStorage.getItem('rissen-back') === Books.id && Books.id) { sessionStorage.removeItem('rissen-back'); App.edit([['hidden', false]]); App.undo = []; App.buttons(); Books.titles(); } } catch (e) {} await Online.start();
   if (Folder.handle && !Folder.ready) { if (!Online.on) notice(`Reconnect the work folder “${Folder.handle.name}” to keep it up to date.`, [['Reconnect', async () => { if (await Folder.allow()) App.toFolder(); App.status(); }]]); } else if (Folder.ready) App.toFolder();
 }
 
@@ -3272,7 +3433,7 @@ function wirePhone() {
   }
   Phone.q.addEventListener('change', () => { Writer.close(); App.settings(false); App.refresh(); });
   /* a tap beside the open contents closes them */
-  document.addEventListener('click', e => { if (document.body.classList.contains('list-open') && e.target.isConnected && !e.target.closest('#side,#menu')) { e.preventDefault(); e.stopPropagation(); document.body.classList.remove('list-open'); } }, true);
+  document.addEventListener('click', e => { if (document.body.classList.contains('list-open') && e.target.isConnected && !e.target.closest('#side,#menu,#books')) { e.preventDefault(); e.stopPropagation(); document.body.classList.remove('list-open'); } }, true);
 }
 
 /* ---------- quest types and goals change places by dragging: the icon and its words move together ----------
