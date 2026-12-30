@@ -79,6 +79,8 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 #wnote{margin:.3rem .1rem 0;font-size:12.5px;line-height:1.3;color:var(--mid);text-align:right}
 
 .hits{margin:.6rem .5rem .2rem;font-weight:600}#list mark,.found{background:#f3e08c;color:#1d1d1b}.found{outline:4px solid #f3e08c}.copyrow{margin:.6rem 0}.saves{max-height:22rem}.saves li>span{min-width:0;overflow-wrap:anywhere}.vers button{flex:none}
+
+#panel label.roll{display:flex;align-items:center;gap:.4rem;margin-bottom:.25rem;width:fit-content;cursor:pointer}#panel label.roll input{width:auto;margin:0}
 </style>
 </head>
 <body data-view="pages">
@@ -204,7 +206,7 @@ const Book = {
   areaPage:(kind, a) => kind === 'gen' ? a + 1 : a ? 4 : 2,                       /* the page of an entry an area is on */
   tabs(l) { return l.areas.slice(0, l.pages || l.areas.length).flatMap((A, a) => A.tabs.slice(0, A.count).map((tab, t) => ({a, t, tab, die:tab.die, n:Book.size(tab), base:`areas.${a}.tabs.${t}.`}))); },
   tabName(l, {t, tab}) { return filled(tab.title) ? tab.title : filled(tab.heads[0]) && !t ? tab.heads[0] : `${t ? 'Second' : 'First'} table, ${tab.die}`; },
-  setup:tab => Object.fromEntries(['title', 'die', 'cols', 'heads', 'lists', 'w'].map(k => [k, clone(tab[k] ?? null)])),
+  setup:tab => Object.fromEntries(['title', 'die', 'cols', 'heads', 'lists', 'w'].map(k => [k, clone(tab[k] ?? null)]).concat([['roll', tab.roll === false ? false : '']])),
   /* every cell that shows on a page, with the lists its column draws on */
   cells(l) { return Book.tabs(l).flatMap(({a, t, tab, n, base}) => Array.from({length:n}, (_, i) => Array.from({length:tab.cols}, (_, c) => ({a, t, r:i, c, k:`${base}rows.${i}.${c}`, v:tab.rows[i][c], head:tab.heads[c], lists:tab.lists[c]}))).flat()); },
   tabAt(l, k) { const m = /^areas\.(\d)\.tabs\.(\d)\.rows\.(\d+)\.(\d)$/.exec(k); if (!m) return null; return Book.tabs(l).find(t => t.a === +m[1] && t.t === +m[2] && +m[3] < t.n) || null; },
@@ -226,7 +228,7 @@ const Book = {
     const areas = (src, n, die = 'd6', count = 2) => Array.from({length:n}, (_, a) => { const A = (src || [])[a] || {}; return {...(['top', 'middle', 'bottom'].includes(A.at) ? {at:A.at} : {}), count:[1, 2].includes(+A.count) ? +A.count : count, tabs:[0, 1].map(i => {
       const t = (A.tabs || [])[i] || {}, w = Array.isArray(t.w) && t.w.length === (+t.cols || 3) && t.w.every(v => v > 0) ? t.w.map(Number) : null;
       if (t.die === 'd6>d6') t.die = +t.groups === 2 ? 'd12' : 'd20';                                                       /* V05's d6 to d6 */
-      return {title:str(t.title), die:DICE.includes(t.die) ? t.die : die, cols:Math.max(1, Math.min(4, Math.round(+t.cols) || 3)), heads:row(t.heads, 4), lists:[0, 1, 2, 3].map(j => ((t.lists || [])[j] || []).filter(x => known.has(x))), w, rows:rows(t.rows, 20, 4)}; })}; });
+      return {...(t.roll === false ? {roll:false} : {}), title:str(t.title), die:DICE.includes(t.die) ? t.die : die, cols:Math.max(1, Math.min(4, Math.round(+t.cols) || 3)), heads:row(t.heads, 4), lists:[0, 1, 2, 3].map(j => ((t.lists || [])[j] || []).filter(x => known.has(x))), w, rows:rows(t.rows, 20, 4)}; })}; });
     const items = a => (Array.isArray(a) ? a : []).map(x => ({id:str(x.id), name:str(x.name), desc:str(x.desc), art:str(x.art)}));
     const shared = l => {                                               /* what places and factions have in common */
       for (const k of ['name', 'suffix', 'tagline', 'status', 'desc', 'mapArt', 'splash', 'notes']) l[k] = str(l[k]); l.titleWhite = !!l.titleWhite;
@@ -1249,15 +1251,16 @@ function Page(ix, entry, n, o = {}) {
 
   /* ---------- the table areas: one or two tables of any die, 1 to 4 columns, V20's look on each page. Ruled on the fourth page and in the generators ---------- */
   const WIDTHS = [{1:[312.5], 2:[176, 136.5], 3:[109, 91.5, 112], 4:[84, 76, 76, 76.5]}, {1:[318], 2:[222, 96], 3:[199, 62, 57], 4:[132, 62, 62, 62]}];
+  /* without its roll a table loses the numbers; a hairline that takes no height tells its rows apart */
   function table({a, t, tab, n, base}, rowsHere) {
-    const ruled = a === 1 || kind === 'gen', full = rowsHere > 12, numW = ruled ? 16 : 21.5, gap = ruled ? 4 : 6, hs = ruled ? 'col' : 'lochead', pad = full ? (ruled ? 1.125 : 0) : ruled ? 3 : 2, headPad = ruled ? 4 : 3;
+    const num = tab.roll !== false, ruled = a === 1 || kind === 'gen', full = rowsHere > 12, numW = !num ? 0 : ruled ? 16 : 21.5, gap = ruled ? 4 : 6, hs = ruled ? 'col' : 'lochead', pad = full ? (ruled ? 1.125 : 0) : ruled ? 3 : 2, headPad = ruled ? 4 : 3;
     const raw = tab.w || (kind === 'gen' ? Array(tab.cols).fill(1) : WIDTHS[a][tab.cols]), k = (TW - numW) / raw.reduce((x, y) => x + y, 0), W = [numW, ...raw.map(v => v * k)], cols = [...Array(tab.cols).keys()];
     const c = (i, inner) => `<div data-tc style="width:${(W[i] / TW * 100).toFixed(4)}%;box-sizing:border-box;flex:none;position:relative;padding-right:${px(i === W.length - 1 ? 0 : gap)}">${inner}</div>`;
     const grip = j => edit && j < tab.cols - 1 ? `<div class="grip" data-grip="${a}.${t}.${j}" title="Drag to change the column widths. Double-click to put them back"></div>` : '';
-    let h = `<div data-tr="head" style="display:flex;padding-bottom:${px(headPad)}">` + c(0, '') + cols.map(j => c(j + 1, F(`${base}heads.${j}`, hs, `Column ${j + 1}`, 'white-space:nowrap;') + grip(j))).join('') + '</div>';
-    for (let i = 0; i < n; i++) h += `<div data-tr="${i + 1}" style="display:flex;padding:${px(pad)} 0;${ruled && i < n - 1 ? `border-bottom:${px(.25)} solid ${RULE};` : ''}">` + c(0, `<div class="s-locnum" data-s="locnum" style="white-space:nowrap">${i + 1}.</div>`) +
+    let h = `<div data-tr="head" style="display:flex;padding-bottom:${px(headPad)}">` + (num ? c(0, '') : '') + cols.map(j => c(j + 1, F(`${base}heads.${j}`, hs, `Column ${j + 1}`, 'white-space:nowrap;') + grip(j))).join('') + '</div>';
+    for (let i = 0; i < n; i++) h += `<div data-tr="${i + 1}" style="display:flex;padding:${px(pad)} 0;${ruled && i < n - 1 ? `border-bottom:${px(.25)} solid ${RULE};` : !num && i < n - 1 ? `border-bottom:0 solid ${RULE};position:relative;` : ''}">` + (!num && !ruled && i < n - 1 ? `<i data-ln style="position:absolute;left:0;right:0;bottom:0;border-top:${px(.25)} solid ${RULE}"></i>` : '') + (num ? c(0, `<div class="s-locnum" data-s="locnum" style="white-space:nowrap">${i + 1}.</div>`) : '') +
       cols.map(j => c(j + 1, F(`${base}rows.${i}.${j}`, 'loc', i ? '·' : (tab.heads[j] || `Column ${j + 1}`), ruled && j === 0 ? 'text-wrap:balance;' : '', tab.lists[j].length ? 'pick' : ''))).join('') + '</div>';
-    return `<div data-tb="${esc(Book.tabName(L, {t, tab}))}" data-rules="${ruled ? 1 : 0}">${h}</div>`;
+    return `<div data-tb="${esc(Book.tabName(L, {t, tab}))}" data-rules="${ruled || !num ? 1 : 0}">${h}</div>`;
   }
   const areaTables = a => { const T = Book.tabs(L).filter(x => x.a === a), all = T.reduce((s, x) => s + x.n, 0), big = T.length === 1 && T[0].n > 12;
     return T.map(x => {
@@ -2650,7 +2653,7 @@ function caretTo(el, n) { const w = document.createTreeWalker(el, NodeFilter.SHO
 /* ---------- typing on the page ---------- */
 const readField = el => { let t = ''; (function w(n) { for (const c of n.childNodes) if (c.nodeType === 3) t += c.data; else if (c.localName === 'br') t += '\n'; else { if (/^(div|p)$/.test(c.localName) && t && !t.endsWith('\n')) t += '\n'; w(c); } })(el); return t.replace(/\u00a0/g, ' ').replace(/\n$/, ''); };
 const multi = k => k === 'desc' || k === 'intro';
-/* Alt + Enter puts a line break in these; names, titles, headings and quest types stay on one line */
+/* Enter puts a line break in these; names, titles, headings and quest types stay on one line */
 const breaks = k => multi(k) || !/^(name|short|suffix|nav)$|title$|^quests\.|\.heads\.|^items\.\d+\.name$/i.test(k);
 function typed(el) {
   const k = el.dataset.k; let v = readField(el); if (!v) { if (el.firstChild) el.textContent = ''; }
@@ -2662,7 +2665,7 @@ function typed(el) {
   clearTimeout(App.tAfter); App.tAfter = setTimeout(() => { App.after(); App.panelSync(k); }, 160);
   clearTimeout(App.tList); App.tList = setTimeout(() => App.list(), 900);
 }
-/* table cells: k -> [prefix, row, column, rows, columns] so a paste can spread, and Enter can move down */
+/* table cells: k -> [prefix, row, column, rows, columns] so a paste can spread, and Enter can move down after a pick */
 const gridOf = k => { let m; if ((m = /^(ranks\.\d\.who)\.(\d)\.(\d)$/.exec(k))) return [m[1], +m[2], +m[3], App.ix.byId[App.cur].obj.ranks[k.split('.')[1]].n, 3]; if ((m = /^(areas\.\d\.tabs\.\d\.rows)\.(\d+)\.(\d)$/.exec(k))) { const t = Book.tabAt(App.ix.byId[App.cur].obj, k); return t && [m[1], +m[2], +m[3], t.n, t.tab.cols]; } if ((m = /^(places)\.(\d+)\.(\d)$/.exec(k))) return [m[1], +m[2], +m[3], 10, 5]; if ((m = /^(quests)\.(\d)\.([01])$/.exec(k))) return [m[1], +m[2], +m[3], App.ix.byId[App.cur].obj.questCount, 2]; if ((m = /^(senses|cries)\.(\d)$/.exec(k))) return [m[1], +m[2], -1, m[1] === 'senses' ? 5 : 3, 1]; return null; };
 const itemRows = t => t.replace(/\r\n?/g, '\n').split('\n').map(r => r.split('\t').map(x => x.trim())).filter(r => r[0]);
 function pasteInto(el, text) {
@@ -2693,7 +2696,7 @@ function wirePages() {
     const el = e.target.closest('[data-k]');
     if (!el) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-img],[data-bookimg]')) { e.preventDefault(); pickImage(e.target); } return; }
     if (e.key === 'Escape') { el.blur(); return; }
-    if (e.key === 'Enter' && e.altKey && !e.isComposing && breaks(el.dataset.k)) { e.preventDefault(); document.execCommand('insertLineBreak'); return; }
+    if (e.key === 'Enter' && !e.picked && !e.isComposing && breaks(el.dataset.k)) { e.preventDefault(); document.execCommand('insertLineBreak'); return; }
     if (e.key === 'Enter' && !(multi(el.dataset.k)) && !e.isComposing) {
       e.preventDefault(); const g = gridOf(el.dataset.k); let n = null;
       if (g && g[0] !== 'places' && g[0] !== 'quests') n = $(`#pages [data-k="${g[0]}.${g[1] + (e.shiftKey ? -1 : 1)}${g[2] < 0 ? '' : '.' + g[2]}"]`);
@@ -2755,7 +2758,7 @@ App.panel = () => {
   const areaPanel = a => { const A = l.areas[a], T = Book.tabs(l).filter(x => x.a === a), S = setups();
     return `<div class="seg" role="group" aria-label="How many tables">${[[1, 'One table'], [2, 'Two tables']].map(([k, n]) => `<button type="button" data-count="${a}.${k}" aria-pressed="${A.count === k}">${n}</button>`).join('')}</div>` +
       T.map(({t, tab, n}) => { const kept = tab.rows.some((r, i) => r.some((v, j) => filled(v) && (i >= n || j >= tab.cols)));
-        return `<fieldset><legend>${T.length > 1 ? (t ? 'Second table' : 'First table') : 'Table'}</legend>${T.length > 1 ? '' : `<div class="f"><span>Position on the page</span><div class="seg" role="group" aria-label="Position on the page">${[['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([k, n]) => `<button type="button" data-tableat="${a}.${k}" aria-pressed="${(A.at || (K === 'gen' || (K === 'loc' && a === 1) ? 'top' : K === 'faction' ? 'bottom' : 'middle')) === k}">${n}</button>`).join('')}</div></div>`}${field('Title', `areas.${a}.tabs.${t}.title`, tab.title)}<div class="f"><span>Roll</span><div class="seg wrap">${DICE.map(d => `<button type="button" data-die="${a}.${t}.${d}" aria-pressed="${tab.die === d}">${d}</button>`).join('')}</div></div>` +
+        return `<fieldset><legend>${T.length > 1 ? (t ? 'Second table' : 'First table') : 'Table'}</legend>${T.length > 1 ? '' : `<div class="f"><span>Position on the page</span><div class="seg" role="group" aria-label="Position on the page">${[['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([k, n]) => `<button type="button" data-tableat="${a}.${k}" aria-pressed="${(A.at || (K === 'gen' || (K === 'loc' && a === 1) ? 'top' : K === 'faction' ? 'bottom' : 'middle')) === k}">${n}</button>`).join('')}</div></div>`}${field('Title', `areas.${a}.tabs.${t}.title`, tab.title)}<div class="f"><label class="roll"><input type="checkbox" data-roll="${a}.${t}"${tab.roll === false ? '' : ' checked'}> Roll</label><div class="seg wrap">${DICE.map(d => `<button type="button" data-die="${a}.${t}.${d}" aria-pressed="${tab.die === d}">${d}</button>`).join('')}</div></div>` +
           `<div class="f"><span>Columns</span><div class="seg">${[1, 2, 3, 4].map(c => `<button type="button" data-cols="${a}.${t}.${c}" aria-pressed="${tab.cols === c}">${c}</button>`).join('')}</div></div>${kept ? '<p class="hint">Some words are hidden, not lost. They come back with a bigger die or more columns.</p>' : ''}${[...Array(tab.cols).keys()].map(j => colRow(a, t, tab, j)).join('')}` +
           (S.length ? `<label class="f"><span>Use a set-up from the book</span><select data-setup="${a}.${t}"><option value="">Choose</option>${S.map((x, i) => `<option value="${i}">${esc(x.label)} (${x.n})</option>`).join('')}</select></label>` : '') + '</fieldset>'; }).join('') +
       (K === 'gen' ? '' : `<div class="row"><button type="button" data-spread="${a}">Set up this page’s tables the same way across ${K === 'faction' ? 'all factions' : esc(e.region.short || e.region.name)}</button></div>`); };
@@ -2846,6 +2849,7 @@ function wirePanel() {
   P.addEventListener('change', async e => {
     const t = e.target, k = t.dataset.p, l = App.ix.byId[App.cur].obj;
     if ('additem' in t.dataset) { if (t.value.trim()) App.addItems([[t.value]]); return; }
+    if (t.dataset.roll) { const [a, i] = t.dataset.roll.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.roll`), t.checked ? '' : false]]); App.refresh(); return; }
     if (t.dataset.setup) { const [a, i] = t.dataset.setup.split('.'), src = setups()[t.value]; if (src) { App.edit(Object.entries(Book.setup(src.tab)).map(([k, v]) => [full(`areas.${a}.tabs.${i}.${k}`), v])); App.refresh(); } return; }
     if (t.dataset.townset) { if (t.type === 'range') return; const v = {...(l.town || {}), [t.dataset.townset]:t.type === 'checkbox' ? t.checked : t.value}; if (!v.at && (v.square || v.layout === 'rings')) v.at = Town.free(l.seed); App.edit([[full('town'), v]]); App.pages(); return; }
     if ('footh' in t.dataset) { App.edit([[full('footH'), Math.max(20, Math.min(400, Math.round(+t.value) || 42))]]); App.refresh(); return; }
@@ -2889,7 +2893,7 @@ function wirePanel() {
     if (b.dataset.cols) { const [a, i, n] = b.dataset.cols.split('.'); App.edit([[full(`areas.${a}.tabs.${i}`), {...clone(l.areas[a].tabs[i]), cols:+n, w:l.areas[a].tabs[i].cols === +n ? l.areas[a].tabs[i].w : null}]]); App.refresh(); }
     if (b.dataset.droplist) { const [a, i, j, ...id] = b.dataset.droplist.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.lists.${j}`), l.areas[a].tabs[i].lists[j].filter(x => x !== id.join('.'))]]); App.refresh(); }
     if (b.dataset.spread) {
-      const a = b.dataset.spread, src = l.areas[a], all = r.back ? BOOK[r.id] : r.locs, list = all.filter(x => x !== l).flatMap(x => [[`${App.path(x.id)}.areas.${a}.count`, src.count], ...((x.areas[a].at || '') !== (src.at || '') ? [[`${App.path(x.id)}.areas.${a}.at`, src.at || '']] : []), ...src.tabs.flatMap((t, i) => Object.entries(Book.setup(t)).map(([k, v]) => [`${App.path(x.id)}.areas.${a}.tabs.${i}.${k}`, v]))]);
+      const a = b.dataset.spread, src = l.areas[a], all = r.back ? BOOK[r.id] : r.locs, list = all.filter(x => x !== l).flatMap(x => [[`${App.path(x.id)}.areas.${a}.count`, src.count], ...((x.areas[a].at || '') !== (src.at || '') ? [[`${App.path(x.id)}.areas.${a}.at`, src.at || '']] : []), ...src.tabs.flatMap((t, i) => Object.entries(Book.setup(t)).filter(([k, v]) => k !== 'roll' || v !== (x.areas[a].tabs[i].roll ?? '')).map(([k, v]) => [`${App.path(x.id)}.areas.${a}.tabs.${i}.${k}`, v]))]);
       if (App.edit(list)) { App.refresh(); notice(`${r.back ? `All ${all.length} factions` : `All ${all.length} places in ${r.name}`} now have these tables, titles, columns and lists. The words in the rows are untouched.`, [['Undo', () => App.step('undo', 'redo', 1)]]); } else notice(`${r.back ? 'Every faction' : `Every place in ${r.name}`} is already set up this way.`);
     }
   });
@@ -3154,11 +3158,11 @@ function wirePicker() {
   P.addEventListener('input', e => { const c = cell(e); if (c) Picker.open(c, !readField(c).trim()); });
   P.addEventListener('scroll', () => { if (Picker.el) Picker.place(); }, {passive:true}); addEventListener('resize', () => Picker.close());
   $('#picker').addEventListener('pointerdown', e => { e.preventDefault(); const o = e.target.closest('[data-o]'); if (o) Picker.take(+o.dataset.o); }); $('#picker').addEventListener('mousedown', e => e.preventDefault());
-  /* runs before the page's own keys, so Enter takes the marked name and then moves down as usual */
+  /* runs before the page's own keys, so Enter takes the marked name and then moves down; with none marked it adds a line break */
   P.addEventListener('keydown', e => {
     const c = cell(e); if (!c || e.isComposing) return;
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { e.preventDefault(); if (!Picker.el) return Picker.open(c, true); const n = Picker.opts.length; if (n) Picker.mark(Picker.at < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (Picker.at + (e.key === 'ArrowDown' ? 1 : n - 1)) % n); }
-    else if (e.key === 'Enter' && !e.altKey && Picker.el && Picker.at >= 0) Picker.take(Picker.at);
+    else if (e.key === 'Enter' && !e.altKey && Picker.el && Picker.at >= 0) { e.picked = true; Picker.take(Picker.at); }
     else if (e.key === 'Escape' && Picker.el) { e.stopPropagation(); e.preventDefault(); Picker.close(); }
   }, true);
 }
@@ -3168,9 +3172,9 @@ function wireGrips() {
   const P = $('#pages'); let d = null;
   P.addEventListener('pointerdown', e => {
     const g = e.target.closest('[data-grip]'); if (!g) return; e.preventDefault(); const [a, t, j] = g.dataset.grip.split('.').map(Number), tb = g.closest('[data-tb]'), k = PW / g.closest('.pg').getBoundingClientRect().width;
-    d = {a, t, j, k, x:e.clientX, tb, w:[...tb.querySelector('[data-tr="head"]').children].slice(1).map(c => c.getBoundingClientRect().width * k), key:`${App.path(App.cur)}.areas.${a}.tabs.${t}.w`}; g.setPointerCapture(e.pointerId);
+    d = {a, t, j, k, x:e.clientX, tb, w:[...tb.querySelector('[data-tr="head"]').children].slice(-Book.get(App.ix.byId[App.cur].obj, `areas.${a}.tabs.${t}.cols`)).map(c => c.getBoundingClientRect().width * k), key:`${App.path(App.cur)}.areas.${a}.tabs.${t}.w`}; g.setPointerCapture(e.pointerId);
   });
-  P.addEventListener('pointermove', e => { if (!d) return; const two = d.w[d.j] + d.w[d.j + 1], v = Math.max(36, Math.min(two - 36, d.w[d.j] + (e.clientX - d.x) * d.k)), w = [...d.w]; w[d.j] = v; w[d.j + 1] = two - v; d.now = w.map(x => Math.round(x * 10) / 10); d.tb.querySelectorAll('[data-tr]').forEach(r => w.forEach((x, i) => r.children[i + 1].style.width = x / TW * 100 + '%')); });
+  P.addEventListener('pointermove', e => { if (!d) return; const two = d.w[d.j] + d.w[d.j + 1], v = Math.max(36, Math.min(two - 36, d.w[d.j] + (e.clientX - d.x) * d.k)), w = [...d.w]; w[d.j] = v; w[d.j + 1] = two - v; d.now = w.map(x => Math.round(x * 10) / 10); d.tb.querySelectorAll('[data-tr]').forEach(r => w.forEach((x, i) => r.children[r.children.length - w.length + i].style.width = x / TW * 100 + '%')); });
   const end = () => { if (d && d.now) { App.edit([[d.key, d.now]]); App.pages(); } d = null; }; P.addEventListener('pointerup', end); P.addEventListener('pointercancel', end);
   P.addEventListener('dblclick', e => { const g = e.target.closest('[data-grip]'); if (!g) return; const [a, t] = g.dataset.grip.split('.'); App.edit([[`${App.path(App.cur)}.areas.${a}.tabs.${t}.w`, null]]); App.pages(); });
 }
@@ -3237,7 +3241,7 @@ const Writer = {
   value:() => String(Book.get(BOOK, App.path(App.cur) + '.' + Writer.k) ?? ''),
   open(k) {
     if (Writer.k) Writer.leave(); Writer.k = k; Writer.id = App.cur; if (!Writer.el()) return Writer.close();
-    const t = $('#wtext'); $('#writer').hidden = false; document.body.classList.add('writing'); t.value = Writer.value(); t.enterKeyHint = multi(k) ? 'enter' : 'next';
+    const t = $('#wtext'); $('#writer').hidden = false; document.body.classList.add('writing'); t.value = Writer.value(); t.enterKeyHint = breaks(k) ? 'enter' : 'next';
     App.editing = {id:App.cur, k}; App.mark(); $('#wwhere').textContent = App.whereIs(k)[1] || Writer.el().dataset.ph; $('#wnote').hidden = k !== 'desc' || App.ix.byId[App.cur].kind !== 'loc'; Writer.grow(); Writer.names(); Writer.show(); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length);
   },
   grow() { const t = $('#wtext'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; },
@@ -3284,7 +3288,7 @@ function wirePhone() {
   try { Phone.two = !!localStorage.getItem('rissen-spread'); } catch (e) {} $('#two').setAttribute('aria-pressed', Phone.two);
   const P = $('#pages'), t = $('#wtext');
   t.addEventListener('input', () => { if (!breaks(Writer.k) && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); Writer.type(t.value); Writer.grow(); Writer.names(); });
-  t.addEventListener('keydown', e => { if (e.key === 'Escape') Writer.close(); if (e.key === 'Enter' && e.altKey && breaks(Writer.k)) { e.preventDefault(); document.execCommand('insertText', false, '\n'); return; } if (e.key === 'Enter' && !e.isComposing && !multi(Writer.k)) { e.preventDefault(); Writer.step(e.shiftKey ? -1 : 1); } });
+  t.addEventListener('keydown', e => { if (e.key === 'Escape') Writer.close(); if (e.key === 'Enter' && !e.isComposing && breaks(Writer.k)) { e.preventDefault(); document.execCommand('insertText', false, '\n'); return; } if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); Writer.step(e.shiftKey ? -1 : 1); } });
   t.addEventListener('paste', e => { const s = e.clipboardData.getData('text/plain').replace(/\n+$/, ''), el = Writer.el(); if (!el || !/[\t\n]/.test(s) || !(gridOf(Writer.k) || /^items\.\d+\.name$/.test(Writer.k))) return; e.preventDefault(); pasteInto(el, s); });
   $('#writer').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; if (b.dataset.w) return b.dataset.w === 'done' ? Writer.close() : Writer.step(+b.dataset.w);
