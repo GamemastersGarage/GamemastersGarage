@@ -30,6 +30,7 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 .pg [data-go]{cursor:pointer;pointer-events:auto}.pg a{text-decoration:none}.ed [data-k]{overflow-wrap:normal;line-break:auto;cursor:text;outline:0;border-radius:2px;min-width:1em}.ed [data-k]:hover{box-shadow:0 0 0 2px rgba(0,0,0,.09)}.ed [data-k]:focus{box-shadow:0 0 0 3px #8fb4c9;background:rgba(255,255,255,.85)}
 .pg .t{white-space:pre-line}.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed [data-check=places]{pointer-events:none}.ed [data-check=places] :is([data-k],[data-shift]){pointer-events:auto}.ed .plc.none [data-k]:empty::before{background:#fff;opacity:1}.ed .in:empty{display:inline-block!important}
 .ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.cut{overflow:hidden;text-wrap-style:auto!important}.full{overflow:clip}.ed .cut[data-cut]:not(.opened):not(:hover){-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat}
+.ed.tight [data-fr^=Rank] .t:empty{font-size:13px;line-height:14px}
 .cut.opened{overflow:visible;position:relative;z-index:6;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 8px #8fb4c9}.cut.opened:focus,.cut.opened [data-k]:focus{background:#fff}.full:has(.opened){overflow:visible}.plc:has(.opened){z-index:6}.ed .thru{pointer-events:none}.ed .thru [data-k]{pointer-events:auto;width:fit-content;margin:0 auto}
 #panel{border-left:1px solid var(--rule);overflow:auto;padding:.9rem}h2{font:22px/1.15 'RB Bebas',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .5rem}h3{font-size:14px;font-weight:600;margin:1.3rem 0 .35rem}
 #head{position:sticky;top:-.9rem;margin:-.9rem -.9rem 0;padding:.9rem .9rem .3rem;background:var(--paper);z-index:2}#head h2{margin:0}#now{margin:.15rem 0 0;min-height:1.45em;font-size:12.5px;color:var(--mid)}#now b{font-weight:600;color:var(--ink)}#panel .editing>summary{background:var(--desk);box-shadow:-.9rem 0 0 var(--desk),.9rem 0 0 var(--desk),inset 0 0 0 0 #000}#panel .editing>summary::after{content:'Editing';float:right;font-size:12.5px;font-weight:300;color:var(--mid)}#list summary.here{background:var(--desk)}#panel details{border-top:1px solid var(--rule)}#panel summary{padding:.6rem 0}#panel details>div{padding-bottom:.9rem}
@@ -1457,7 +1458,8 @@ function alignTables(pgs) {
 /* ---------- words stay inside their own space ----------
    When a column, a map key or an entry holds more than its room, the longest texts lose their last lines, one line at a time, until everything fits: every row
    keeps at least one line. Text wider than its column is cut at the column's edge. Only the look is cut, never the words: the field being edited shows them all
-   (Cut.open), on top of its neighbours. checkPage measures the pages before this, so the warnings give the true amount. */
+   (Cut.open), on top of its neighbours. checkPage measures the pages before this, so the warnings give the true amount.
+   On the screen the grey prompts take room that the book does not need. They never cut words: a column they make too long runs on into the foot margin. */
 const Cut = {
   clear(pg) { for (const el of pg.querySelectorAll('.cut')) { el.classList.remove('cut', 'opened'); for (const k of ['maxHeight', 'maxWidth', 'marginBottom', 'top', 'left', 'minWidth']) el.style[k] = ''; el.style.removeProperty('--last'); el.style.removeProperty('--end'); delete el.dataset.cut; } pg.querySelectorAll('.full').forEach(x => x.classList.remove('full')); },
   over(box) {
@@ -1466,6 +1468,12 @@ const Cut = {
     if (kind === 'places') return Keys.over(box);
     for (const c of box.children) { const r = c.getBoundingClientRect(); bot = Math.max(bot, r.bottom); sum += r.height; }
     return (Math.max(bot, kind === 'column' ? b.top + sum : 0) - b.bottom) * k;
+  },
+  /* how much of what is over comes from the prompts alone, as far as the foot margin holds it. Where it does not, the blank names and notes of a hierarchy are set smaller */
+  prompts(pg, box) {
+    if (!pg.classList.contains('ed') || box.dataset.check !== 'column') return 0;
+    const book = (Collect.overs[pg.dataset.page] || [])[[...pg.querySelectorAll('[data-check="column"]')].indexOf(box)]; if (book === undefined) return 0;
+    const room = PH - 538 - 4, more = () => Math.max(0, Cut.over(box) - Math.max(0, book)); if (more() > room) pg.classList.add('tight'); return Math.min(room, more());
   },
   /* the texts that stand side by side in one row are cut to the same number of lines */
   groups(box) {
@@ -1480,14 +1488,14 @@ const Cut = {
   },
   set(el, h) { el.classList.add('cut'); if (h) { el.dataset.cut = h; el.style.maxHeight = h + 'px'; el.style.setProperty('--last', getComputedStyle(el).lineHeight); } el.scrollTop = el.scrollLeft = 0; },
   page(pg) {
-    Cut.clear(pg);
+    Cut.clear(pg); pg.classList.remove('tight');
     for (const box of pg.querySelectorAll('[data-check="column"],[data-check="places"],[data-check="entry"]')) {
-      let over = Cut.over(box); if (over <= .75) continue; const G = Cut.groups(box);
+      const more = Cut.prompts(pg, box), high = () => Cut.over(box) - more; let over = high(); if (over <= .75) continue; const G = Cut.groups(box);
       for (let go = 0; go < 8 && over > .75; go++) {
         let left = over, did = false;
         while (left > .3) { let m = null; for (const g of G) if (g.cap > 1 && (!m || g.cap - (g.small ? 2 : 0) >= m.cap - (m.small ? 2 : 0))) m = g; if (!m) break; m.cap--; left -= m.lead / U; did = true; }
         if (!did) break; for (const g of G) for (const [el, n] of g.els) if (n > g.cap) Cut.set(el, g.cap * g.lead);
-        over = Cut.over(box);
+        over = high();
       }
       if (over > .75) box.classList.add('full');
     }
@@ -1629,14 +1637,14 @@ const Collect = (() => {
     finishPages(pgs, e); return pgs;
   }
   /* what does not fit, measured on the pages as they print: the grey prompts on the screen take room that the book does not need */
-  let own = null;
+  let own = null; const overs = {};                                 // by page: how far each column is over as it prints
   function warnings(ix, e) {
     if (!own) { own = document.createElement('div'); own.className = 'stage'; own.setAttribute('aria-hidden', 'true'); own.inert = true; document.body.append(own); }
     own.innerHTML = Array.from({length:e.pages}, (_, i) => Page(ix, e, i, {edit:false})).join(''); const pgs = [...own.querySelectorAll('.pg')], by = {};
-    if (e.kind === 'gen') alignTables(pgs); pgs.forEach(p => by[p.dataset.page] = checkPage(p)); own.innerHTML = ''; return by;
+    if (e.kind === 'gen') alignTables(pgs); pgs.forEach(p => { by[p.dataset.page] = checkPage(p); overs[p.dataset.page] = [...p.querySelectorAll('[data-check="column"]')].map(Cut.over); }); own.innerHTML = ''; return by;
   }
   const clear = () => { if (host) host.innerHTML = ''; };
-  return {page, set, clear, warnings, ascent, face, words};
+  return {page, set, clear, warnings, overs, ascent, face, words};
 })();
 async function fontsReady() { await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready; }
 
@@ -2784,7 +2792,7 @@ const App = {
   percent:() => App.scale() * U / (96 / 72) * 100,
   zoomStep(d) { const L = [25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400], p = App.percent(); App.zoomTo(d > 0 ? L.find(v => v > p + 1) || 400 : [...L].reverse().find(v => v < p - 1) || 25); },
   zoomLabel() { const o = $('#zoom option[data-now]'), v = String(App.zoom), have = [...$('#zoom').options].some(x => x !== o && x.value === v); o.hidden = have; o.value = have ? '' : v; o.textContent = have ? '' : Math.round(App.zoom) + '%'; $('#zoom').value = v; },
-  after() { if (!App.ix.byId[App.cur].pages) return; finishPages($$('#pages .pg'), App.ix.byId[App.cur], true); App.warnings(); },
+  after() { if (!App.ix.byId[App.cur].pages) return; App.warnings(); finishPages($$('#pages .pg'), App.ix.byId[App.cur], true); },
   warnings() { const by = Collect.warnings(App.ix, App.ix.byId[App.cur]); $$('#pages .warn').forEach(w => { const t = w.dataset.for.split(',').flatMap(n => by[n] || []); w.innerHTML = t.map(x => `<span>${esc(x)}</span>`).join(''); }); },
 };
 function caretEnd(el) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
