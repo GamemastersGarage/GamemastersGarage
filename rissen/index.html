@@ -180,14 +180,16 @@ const Book = {
   parts(l, kind = 'loc') {
     const t = (n, vals) => ({name:n, done:vals.filter(filled).length, all:vals.length});
     if (kind === 'entries') return [t('Names', l.items.map(x => x.name)), t('Descriptions', l.items.map(x => x.desc)), t('Drawings', l.items.map(x => x.art))].filter(x => x.all);
-    const rows = r => r.flat(), cells = Book.cells(l);
+    /* only the map keys that have been started count, since a map need not use all ten: none yet is one thing still to do */
+    const keys = (n, pick) => { const on = l.places.map(r => pick.map(i => r[i])).filter(k => k.some(filled)), open = on.filter(k => !k.every(filled)).length; return {...t(n, on.length ? on.flat() : ['']), note:on.length ? `${open} unfinished` : 'none yet'}; };
+    const cells = Book.cells(l);
     const tabs = Book.tabs(l).map(t => ({...t, name:Book.tabName(l, t)}));
     const area = a => tabs.filter(t => t.a === a).map(t => t_(t.name, cells.filter(c => c.a === t.a && c.t === t.t).map(c => c.v))), t_ = t;
     if (kind === 'gen') return tabs.map(x => t_(l.pages > 1 ? `Page ${x.a + 1}, ${x.name}` : x.name, cells.filter(c => c.a === x.a && c.t === x.t).map(c => c.v)));
-    if (kind === 'faction') return [t('Description', [l.desc]), t('Goals', l.quests.slice(0, l.questCount).flatMap(q => [q[0], q[1]])), t('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap(r => r.who.slice(0, r.n).flat())), ...area(0), t('Headquarters', l.places.flatMap(r => [r[0], r[3], r[4]])), t('Items', l.items.length ? l.items.flatMap(x => [x.name, x.desc]) : [''])];
+    if (kind === 'faction') return [t('Description', [l.desc]), t('Goals', l.quests.slice(0, l.questCount).flatMap(q => [q[0], q[1]])), t('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap(r => r.who.slice(0, r.n).flat())), ...area(0), keys('Headquarters', [0, 3, 4]), t('Items', l.items.length ? l.items.flatMap(x => [x.name, x.desc]) : [''])];
     return [
       t('Tagline', [l.tagline]), t('Description', [l.desc]), t('Types of quest', l.quests.slice(0, l.questCount).flatMap(q => [q[0], q[1]])), t('Senses', l.senses),
-      ...area(0), t('Places on the map', rows(l.places)), ...area(1), ...(l.foot === 'art' ? [t('Picture under the tables', [l.footArt])] : [t('Cries', l.cries)]),
+      ...area(0), keys('Places on the map', [0, 1, 2, 3, 4]), ...area(1), ...(l.foot === 'art' ? [t('Picture under the tables', [l.footArt])] : [t('Cries', l.cries)]),
     ];
   },
   progress(l, kind) { const p = Book.parts(l, kind); return p.reduce((s, x) => s + x.done / x.all, 0) / (p.length || 1); },
@@ -3009,7 +3011,7 @@ App.check = async () => {
   box.innerHTML = `<h2>Does not fit</h2><p class="what">Pages with more in them than there is room for. Shorten the words until they fit.</p>${bad.length ? `<ul>${bad.map(([e, w]) => `<li>${link(e)}<span>${w.map(esc).join('<br>')}</span></li>`).join('')}</ul>` : '<p>Every page holds its words.</p>'}` +
     (dup.length ? `<h2>The same words in two places</h2><p class="what">The same sentence is used in two places, perhaps a copy left in by mistake.</p><ul>${dup.map(([a, b, n, v]) => `<li>${link(a)}<span>${esc(n)} matches ${esc(b.name)}: “${esc(v.slice(0, 90))}${v.length > 90 ? '…' : ''}”</span></li>`).join('')}</ul>` : '') +
     (SkyArt.missing().length ? `<h2>Skyline pieces still to draw</h2><p class="what">Skyline shapes you have not drawn yet. The editor’s own drawings stand in until you load yours.</p><p>${SkyArt.missing().join(', ')}</p>` : '') +
-    `<h2>Still to write</h2><p class="what">Everything in the book, with how much of it is filled in and which parts still have gaps.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Page</th><th>Status</th><th>Written</th><th>Missing</th></tr></thead><tbody>${App.ix.list.filter(e => e.kind !== 'region').map(e => { const miss = Book.parts(e.obj, e.kind).filter(p => p.done < p.all); return `<tr><td>${link(e)}</td><td>${e.page}</td><td>${esc(e.obj.status)}</td><td>${Math.round(Book.progress(e.obj, e.kind) * 100)}%</td><td>${miss.map(p => esc(p.name) + (p.done ? ` (${p.done} of ${p.all})` : '')).join(', ')}</td></tr>`; }).join('')}</tbody></table></div>`;
+    `<h2>Still to write</h2><p class="what">Everything in the book, with how much of it is filled in and which parts still have gaps.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Page</th><th>Status</th><th>Written</th><th>Missing</th></tr></thead><tbody>${App.ix.list.filter(e => e.kind !== 'region').map(e => { const miss = Book.parts(e.obj, e.kind).filter(p => p.done < p.all); return `<tr><td>${link(e)}</td><td>${e.page}</td><td>${esc(e.obj.status)}</td><td>${Math.round(Book.progress(e.obj, e.kind) * 100)}%</td><td>${miss.map(p => esc(p.name) + (p.note ? ` (${p.note})` : p.done ? ` (${p.done} of ${p.all})` : '')).join(', ')}</td></tr>`; }).join('')}</tbody></table></div>`;
 };
 
 /* ---------- start ---------- */
