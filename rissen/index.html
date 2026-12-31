@@ -228,17 +228,17 @@ const Book = {
   parts(l, kind = 'loc') {
     /* at: where the first gap is, for the links in the Check tab. ks holds the key of each value, gaps the keys still to write */
     const ok = (v, k) => filled(v) || Book.meant(l, k), t = (n, vals, ks) => { const gaps = ks.filter((k, i) => !ok(vals[i], k)); return {name:n, done:vals.length - gaps.length, all:vals.length, at:gaps[0] || ks[0], gaps}; }, at = (n, ks) => t(n, ks.map(k => Book.get(l, k)), ks);
-    if (kind === 'entries') return [['Names', 'name'], ['Descriptions', 'desc'], ['Drawings', 'art']].map(([n, f]) => at(n, Book.sorted(l.items).map(([, i]) => `items.${i}.${f}`))).filter(x => x.all);
+    if (kind === 'entries') return [['Names', 'name'], ['Descriptions', 'desc'], ['Drawings', 'art']].map(([n, f]) => ({...at(n, Book.sorted(l.items).map(([, i]) => `items.${i}.${f}`)), pic:f === 'art'})).filter(x => x.all);
     /* only the map keys that have been started count, since a map need not use all ten: none yet is one thing still to do */
     const keys = (n, pick) => { const on = l.places.map((r, i) => pick.map(j => [r[j], `places.${i}.${j}`])).filter(k => k.some(([v]) => filled(v))), open = on.filter(k => !k.every(([v, q]) => ok(v, q))).length, all = on.flat(); return {...(on.length ? t(n, all.map(x => x[0]), all.map(x => x[1])) : t(n, [''], ['map'])), note:on.length ? `${open} unfinished` : 'none yet'}; };
     const cells = Book.cells(l), tabs = Book.tabs(l).map(t => ({...t, name:Book.tabName(l, t)}));
     const tabled = (n, x) => { const c = cells.filter(c => c.a === x.a && c.t === x.t); return t(n, c.map(c => c.v), c.map(c => c.k)); }, area = a => tabs.filter(t => t.a === a).map(x => tabled(x.name, x));
     if (kind === 'gen') return tabs.map(x => tabled(l.pages > 1 ? `Page ${x.a + 1}, ${x.name}` : x.name, x));
     const quests = n => at(n, l.quests.slice(0, l.questCount).flatMap((_, i) => [`quests.${i}.0`, `quests.${i}.1`]));
-    if (kind === 'faction') return [at('Description', ['desc']), quests('Goals'), at('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap((r, i) => r.who.slice(0, r.n).flatMap((w, j) => w.map((_, c) => `ranks.${i}.who.${j}.${c}`)))), ...area(0), keys('Headquarters', [0, 3, 4]), ...area(1), ...(l.foot === 'art' ? [at('Picture under the table', ['footArt'])] : [])];
+    if (kind === 'faction') return [at('Description', ['desc']), quests('Goals'), at('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap((r, i) => r.who.slice(0, r.n).flatMap((w, j) => w.map((_, c) => `ranks.${i}.who.${j}.${c}`)))), ...area(0), keys('Headquarters', [0, 3, 4]), ...area(1), ...(l.foot === 'art' ? [{...at('Picture under the table', ['footArt']), pic:true}] : [])];
     return [
       at('Tagline', ['tagline']), at('Description', ['desc']), quests('Types of quest'), at('Senses', l.senses.map((_, i) => `senses.${i}`)),
-      ...area(0), keys('Places on the map', [0, 1, 2, 3, 4]), ...area(1), l.foot === 'art' ? at('Picture under the tables', ['footArt']) : at('Cries', l.cries.map((_, i) => `cries.${i}`)),
+      ...area(0), keys('Places on the map', [0, 1, 2, 3, 4]), ...area(1), l.foot === 'art' ? {...at('Picture under the tables', ['footArt']), pic:true} : at('Cries', l.cries.map((_, i) => `cries.${i}`)),
     ];
   },
   /* ---------- the hierarchy ----------
@@ -282,7 +282,8 @@ const Book = {
   nearest(l, t, j) { if (!t || !l.joins || Book.rankLines(l).some(q => q[0] === t && q[1] === j)) return {}; const x = Book.rankX(l, t)[j], X = Book.rankX(l, t - 1), i = X.reduce((b, v, k) => Math.abs(v - x) < Math.abs(X[b] - x) ? k : b, 0); return {[`${t}${j}-${t - 1}${i}`]:1}; },
   /* more or fewer levels, or entries on one: the new ones are joined to the nearest above */
   resize(l, o) { const n = {...l, ...o}, J = {...l.joins}; if (!l.joins) return o; const was = (t, j) => t < l.rankCount && j < l.ranks[t].n; n.ranks.slice(0, n.rankCount).forEach((r, t) => { for (let j = 0; j < r.n; j++) if (!was(t, j)) Object.assign(J, Book.nearest({...n, joins:J}, t, j)); }); return {...o, joins:J}; },
-  progress(l, kind) { const p = Book.parts(l, kind); return p.reduce((s, x) => s + x.done / x.all, 0) / (p.length || 1); },
+  /* pictures are left out when BOOK.tallyPics is false, one switch for the whole book. The Check tab still lists them */
+  progress(l, kind) { const p = Book.parts(l, kind).filter(x => !x.pic || BOOK.tallyPics !== false); return p.reduce((s, x) => s + x.done / x.all, 0) / (p.length || 1); },
   /* ---------- tables ----------
      A place and a faction have two table areas (second and fourth page), a generator one on each of its pages.
      An area holds one or two tables. Each table has its own die (d4 to d20) and keeps 20 rows x 4 columns,
@@ -2702,7 +2703,7 @@ const Merge = {
   slider:(p, v) => { const e = p.endsWith('1') ? ['crowd', 'tumbleweed'] : ['smile', 'skull']; return v <= 0 ? `At the ${e[0]}` : v >= 1 ? `At the ${e[1]}` : v === .5 ? 'In the middle' : `Nearer the ${e[v > .5 ? 1 : 0]}`; },
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
-    path = path.replace(/^itemTable/, 'areas.1'); const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators', notes:'Notes'}[top] || 'Settings';
+    path = path.replace(/^itemTable/, 'areas.1'); const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', tallyPics:'Pictures in the tally', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators', notes:'Notes'}[top] || 'Settings';
     const known = {blank:'Left blank on purpose', links:'Lines in the hierarchy', joins:'Lines in the hierarchy', at:'Places in the hierarchy', notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
     const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
   },
@@ -2823,7 +2824,7 @@ const App = {
   step(from, to, k) {
     const h = App[from].pop(); if (!h) return; App[to].push(h); h.typing = false;
     (k === 1 ? [...h.ch].reverse() : h.ch).forEach(c => Book.set(BOOK, c[0], clone(c[k] ?? '')));
-    App.changed(); App.ix = Book.index(); if (App.ix.byId[h.id]) App.cur = h.id; App.refresh(); if (App.view === 'map') App.map();
+    App.changed(); App.ix = Book.index(); if (App.ix.byId[h.id]) App.cur = h.id; App.refresh(); if (App.view === 'map') App.map(); if (App.view === 'check') App.tally();
     const base = App.path(App.cur) + '.', p = h.ch[0][0]; if (p.startsWith(base)) { const f = $(`#pages [data-k="${p.slice(base.length)}"]`); if (f) { f.focus({preventScroll:true}); f.scrollIntoView({block:'nearest'}); caretEnd(f); } }
   },
   /* words have come in from another device: what can still be undone stays, what they changed cannot be. Both books are stepped back together and compared */
@@ -3378,11 +3379,13 @@ App.check = async () => {
   const res = []; for (const e of App.ix.list) { const w = (await Collect.set(App.ix, e)).flatMap(checkPage); res.push([e, w]); if (res.length % 8 === 0) { await tick(); if (App.checkRun !== run) return; } } Collect.clear();
   const seen = new Map(), dup = []; for (const e of App.ix.list) if (e.kind !== 'region') { const l = e.obj, T = l.areas ? Book.cells(l) : []; for (const [n, v] of [['Description', l.desc], ['Tagline', l.tagline], ...(l.senses || []).map((s, i) => [BOOK.senseNames[i], s]), ...(l.items || []).map(x => [x.name || 'Description', x.desc]), ...T.map(c => ['Table', c.v]), ...(l.cries || []).map(c => ['Cry', c])]) { const k = (v || '').trim().toLowerCase(); if (k.length < 18) continue; if (seen.has(k) && seen.get(k)[0].id !== e.id) dup.push([e, seen.get(k)[0], n, v]); else seen.set(k, [e, n]); } }
   const bad = res.filter(([, w]) => w.length), link = e => `<button type="button" class="link" data-id="${e.id}">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</button>`;
-  box.innerHTML = `<h2>Does not fit</h2><p class="what">Pages with more in them than there is room for. Shorten the words until they fit.</p>${bad.length ? `<ul>${bad.map(([e, w]) => `<li>${link(e)}<span>${w.map(esc).join('<br>')}</span></li>`).join('')}</ul>` : '<p>Every page holds its words.</p>'}` +
+  box.innerHTML = `<label class="tog"><input type="checkbox" id="tally"> Include pictures in tally</label><h2>Does not fit</h2><p class="what">Pages with more in them than there is room for. Shorten the words until they fit.</p>${bad.length ? `<ul>${bad.map(([e, w]) => `<li>${link(e)}<span>${w.map(esc).join('<br>')}</span></li>`).join('')}</ul>` : '<p>Every page holds its words.</p>'}` +
     (dup.length ? `<h2>The same words in two places</h2><p class="what">The same sentence is used in two places, perhaps a copy left in by mistake.</p><ul>${dup.map(([a, b, n, v]) => `<li>${link(a)}<span>${esc(n)} matches ${esc(b.name)}: “${esc(v.slice(0, 90))}${v.length > 90 ? '…' : ''}”</span></li>`).join('')}</ul>` : '') +
     (SkyArt.missing().length ? `<h2>Skyline pieces still to draw</h2><p class="what">Skyline shapes you have not drawn yet. The editor’s own drawings stand in until you load yours.</p><p>${SkyArt.missing().join(', ')}</p>` : '') +
-    `<h2>Still to write</h2><p class="what">Everything in the book, with how much of it is filled in and which parts still have gaps. Blanks ticked as left on purpose count as finished. Click a part to go to its first gap.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Page</th><th>Status</th><th>Written</th><th>Missing</th></tr></thead><tbody>${App.ix.list.filter(e => e.kind !== 'region').map(e => { const miss = Book.parts(e.obj, e.kind).filter(p => p.done < p.all); return `<tr><td>${link(e)}</td><td>${e.page}</td><td>${esc(e.obj.status)}</td><td>${Math.round(Book.progress(e.obj, e.kind) * 100)}%</td><td>${miss.map(p => `<button type="button" class="link miss" data-id="${esc(e.id)}" data-gap="${p.at}">${esc(p.name) + (p.note ? ` (${p.note})` : p.done ? ` (${p.done} of ${p.all})` : '')}</button>`).join(', ')}</td></tr>`; }).join('')}</tbody></table></div>`;
+    `<h2>Still to write</h2><p class="what">Everything in the book, with how much of it is filled in and which parts still have gaps. Blanks ticked as left on purpose count as finished. Click a part to go to its first gap.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Page</th><th>Status</th><th>Written</th><th>Missing</th></tr></thead><tbody>${App.ix.list.filter(e => e.kind !== 'region').map(e => { const miss = Book.parts(e.obj, e.kind).filter(p => p.done < p.all); return `<tr><td>${link(e)}</td><td>${e.page}</td><td>${esc(e.obj.status)}</td><td data-pct="${esc(e.id)}"></td><td>${miss.map(p => `<button type="button" class="link miss" data-id="${esc(e.id)}" data-gap="${p.at}">${esc(p.name) + (p.note ? ` (${p.note})` : p.done ? ` (${p.done} of ${p.all})` : '')}</button>`).join(', ')}</td></tr>`; }).join('')}</tbody></table></div>`; App.tally();
 };
+/* the tick at the top of the Check tab, and the shares that follow from it */
+App.tally = () => { const t = $('#tally'); if (!t) return; t.checked = BOOK.tallyPics !== false; $$('#checklist [data-pct]').forEach(c => { const e = App.ix.byId[c.dataset.pct]; if (e) c.textContent = Math.round(Book.progress(e.obj, e.kind) * 100) + '%'; }); };
 
 /* ---------- start ---------- */
 async function start() {
@@ -3397,6 +3400,7 @@ async function start() {
   await fontsReady(); wirePages(); Leave.wire(); wirePanel(); wireCells(); wireGrips(); wireMap(); wirePhone(); wireReorder(); wireChart(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
   $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const np = e.target.closest('[data-newplace]'); if (np) return Shape.place(np.dataset.newplace); if (e.target.closest('[data-newregion]')) return Shape.region(); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.line) App.point(b.dataset.line); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
+  $('#checklist').addEventListener('change', e => { if (e.target.id !== 'tally') return; App.edit([['tallyPics', e.target.checked]]); App.list(); App.tally(); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) b.dataset.gap ? App.gap(b.dataset.id, b.dataset.gap) : App.go(b.dataset.id); });
   $('#undo').onclick = () => App.step('undo', 'redo', 1); $('#redo').onclick = () => App.step('redo', 'undo', 2); $('#zoom').onchange = e => App.zoomTo(e.target.value === 'fit' ? 'fit' : +e.target.value); $('#zin').onclick = () => App.zoomStep(1); $('#zout').onclick = () => App.zoomStep(-1); $('#two').onclick = () => Phone.spread(!Phone.two);
   /* a trackpad pinch reaches the page as Ctrl + wheel; Safari has its own gesture events */
