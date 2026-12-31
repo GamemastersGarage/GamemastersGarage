@@ -642,11 +642,11 @@ const BLOCKS = (() => {
   }
   /* ---------- V11 (Alex 15 Dec 2026): "an outline around the locations, that fits in with the rest of the buildings" ----------
      Each place becomes a building of its own. Its footprint follows its words: one band per line (the marker joins the
-     name), widened by the pad, with notches filled and steps under `step` evened out, so it reads as a building with a wing
-     or two, like the L and U blocks round it, never a ruled box. A street (gap) runs round it, and the blocks it cuts are
+     name), widened by the pad. The left side is kept calm: notches filled, steps under `step` evened out. The right side
+     follows the end of every line, in and out, and evens out only steps under `fine` (Alex, 31 Dec 2026). A street (gap) runs round it, and the blocks it cuts are
      closed along that street, so every neighbour ends in a wall rather than a cut line. Two places closer than
      pad + street + pad share the space: a street down the middle if there is room for one, else a shared wall (a terrace). */
-  function bandsOf(rects, pad, step) {
+  function bandsOf(rects, pad, step, fine = 4) {
     const rs = rects.filter(Boolean).map(r => ({...r})).sort((p, q) => p.y0 - q.y0), B = [];
     for (const r of rs) {
       const L = B[B.length - 1];
@@ -657,7 +657,6 @@ const BLOCKS = (() => {
       const up = B.slice(0, i), dn = B.slice(i + 1);
       if (up.length && dn.length) {
         b.x0 = Math.min(b.x0, Math.max(Math.min(...up.map(q => q.x0)), Math.min(...dn.map(q => q.x0))));
-        b.x1 = Math.max(b.x1, Math.min(Math.max(...up.map(q => q.x1)), Math.max(...dn.map(q => q.x1))));
       }
     });
     fill();
@@ -666,12 +665,14 @@ const BLOCKS = (() => {
       for (let i = 1; i < B.length; i++) {
         const a = B[i - 1], c = B[i];
         if (a.x0 !== c.x0 && Math.abs(a.x0 - c.x0) < step) { a.x0 = c.x0 = Math.min(a.x0, c.x0); changed = true; }
-        if (a.x1 !== c.x1 && Math.abs(a.x1 - c.x1) < step) { a.x1 = c.x1 = Math.max(a.x1, c.x1); changed = true; }
+        if (a.x1 !== c.x1 && Math.abs(a.x1 - c.x1) < fine) { a.x1 = c.x1 = Math.max(a.x1, c.x1); changed = true; }
       }
       fill();
     }
     /* the bands tile downwards: each meets the next halfway between their lines */
-    return B.map((b, i) => ({x0:b.x0 - pad, x1:b.x1 + pad, y0:i ? (B[i - 1].y1 + b.y0) / 2 : b.y0 - pad, y1:i < B.length - 1 ? (b.y1 + B[i + 1].y0) / 2 : b.y1 + pad}));
+    /* ... and a little nearer the shorter one, so that the edge does not touch the end of the longer line */
+    const meet = B.slice(1).map((c, i) => (B[i].y1 + c.y0) / 2 + .7 * Math.sign(Math.abs(B[i].x1 - c.x1) < .01 ? 0 : B[i].x1 - c.x1));
+    return B.map((b, i) => ({x0:b.x0 - pad, x1:b.x1 + pad, y0:i ? meet[i - 1] : b.y0 - pad, y1:i < B.length - 1 ? meet[i] : b.y1 + pad}));
   }
   function plots(places, R, pad, gap, step) {
     const minPad = Math.min(pad, 2.5);
@@ -691,7 +692,9 @@ const BLOCKS = (() => {
     const clip = (r, T) => { const q = {x0:Math.max(r.x0, T.x0), y0:Math.max(r.y0, T.y0), x1:Math.min(r.x1, T.x1), y1:Math.min(r.y1, T.y1)}; return q.x1 - q.x0 > 0.5 && q.y1 - q.y0 > 0.5 ? q : null; };
     return P.map(({T, bands}) => {
       const I = bands.map(r => clip(r, T)).filter(Boolean).map(r => clip(r, R)).filter(Boolean);
-      const K = I.map(r => clip({x0:r.x0 - gap, y0:r.y0 - gap, x1:r.x1 + gap, y1:r.y1 + gap}, R)).filter(Boolean);
+      /* the ground kept clear of houses: a notch between two longer lines is left empty, not filled with slivers of them */
+      const far = I.map((r, i) => i && i < I.length - 1 ? Math.max(r.x1, Math.min(Math.max(...I.slice(0, i).map(q => q.x1)), Math.max(...I.slice(i + 1).map(q => q.x1)))) : r.x1);
+      const K = I.map((r, i) => clip({x0:r.x0 - gap, y0:r.y0 - gap, x1:far[i] + gap, y1:r.y1 + gap}, R)).filter(Boolean);
       return {I, K};
     });
   }
