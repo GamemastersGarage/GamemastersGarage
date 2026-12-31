@@ -92,11 +92,12 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 /* a note: a sheet of its own, as long as its words */
 .spread .pg.note{align-self:flex-start}.note .addpart{font:300 17px 'RB Montserrat',sans-serif;margin-top:44px;padding:8px 16px;color:#55554f;background:#fff;border:1px solid #c4c4bf;cursor:pointer}.note .t{text-align:left;padding-left:0}
 
-/* the hierarchy as a chart: a grip and two rings on the entry under the pointer, on the screen only */
+/* the hierarchy as a chart: rings on the entry under the pointer, a box where a dragged one lands. On the screen only */
 .ch{position:absolute;display:block;opacity:0;touch-action:none;box-sizing:border-box}.ed [data-rank]:hover>.ch{opacity:1}.chlink{left:calc(50% - 8px);bottom:-14px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #5f8ea6;cursor:crosshair;z-index:4}.chlink.up{bottom:auto;top:-14px}.chlink::after{content:'';position:absolute;inset:-7px}
-.chmove{left:-22px;top:0;bottom:0;width:22px;cursor:grab;z-index:4;background:radial-gradient(circle,#5f8ea6 2.2px,transparent 2.7px) center/8px 8px;background-clip:content-box;padding:4px 3px}.chline{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}.chline line{stroke:#5f8ea6;stroke-width:2.5;stroke-dasharray:6 4}
-.swapping .ch,.joining .ch{opacity:0!important}.swapping *{cursor:grabbing!important}.joining *{cursor:crosshair!important}.joining .chok{outline:2px dashed #8fb4c9;outline-offset:3px}[data-rank].lifted{z-index:7;opacity:.8;pointer-events:none}.ed .chto{outline:4px solid #5f8ea6!important;outline-offset:3px}.ed .chcut{outline:4px dashed #b3412e!important}
-.joins{display:flex;flex-wrap:wrap;gap:.25rem}.joins button{padding:.25rem .5rem;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}.joins [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ed [data-rank]:not(:focus-within) [data-k]{cursor:grab}.moving .ch,.joining .ch{opacity:0!important}.moving *{cursor:grabbing!important;user-select:none}.moving [data-rank]:not(.lifted){transition:transform .12s}.joining *{cursor:crosshair!important}.chline{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}.chline line{stroke:#5f8ea6;stroke-width:2.5;stroke-dasharray:6 4}
+.joining .chok{outline:2px dashed #8fb4c9;outline-offset:3px}[data-rank].lifted{z-index:7;opacity:.75;pointer-events:none}.ed .chto{outline:4px solid #5f8ea6!important;outline-offset:3px}.ed .chcut{outline:4px dashed #b3412e!important}
+.chbox{position:fixed;z-index:29;pointer-events:none;border:2px solid #5f8ea6;background:rgba(95,142,166,.16);box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600}.chbox[hidden]{display:none}.chbox.no{border-color:#b3412e;color:#b3412e;background:rgba(255,255,255,.85)}.chbox b{position:absolute;left:calc(50% - 1px);border-left:1px dashed #5f8ea6}
+.joins{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.6rem}.joins button{padding:.25rem .5rem;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}.joins [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){.ch{display:none}.joins button{min-height:40px;font-size:14px}}@media(hover:none){.ch{display:none}}
 </style>
 </head>
@@ -224,21 +225,47 @@ const Book = {
       ...area(0), keys('Places on the map', [0, 1, 2, 3, 4]), ...area(1), l.foot === 'art' ? at('Picture under the tables', ['footArt']) : at('Cries', l.cries.map((_, i) => `cries.${i}`)),
     ];
   },
-  /* ---------- the hierarchy's lines ----------
-     links[t] says which entries of the level above each entry of level t is joined to: four strings, one an entry, with 1 for joined.
-     A level that is not in links is joined to all of the level above */
-  linked:(l, t, j, i) => !(l.links || {})[t] || l.links[t][j][i] === '1',
-  /* links with one line put in or taken out. With every line back in place the level is no longer in it, so entries added later are joined too */
-  relink(l, t, j, i) {
-    const o = clone(l.links || {}), up = l.ranks[t - 1].n, n = l.ranks[t].n, m = o[t] || Array.from({length:4}, (_, y) => Array.from({length:4}, (_, x) => +(y < n && x < up)).join(''));
-    m[j] = [...m[j]].map((c, x) => x === i ? 1 - c : c).join(''); if (m.slice(0, n).every(s => !s.slice(0, up).includes('0'))) delete o[t]; else o[t] = m; return o;
+  /* ---------- the hierarchy ----------
+     joins: {'21-10':1} joins entry 1 of level 2 to entry 0 of level 1, any level above will do. Without joins every level is joined to all of the one above it.
+     at: {'21':x} is the middle of that entry on its level, in points. A level with none is spread evenly */
+  joined:(l, t, j, u, i) => l.joins ? !!l.joins[`${t}${j}-${u}${i}`] : u === t - 1,
+  /* every line that shows: [level, number, level above, number] */
+  rankLines(l) { const N = l.ranks.slice(0, l.rankCount).flatMap((r, t) => Array.from({length:r.n}, (_, j) => [t, j])); return N.flatMap(a => N.filter(b => b[0] < a[0] && Book.joined(l, ...a, ...b)).map(b => [...a, ...b])); },
+  joinSet:list => Object.fromEntries(list.map(([t, j, u, i]) => [`${t}${j}-${u}${i}`, 1])),
+  join(l, a, b) { const [x, y] = a[0] > b[0] ? [a, b] : [b, a], k = [...x, ...y].join(), L = Book.rankLines(l), on = L.some(q => q.join() === k); return {joins:Book.joinSet(on ? L.filter(q => q.join() !== k) : [...L, [...x, ...y]])}; },
+  /* half the room each of these entries needs side by side, in points: its words, or a fair share where the level is too full for them all */
+  rooms(list) {
+    const free = TW - 12 * (list.length - 1), h = list.map(w => Math.max(28, Math.min(100, inkHalf(w).need))); let cap = 100;
+    while (h.reduce((s, v) => s + 2 * Math.min(v, cap), 0) > free + .01) cap -= .25; return h.map(v => Math.min(v, cap));
   },
-  /* two entries change places. On one level their lines go with them; between levels the lines stay as they are. a and b: [level, number] */
-  swapRanks(l, [t, i], [u, j]) {
-    const r = clone(l.ranks), o = clone(l.links || {}), a = r[t].who[i]; r[t].who[i] = r[u].who[j]; r[u].who[j] = a;
-    if (t === u) { const m = o[t], d = o[t + 1]; if (m) [m[i], m[j]] = [m[j], m[i]]; if (d) o[t + 1] = d.map(s => { const c = [...s]; [c[i], c[j]] = [c[j], c[i]]; return c.join(''); }); }
-    return {ranks:r, links:o};
+  /* middles that keep that room: held stays where it is as far as the page allows, the others give way */
+  spread(xs, h, held = -1) {
+    const n = xs.length, S = i => h[i - 1] + h[i] + 12, lo = [], hi = []; for (let i = 0; i < n; i++) lo[i] = i ? lo[i - 1] + S(i) : h[0]; for (let i = n - 1; i >= 0; i--) hi[i] = i < n - 1 ? hi[i + 1] - S(i + 1) : TW - h[i];
+    const o = xs.map((x, i) => Math.max(lo[i], Math.min(hi[i], x)));
+    for (let i = held + 1; i < n; i++) if (i) o[i] = Math.min(hi[i], Math.max(o[i], o[i - 1] + S(i))); for (let i = (held < 0 ? n : held) - 1; i >= 0; i--) if (i < n - 1) o[i] = Math.max(lo[i], Math.min(o[i], o[i + 1] - S(i + 1))); return o;
   },
+  mids:n => n === 1 ? [TW / 2] : Array.from({length:n}, (_, i) => (i + .5) * (TW - 12 * (n - 1)) / n + 12 * i),
+  placedByHand:(l, t) => Array.from({length:l.ranks[t].n}, (_, j) => (l.at || {})[`${t}${j}`]).some(x => x > 0),                 /* placed by hand */
+  rankX(l, t) { const n = l.ranks[t].n; if (!Book.placedByHand(l, t)) return Book.mids(n); let last = 0; return Book.spread(Array.from({length:n}, (_, j) => last = (l.at || {})[`${t}${j}`] || last + 87), Book.rooms(l.ranks[t].who.slice(0, n))); },
+  /* where one from [t, j] would stand on level u if let go at x: [its number there, all the middles there, half its room], or nothing when the level is full */
+  landing(l, [t, j], u, x) { const mine = (_, i) => t !== u || i !== j, X = Book.rankX(l, u).filter(mine), W = l.ranks[u].who.slice(0, l.ranks[u].n).filter(mine); if (X.length > 3) return null; const i = X.filter(v => v < x).length; X.splice(i, 0, x); W.splice(i, 0, l.ranks[t].who[j]); const h = Book.rooms(W); return [i, Book.spread(X, h, i), h[i]]; },
+  /* take one entry to level u, at x. Its lines go with it, as long as they still run the same way. A level left empty goes. Gives what changes in the faction */
+  moveRank(l, [t, j], u, x) {
+    const to = Book.landing(l, [t, j], u, x); if (!to) return null;
+    const lv = l.ranks.slice(0, l.rankCount).map((r, a) => { const X = Book.placedByHand(l, a) ? Book.rankX(l, a) : []; return {on:r.who.slice(0, r.n).map((w, i) => ({w, x:X[i], old:[a, i]})), off:r.who.slice(r.n).filter(w => w.some(filled))}; }), rest = clone(l.ranks.slice(l.rankCount)), me = lv[t].on.splice(j, 1)[0], old = Book.rankLines(l);
+    lv[u].on.splice(to[0], 0, me); lv[u].on.forEach((e, i) => e.x = to[1][i]);
+    let L = lv.map((v, a) => ({...v, a})).filter(v => v.on.length || !rest.push({n:1, who:v.off})), where = {}; const lost = [];
+    L.forEach((v, a) => v.on.forEach((e, i) => { where[e.old.join('')] = [a, i, e.x]; }));
+    const ranks = [...L.map(v => { const who = [...v.on.map(e => e.w), ...v.off]; lost.push(...who.slice(4)); return {n:v.on.length, who:who.slice(0, 4)}; }), ...rest].slice(0, 5).map(r => ({n:r.n, who:Array.from({length:4}, (_, i) => r.who[i] || ['', '', ''])}));
+    const at = {}; L.forEach((v, a) => v.on.forEach((e, i) => { if (e.x) at[`${a}${i}`] = Math.round(e.x * 100) / 100; }));
+    const out = {ranks, rankCount:L.length, at, ...(lost.length ? {notes:[l.notes, ...lost.map(w => w.filter(filled).join(', '))].filter(filled).join('\n')} : {})}; if (!l.joins) return out;
+    let J = old.map(([a, b, c, d]) => [where[`${a}${b}`], where[`${c}${d}`]]).filter(([a, b]) => a[0] > b[0]); const now = where[`${t}${j}`];
+    out.joins = Book.joinSet(J.map(([a, b]) => [a[0], a[1], b[0], b[1]])); if (t !== u) Object.assign(out.joins, Book.nearest({...l, ...out}, now[0], now[1])); return out;
+  },
+  /* an entry with no line above it gets one to the nearest on the level above */
+  nearest(l, t, j) { if (!t || !l.joins || Book.rankLines(l).some(q => q[0] === t && q[1] === j)) return {}; const x = Book.rankX(l, t)[j], X = Book.rankX(l, t - 1), i = X.reduce((b, v, k) => Math.abs(v - x) < Math.abs(X[b] - x) ? k : b, 0); return {[`${t}${j}-${t - 1}${i}`]:1}; },
+  /* more or fewer levels, or entries on one: the new ones are joined to the nearest above */
+  resize(l, o) { const n = {...l, ...o}, J = {...l.joins}; if (!l.joins) return o; const was = (t, j) => t < l.rankCount && j < l.ranks[t].n; n.ranks.slice(0, n.rankCount).forEach((r, t) => { for (let j = 0; j < r.n; j++) if (!was(t, j)) Object.assign(J, Book.nearest({...n, joins:J}, t, j)); }); return {...o, joins:J}; },
   progress(l, kind) { const p = Book.parts(l, kind); return p.reduce((s, x) => s + x.done / x.all, 0) / (p.length || 1); },
   /* ---------- tables ----------
      A place and a faction have two table areas (second and fourth page), a generator one on each of its pages.
@@ -304,7 +331,10 @@ const Book = {
     b.factions = (Array.isArray(b.factions) ? b.factions : []).map(f => {
       shared(f); f.id = str(f.id) || slug(f.name || 'faction');
       f.rankCount = Math.max(1, Math.min(5, Math.round(+f.rankCount) || 3)); f.ranks = Array.from({length:5}, (_, i) => { const r = (f.ranks || [])[i] || {}; return {n:Math.max(1, Math.min(4, Math.round(+r.n) || Math.min(4, i + 1))), who:rows(r.who, 4, 3)}; });
-      f.links = Object.fromEntries(Object.entries(f.links || {}).filter(([t, m]) => /^[1-4]$/.test(t) && Array.isArray(m) && m.length === 4 && m.every(x => /^[01]{4}$/.test(x))));
+      /* V65 joined neighbouring levels only, in links. It stays there empty, for an editor still open on V65 */
+      if (!f.joins && f.links && Object.keys(f.links).length) f.joins = Book.joinSet(f.ranks.slice(0, f.rankCount).flatMap((r, t) => !t ? [] : Array.from({length:r.n}, (_, j) => Array.from({length:f.ranks[t - 1].n}, (_, i) => i).filter(i => { const m = f.links[t]; return !m || !m[j] || m[j][i] === '1'; }).map(i => [t, j, t - 1, i])).flat()));
+      f.links = {}; if (f.joins && typeof f.joins === 'object') f.joins = Object.fromEntries(Object.keys(f.joins).filter(k => /^[1-4][0-3]-[0-3][0-3]$/.test(k) && k[0] > k[3] && f.joins[k]).map(k => [k, 1])); else delete f.joins;
+      f.at = Object.fromEntries(Object.entries(f.at || {}).filter(([k, x]) => /^[0-4][0-3]$/.test(k) && x > 0 && x < TW));
       if (!f.areas) f.areas = [{count:1, tabs:[{die:'d8', heads:S.memberHeads}]}];                       /* a new faction starts with the headings of Meet the Locals */
       /* the items on the fourth page are a table like any other since V64. Entries from before, or from an editor that still has them, go to its empty rows */
       f = unpackFaction(f); if (!f.areas[1]) f.areas = [f.areas[0], {count:1, tabs:[{title:str(f.itemsTitle ?? 'Items'), die:'d20', cols:2, heads:['Item', 'Description'], w:[110, 208]}]}];
@@ -1220,31 +1250,42 @@ const topFor = (b, s) => { const f = FACE[STY[s].face], st = STY[s]; return b - 
 const ring = (d, stroke = ICON, extra = '') => `<svg aria-hidden="true" width="${px(d)}" height="${px(d)}" viewBox="0 0 ${d} ${d}" style="display:block;flex:none;overflow:visible;${extra}"><circle cx="${d / 2}" cy="${d / 2}" r="${d / 2}" fill="none" stroke="${stroke}" stroke-width=".6"/></svg>`;
 const strokeIcon = (body, s, color, sw) => `<svg aria-hidden="true" width="${px(s)}" height="${px(s)}" viewBox="0 0 10 10" style="display:block;overflow:visible" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${body.replaceAll('"C"', `"${color}"`)}</svg>`;
 
-/* The lines between two levels of a hierarchy. up, down: the middles of the entries; sets: for each one below, those above it is joined to.
+/* The lines between two levels of a hierarchy. up, down: [{x, pass}], the middles of the entries, or of a line that passes a level by; sets: for each one below, those above it is joined to.
    Entries with the same ones above are a family and share a crossbar, and no family's lines ever touch another's, so the chart reads one way only: one above with two families
-   has a line for each, side by side; crossbars that would run into each other get heights of their own, in the same 17pt between the levels; where one crosses another's line it leaves a gap.
-   The order of the crossbars that crosses least is taken. Gives the height and the lines as [x, y, w, h, family] */
+   has a line for each, side by side; crossbars that would run into each other get heights of their own; where one crosses another's line it leaves a gap.
+   The order of the crossbars that crosses least is taken. Gives the height, the lines as [x, y, w, h, family], and where each one below is reached (to) */
 function chart(up, down, sets) {
-  const fam = [...new Set(sets.filter(s => s.length).map(String))].map(k => ({p:k.split(',').map(Number), c:sets.flatMap((s, j) => String(s) === k ? [j] : [])})), T = .4, h = 17;
-  const mean = f => f.c.reduce((s, j) => s + down[j], 0) / f.c.length;
-  fam.forEach(f => { f.up = f.p.map(i => { const of = fam.filter(g => g.p.includes(i)).sort((a, b) => mean(a) - mean(b)); return up[i] + (of.indexOf(f) - (of.length - 1) / 2) * 5; }); });
-  const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(q => [x, ...q])); let best = null;
-  for (const order of perms(fam.map((_, i) => i))) {
-    const F = fam.map(f => { const x = [...f.up, ...f.c.map(j => down[j])]; return {...f, a:Math.min(...x), b:Math.max(...x), l:0}; }), done = [];
-    for (const i of order) { const f = F[i]; f.l = Math.max(-1, ...done.filter(g => g.a - 6 < f.b && f.a - 6 < g.b).map(g => g.l)) + 1; done.push(f); }
-    let cost = Math.max(0, ...F.map(f => f.l)); const K = cost, S = [], Y = l => 8.3 + (l - K / 2) * Math.min(3.5, 7.2 / (K || 1));
+  const fam = [...new Set(sets.filter(s => s.length).map(String))].map(k => ({p:k.split(',').map(Number), c:sets.flatMap((s, j) => String(s) === k ? [j] : [])})), T = .4;
+  const mean = f => f.c.reduce((s, j) => s + down[j].x, 0) / f.c.length;
+  fam.forEach(f => { f.up = f.p.map(i => { const of = fam.filter(g => g.p.includes(i)).sort((a, b) => mean(a) - mean(b)); return up[i].x + (of.indexOf(f) - (of.length - 1) / 2) * 5; }); });
+  const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(q => [x, ...q])), all = fam.map((_, i) => i); let best = null;
+  for (const first of perms(all.slice(0, 6))) {
+    const F = fam.map(f => { const x = [...f.up, ...f.c.map(j => down[j].x)]; return {...f, a:Math.min(...x), b:Math.max(...x), l:0}; }), done = [];
+    for (const i of [...first, ...all.slice(6)]) { const f = F[i]; f.l = Math.max(-1, ...done.filter(g => g.a - 6 < f.b && f.a - 6 < g.b).map(g => g.l)) + 1; done.push(f); }
+    let cost = Math.max(0, ...F.map(f => f.l)); const K = cost, h = 17 + 3 * Math.max(0, K - 2), S = [], to = [], Y = l => h / 2 - .2 + (l - K / 2) * Math.min(4.6, (h - 9.4) / (K || 1));
+    /* a passing line runs straight on from the one it comes from */
+    const start = (f, j) => { const d = down[j], v = d.pass && f.up.find(u => Math.abs(u - d.x) < 6); return v || d.x; };
     /* one below right under another family's line steps aside, so that the two do not read as one */
-    for (const f of F) { const s = f.a + f.b > 2 * mean(f) ? 1 : -1; f.down = f.c.map(j => { const free = x => !F.some(g => g !== f && g.l >= f.l && g.up.some(u => Math.abs(u - x) < 3)), by = [0, 5, -5, 7.5, -7.5, 10, -10].find(v => free(down[j] + s * v)) || 0; cost += 4 * Math.abs(by); return down[j] + s * by; }); }
+    for (const f of F) { const s = f.a + f.b > 2 * mean(f) ? 1 : -1; f.down = f.c.map(j => { const x0 = start(f, j), free = x => !F.some(g => g !== f && (g.l >= f.l && g.up.some(u => Math.abs(u - x) < 3) || g.down && g.down.some(u => Math.abs(u - x) < 3))), by = [0, 5, -5, 7.5, -7.5, 10, -10].find(v => free(x0 + s * v)) || 0; cost += 4 * Math.abs(by); return x0 + s * by; }); }
     F.forEach((f, n) => {
       const x = [...f.up, ...f.down], z = Math.max(...x) + T / 2; let a = Math.min(...x) - T / 2;
       const cut = F.flatMap(g => g === f ? [] : [...(g.l > f.l ? g.up : []), ...(g.l < f.l ? g.down : [])]).filter(v => v > a - 1 && v < z + 1).sort((p, q) => p - q); cost += 10 * cut.length;
-      f.up.forEach(v => S.push([v - T / 2, 3, T, Y(f.l) + T - 3, n])); for (const v of [...cut, Infinity]) { const b = Math.min(z, v - 1.6); if (b - a > .1) S.push([a, Y(f.l), b - a, T, n]); a = Math.max(a, v + 1.6); } f.down.forEach(v => S.push([v - T / 2, Y(f.l), T, h - 3 - Y(f.l), n]));
+      /* a passing line runs the whole height; where it has stepped aside a short line joins it to the rest of itself */
+      f.up.forEach((v, i) => { const u = up[f.p[i]], y = u.pass ? 0 : 3; S.push([v - T / 2, y, T, Y(f.l) + T - y, n]); if (u.pass && Math.abs(v - u.x) > .01) S.push([Math.min(v, u.x) - T / 2, 0, Math.abs(v - u.x) + T, T, n, 1]); });
+      for (const v of [...cut, Infinity]) { const b = Math.min(z, v - 1.6); if (b - a > .1) S.push([a, Y(f.l), b - a, T, n]); a = Math.max(a, v + 1.6); }
+      f.down.forEach((v, i) => { const d = down[f.c[i]], e = d.pass ? h : h - 3; to[f.c[i]] = v; S.push([v - T / 2, Y(f.l), T, e - Y(f.l), n]); });
     });
-    for (const p of S) for (const q of S) if (p[4] < q[4] && p[0] < q[0] + q[2] + 1 && q[0] < p[0] + p[2] + 1 && p[1] < q[1] + q[3] + 1 && q[1] < p[1] + p[3] + 1) cost += 1000;
-    if (!best || cost < best.cost) best = {cost, h, S};
+    for (const p of S) for (const q of S) if (p[4] < q[4] && !(p[5] && q[5]) && p[0] < q[0] + q[2] + .9 && q[0] < p[0] + p[2] + .9 && p[1] < q[1] + q[3] + .9 && q[1] < p[1] + p[3] + .9) cost += 1000;
+    if (!best || cost < best.cost) best = {cost, h, S, to}; if (cost < 1) break;
   }
   return best;
 }
+/* half the width the words of an entry take, in points. full: when nothing wraps; need: with a long line of notes set over two */
+const inkHalf = (() => { const c = document.createElement('canvas').getContext('2d'), known = new Map(); return w => {
+  const k = w.join('\n\n'); if (known.has(k)) return known.get(k);
+  const wide = (t, st) => { const y = STY[st], f = FACE[y.face]; c.font = `${f[1]} ${y.size * 10}px '${f[0]}'`; return c.measureText(y.caps ? t.toUpperCase() : t).width / 10 + t.length * y.track * y.size + (y.caps ? 2 * y.track * y.size : 0); }, most = (t, st) => Math.max(0, ...t.split('\n').map(s => wide(s, st)));
+  const top = Math.max(18, most(w[0], 'rank'), most(w[1], 'rname')), note = most(w[2], 'rnote'), two = w[2].includes('\n') || note < 95 ? note : Math.max(note * .58, ...w[2].split(/\s+/).map(s => wide(s, 'rnote')));
+  const r = {need:Math.max(top, two) / 2 + 2, full:Math.max(top, note) / 2 + 2}; known.set(k, r); return r; }; })();
 /* a sense wraps only between its items; a hyphenated word in a cry stays whole */
 const keepItems = v => v.split(', ').map(i => esc(i).replaceAll(' ', '&nbsp;')).join(', ');
 const keepHyphens = v => esc(v).replace(/(\S+-\S+)/g, '<span style="white-space:nowrap">$1</span>');
@@ -1420,13 +1461,24 @@ function Page(ix, entry, n, o = {}) {
   }
   /* ---------- factions: who answers to whom, then the members' table. The items are p4 ---------- */
   function hierarchy() {
-    const T = L.ranks.slice(0, L.rankCount).map((r, t) => r.who.slice(0, r.n).map((w, j) => [w, `ranks.${t}.who.${j}.`, t, j]).filter(([w]) => edit || w.some(filled))).filter(r => r.length), G = 12, line = (x, y, w, h) => `<div data-r style="position:absolute;left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};background:${SOFT}"></div>`;
-    const wide = n => n === 1 ? 200 : (TW - G * (n - 1)) / n, mids = n => n === 1 ? [TW / 2] : Array.from({length:n}, (_, i) => i * (wide(n) + G) + wide(n) / 2);
-    /* the entries of level s that one is joined to. A level left out of the print, being empty, is passed through */
-    const above = (t, j, s) => { const u = Array.from({length:L.ranks[t - 1].n}, (_, i) => i).filter(i => Book.linked(L, t, j, i)); return t - 1 === s ? u : [...new Set(u.flatMap(i => above(t - 1, i, s)))]; };
-    const dots = (t, k) => !edit ? '' : `<i class="ch chmove" data-chmove title="Drag onto another to swap them"></i>${t ? '<i class="ch chlink up" data-chlink="-1" title="Drag to one above to join them, or to take the line away"></i>' : ''}${t < L.rankCount - 1 ? '<i class="ch chlink" data-chlink="1" title="Drag to one below to join them, or to take the line away"></i>' : ''}`;
-    return T.map((r, y) => { const m = mids(r.length), up = y ? T[y - 1] : [], c = y ? chart(mids(up.length), m, r.map(([, , t, j]) => above(t, j, up[0][2]).map(i => up.findIndex(q => q[3] === i)).filter(i => i >= 0).sort())) : null;
-      return (c ? `<div style="position:relative;height:${px(c.h)}">${c.S.map(q => line(...q)).join('')}</div>` : '') + `<div style="display:flex;justify-content:center;gap:${px(G)}">${r.map(([w, k, t, j]) => `<div data-fr="Rank ${y + 1}"${edit ? ` data-rank="${t}.${j}"` : ''} style="width:${px(wide(r.length))};flex:none;position:relative">${F(k + '0', 'rank', 'Rank')}${edit || filled(w[1]) ? F(k + '1', 'rname', 'Name') : ''}${edit || filled(w[2]) ? F(k + '2', 'rnote', 'Notes', 'text-wrap:balance;') : ''}${dots(t, k)}</div>`).join('')}</div>`; }).join('');
+    const line = (x, y, w, h) => `<div data-r style="position:absolute;left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};background:${SOFT}"></div>`, G = 12;
+    const T = L.ranks.slice(0, L.rankCount).map((r, t) => r.who.slice(0, r.n).map((w, j) => ({w, t, j, k:`ranks.${t}.who.${j}.`})).filter(({w}) => edit || w.some(filled))).filter(r => r.length); if (!T.length) return '';
+    /* where each stands, and the room it has: an even share, or on a level placed by hand also what its neighbours leave over */
+    T.forEach((r, y) => { const hand = Book.placedByHand(L, r[0].t), X = hand ? Book.rankX(L, r[0].t) : Book.mids(r.length); r.forEach((e, i) => { e.y = y; e.x = X[hand ? e.j : i]; e.ink = inkHalf(e.w).full; e.need = inkHalf(e.w).need; });
+      r.forEach((e, i) => { e.half = Math.min(100, e.x, TW - e.x, ...[r[i - 1], r[i + 1]].filter(Boolean).map(q => { const d = Math.abs(q.x - e.x) - G; return hand && e.ink > d / 2 && q.need < d / 2 ? Math.max(d / 2, d - q.need) : hand && q.ink > d / 2 && e.need < d / 2 ? Math.min(d / 2, Math.max(e.need, d - q.ink)) : d / 2; })); }); });
+    /* the lines. With no choice made, all of one level to all of the next that is printed */
+    const all = T.flat(), find = (t, j) => all.find(e => e.t === t && e.j === j), P = L.joins ? Book.rankLines(L).map(([t, j, u, i]) => [find(t, j), find(u, i)]).filter(([a, b]) => a && b) : T.slice(1).flatMap((r, y) => r.flatMap(a => T[y].map(b => [a, b])));
+    /* a line to a level further down goes past the ones between, beside their words: straight on where there is room */
+    const pass = T.map(() => []);
+    for (const p of all) { const kids = P.filter(q => q[1] === p).map(q => q[0]), end = Math.max(p.y, ...kids.map(k => k.y)); let from = p.x;
+      for (let y = p.y + 1; y < end; y++) { const far = kids.filter(k => k.y > y), next = far.filter(k => k.y === Math.min(...far.map(k => k.y))), to = next.reduce((s, k) => s + k.x, 0) / next.length, B = T[y].map(e => [e.x - Math.min(e.half, e.ink) - 3, e.x + Math.min(e.half, e.ink) + 3]);
+        const edges = [0, ...B.flat(), TW], can = [from, to, ...next.map(k => k.x), ...B.flat().flatMap(v => [v - 3, v + 3, v - 8, v + 8]), ...Array.from({length:edges.length / 2}, (_, i) => (edges[2 * i] + edges[2 * i + 1]) / 2).flatMap(m => [m, m - 4, m + 4])].filter(v => v >= .2 && v <= TW - .2);
+        const bad = v => 1000 * B.filter(([a, b]) => v > a && v < b).length + 800 * pass[y].filter(q => Math.abs(q.x - v) < 3.9).length, cost = v => bad(v) + Math.abs(v - from) + Math.abs(v - to) + (v === from || next.some(k => k.x === v) ? -6 : 0);
+        from = can.reduce((b, v) => cost(v) < cost(b) ? v : b); pass[y].push({x:from, pass:true, p, y}); } }
+    const dots = e => !edit ? '' : `${e.t ? '<i class="ch chlink up" data-chlink="-1" title="Drag to any entry above to join them, or to take the line away"></i>' : ''}${e.t < L.rankCount - 1 ? '<i class="ch chlink" data-chlink="1" title="Drag to any entry below to join them, or to take the line away"></i>' : ''}`;
+    return T.map((r, y) => {
+      let gap = ''; if (y) { const up = [...T[y - 1], ...pass[y - 1]], down = [...r, ...pass[y]], at = p => up.findIndex(u => u === p || u.p === p), c = chart(up, down, down.map(d => (d.pass ? [at(d.p)] : P.filter(q => q[0] === d).map(q => at(q[1]))).sort((a, b) => a - b))); pass[y].forEach((q, i) => { q.x = c.to[r.length + i] ?? q.x; }); gap = `<div style="position:relative;height:${px(c ? c.h : 17)}">${c ? c.S.map(q => line(...q)).join('') : ''}</div>`; }
+      let end = 0; return gap + `<div${edit ? ` data-level="${r[0].t}"` : ''} style="display:flex;position:relative">${pass[y].map(q => `<div data-r style="position:absolute;left:${px(q.x - .2)};top:0;bottom:0;width:${px(.4)};background:${SOFT}"></div>`).join('')}${r.map(e => { const left = e.x - e.half - end; end = e.x + e.half; const {k, w} = e; return `<div data-fr="Rank ${y + 1}"${edit ? ` data-rank="${e.t}.${e.j}"` : ''} style="width:${px(2 * e.half)};margin-left:${px(left)};flex:none;position:relative">${F(k + '0', 'rank', 'Rank')}${edit || filled(w[1]) ? F(k + '1', 'rname', 'Name') : ''}${edit || filled(w[2]) ? F(k + '2', 'rnote', 'Notes', 'text-wrap:balance;') : ''}${dots(e)}</div>`; }).join('')}</div>`; }).join('');
   }
   const f2 = () => { const T = stack(0); return placed(0, NAV_BOTTOM + 14, [hierarchy() || '<div></div>', T], T, false); };
   /* ---------- a generator: its name, then plain tables on one to four pages ---------- */
@@ -1983,12 +2035,12 @@ const MD = (() => {
   const tables = (l, a, kind = 'loc') => Book.tabs(l).filter(x => x.a === a).map(({t, tab, n}) => H(tab.title, `page ${Book.areaPage(kind, a)}, table ${t + 1}, ${tab.die}`) + tbl([tab.die, ...tab.heads.slice(0, tab.cols)], tab.rows.slice(0, n).map((r, k) => [String(k + 1), ...r.slice(0, tab.cols)])) + '\n').join('');
   const front = (e, pairs, more = '') => '---\n' + pairs.map(([k, v]) => `${k}: ${q(v)}`).join('\n') + (e.pages ? `\npages: "${e.page}-${e.page + e.real - 1}"` : '') + more + `\n---\n\n# ${e.name}\n\n`;
   const goals = (l, name) => H(name, 'quests') + tbl(['Verb', 'Object'], l.quests.slice(0, l.questCount).map(x => x.slice(0, 2))) + '\n';
-  const joined = (l, t, j) => t ? l.ranks[t - 1].who.slice(0, l.ranks[t - 1].n).map((w, i) => Book.linked(l, t, j, i) ? w.find(filled) || `No. ${i + 1}` : '').filter(Boolean).join(', ') : '';      /* to read; not read back */
+  const joined = (l, t, j) => Book.rankLines(l).filter(q => q[0] === t && q[1] === j).map(([, , u, i]) => l.ranks[u].who[i].find(filled) || `Level ${u + 1}, no. ${i + 1}`).join(', ');      /* to read; not read back */
   const ways = (l, ix) => H('Ways out', 'exits') + tbl(['Direction', 'To', 'Page'], DIRS.filter(d => ix.byId[l.exits[d]]).map(d => [DIR_NAMES[d], ix.byId[l.exits[d]].name, String(ix.byId[l.exits[d]].page)])) + '\n';
   const items = l => Book.sorted(l.items).map(([x]) => H(x.name, 'item ' + x.id, 3) + x.desc.replace(/\n/g, '<br>') + '\n').join('\n');
   const faction = (e, ix) => { const l = e.obj;
     return front(e, [['id', l.id], ['kind', 'faction'], ['name', l.name], ['suffix', l.suffix], ['status', l.status]]) + H('Tagline', 'tagline') + l.tagline + '\n\n' + H('Description', 'description') + l.desc + '\n\n' + goals(l, 'Goals') +
-      H('Hierarchy', 'hierarchy') + tbl(['Level', 'Rank', 'Name', 'Notes', 'Joined to, on the level above'], l.ranks.slice(0, l.rankCount).flatMap((r, t) => r.who.slice(0, r.n).map((w, j) => [String(t + 1), ...w, joined(l, t, j)]))) + '\n' + tables(l, 0, 'faction') +
+      H('Hierarchy', 'hierarchy') + tbl(['Level', 'Rank', 'Name', 'Notes', 'Joined to, above'], l.ranks.slice(0, l.rankCount).flatMap((r, t) => r.who.slice(0, r.n).map((w, j) => [String(t + 1), ...w, joined(l, t, j)]))) + '\n' + tables(l, 0, 'faction') +
       H('Headquarters', 'rooms') + tbl(['No.', ...Object.values(ROOM)], l.places.map((r, k) => [String(k + 1), r[0], r[3], r[4]])) + '\n' + ways(l, ix) + H('Working notes', 'notes') + l.notes + '\n\n' + tables(l, 1, 'faction'); };
   const generator = e => front(e, [['id', e.id], ['kind', 'generator'], ['name', e.obj.name], ['status', e.obj.status]]) + Array.from({length:e.obj.pages}, (_, a) => tables(e.obj, a, 'gen')).join('') + H('Working notes', 'notes') + e.obj.notes + '\n';
   const entries = e => front(e, [['id', e.id], ['kind', 'entries'], ['title', e.obj.title]]) + items(e.obj);
@@ -2075,7 +2127,7 @@ const Sheet = (() => {
       {name:'Map places', widths:[20, 18, 22, 6, 26, 26, 26, 26, 56], head:['ID', 'Region', 'Place', 'No.', ...F], rows:locs.flatMap(e => e.obj.places.map((r, k) => [e.id, e.region.name, e.name, k + 1, ...r]))},
       {name:'Regions', widths:[22, 24, 22, 20, 7, 90], head:['ID', 'Name', 'Title', 'Contents bar name', 'Page', 'Introduction'], rows:BOOK.regions.map(r => [r.id, r.name, r.short, r.nav, ix.byId[r.id].page, r.intro])},
       {name:'Factions', widths:[20, 7, 24, 18, 10, 40, 70, ...Array(12).fill(14), 12, ...DIRS.map(() => 18), 60], head:['ID', 'Page', 'Name', 'Suffix', 'Status', 'Tagline', 'Description', ...goalHead, 'Quest types', ...DIRS.map(d => 'Exit ' + d), 'Working notes'], rows:fac.map(({page, obj:l}) => [l.id, page, l.name, l.suffix, l.status, l.tagline, l.desc, ...goals(l), ...exits(l), l.notes])},
-      {name:'Hierarchy', widths:[20, 24, 7, 6, 26, 30, 60, 40], head:['ID', 'Faction', 'Level', 'No.', 'Rank', 'Rank name', 'Rank notes', 'Joined to, on the level above'], rows:fac.flatMap(e => e.obj.ranks.slice(0, e.obj.rankCount).flatMap((r, t) => r.who.slice(0, r.n).map((w, j) => [e.id, e.name, t + 1, j + 1, ...w, MD.joined(e.obj, t, j)])))},
+      {name:'Hierarchy', widths:[20, 24, 7, 6, 26, 30, 60, 40], head:['ID', 'Faction', 'Level', 'No.', 'Rank', 'Rank name', 'Rank notes', 'Joined to, above'], rows:fac.flatMap(e => e.obj.ranks.slice(0, e.obj.rankCount).flatMap((r, t) => r.who.slice(0, r.n).map((w, j) => [e.id, e.name, t + 1, j + 1, ...w, MD.joined(e.obj, t, j)])))},
       {name:'Headquarters', widths:[20, 24, 6, 26, 30, 60], head:['ID', 'Faction', 'No.', ...Object.values(ROOM)], rows:fac.flatMap(e => e.obj.places.map((r, k) => [e.id, e.name, k + 1, r[0], r[3], r[4]]))},
       entry('fauna'), entry('flora'),
       {name:'Generators', widths:[24, 7, 30, 10, 7, 60], head:['ID', 'Page', 'Name', 'Status', 'Pages', 'Working notes'], rows:gens.map(({page, obj:g}) => [g.id, page, g.name, g.status, g.pages, g.notes])},
@@ -2621,7 +2673,7 @@ const Merge = {
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
     path = path.replace(/^itemTable/, 'areas.1'); const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators', notes:'Notes'}[top] || 'Settings';
-    const known = {links:'Lines in the hierarchy', notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
+    const known = {links:'Lines in the hierarchy', joins:'Lines in the hierarchy', at:'Places in the hierarchy', notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
     const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
   },
   words(v) { if (v === undefined || v === null || v === '') return ''; if (typeof v === 'string') return /^img-\w+$/.test(v) ? 'a picture' : v; if (typeof v === 'number') return String(v); if (typeof v === 'boolean') return v ? 'on' : 'off'; if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.filter(filled).map(Merge.words).join(', '); return ''; },
@@ -3117,8 +3169,9 @@ function wirePanel() {
     if ('delete' in b.dataset && l === r) { if (BOOK.regions.length < 2) return notice('This is the only region, and a book needs one. Add another first.'); if (r.locs.length && !await ask(`Delete ${r.name}?`, `Its ${r.locs.length === 1 ? 'place goes' : r.locs.length + ' places go'} with it. You can undo this.`, 'Delete it')) return; }
     if ('delete' in b.dataset) { const name = App.ix.byId[l.id].name, a = Book.get(BOOK, home), i = a.indexOf(l); App.edit([[home, a.filter(x => x !== l)]]); App.cur = (a[i + 1] || a[i - 1] || BOOK.regions[0]).id; App.refresh(); if ($('#pages')) $('#pages').scrollTop = 0; notice(`${name} is deleted.`, [['Undo', () => App.step('undo', 'redo', 1)]]); return; }
     if (b.dataset.rmitem) { const x = l.items[b.dataset.rmitem]; App.edit([[full('items'), l.items.filter(q => q !== x)]]); App.refresh(); notice(`${x.name || 'The unnamed one'} is removed.`, [['Undo', () => App.step('undo', 'redo', 1)]]); }
-    if (b.dataset.link) { App.edit([[full('links'), Book.relink(l, ...b.dataset.link.split('.').map(Number))]]); App.refresh(); const n = $(`#panel [data-link="${b.dataset.link}"]`); if (n) n.focus(); }
-    if (b.dataset.levels) { App.edit([[full('rankCount'), +b.dataset.levels]]); App.refresh(); } if (b.dataset.rankn) { const [t, n] = b.dataset.rankn.split('.'); App.edit([[full(`ranks.${t}.n`), +n]]); App.refresh(); }
+    const chartEdit = o => { App.edit(Object.entries(o).map(([k, v]) => [full(k), v])); App.refresh(); };
+    if (b.dataset.link) { const [t, j, u, i] = b.dataset.link.split('.').map(Number); chartEdit(Book.join(l, [t, j], [u, i])); const n = $(`#panel [data-link="${b.dataset.link}"]`); if (n) n.focus(); } if ('evenly' in b.dataset) chartEdit({at:{}});
+    if (b.dataset.levels) chartEdit(Book.resize(l, {rankCount:+b.dataset.levels})); if (b.dataset.rankn) { const [t, n] = b.dataset.rankn.split('.').map(Number); chartEdit(Book.resize(l, {ranks:l.ranks.map((r, i) => i === t ? {...clone(r), n} : r)})); }
     if (b.dataset.per) { App.edit([[full('per'), +b.dataset.per]]); App.refresh(); } if (b.dataset.pagecount) { App.edit([[full('pages'), +b.dataset.pagecount]]); App.refresh(); }
     if (b.dataset.quests) { App.edit([[full('questCount'), +b.dataset.quests]]); App.refresh(); }
     if (b.dataset.count) { const [a, n] = b.dataset.count.split('.'); App.edit([[full(`areas.${a}.count`), +n]]); App.refresh(); }
@@ -3583,49 +3636,69 @@ function wireReorder() {
   });
 }
 
-/* ---------- the hierarchy as a chart: join two entries, or swap them ----------
-   With a mouse: the ring over or under an entry is dragged to one on the next level, which puts a line in or takes it away; the grip at its left is dragged onto any other entry to swap the two.
-   On a touch screen: hold an entry, then move it onto another. The lines are under Hierarchy in the settings there. */
+/* ---------- the hierarchy as a chart: move an entry, or join two ----------
+   Drag an entry by its words, along its level or onto any other: a box shows where it lands, and it falls into line with the entries of the other levels. One being written in is left alone, so words can be marked.
+   The ring over or under an entry is dragged to any entry on a level above or below, which puts a line in or takes it away. On a touch screen: hold an entry, then move it; the lines are in the settings. */
 const Chart = {
-  d:null,
-  id:el => el.dataset.rank.split('.').map(Number),
-  /* the entry under the pointer, with a little room round it */
+  d:null, sel:null,
+  id:el => el.dataset.rank.split('.').map(Number), obj:() => App.ix.byId[App.cur].obj,
+  put(o) { const p = App.path(App.cur); App.edit(Object.entries(o).map(([k, v]) => [p + '.' + k, v])); App.refresh(); },
   under(x, y, ok) { let best = null, far = 14; for (const el of $$('#pages [data-rank]')) { if (!ok(el)) continue; const r = el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < far) { far = d; best = el; } } return best; },
-  join(a, b) { const l = App.ix.byId[App.cur].obj, [lo, hi] = a[0] > b[0] ? [a, b] : [b, a]; App.edit([[App.path(App.cur) + '.links', Book.relink(l, lo[0], lo[1], hi[1])]]); App.refresh(); },
-  swap(a, b) { const p = App.path(App.cur), s = Book.swapRanks(App.ix.byId[App.cur].obj, a, b); App.edit([[p + '.ranks', s.ranks], [p + '.links', s.links]]); App.refresh(); },
   down(e) {
-    if (Chart.d) return Chart.stop(); if (e.button || !e.isPrimary) return; const c = e.target.closest('#pages [data-rank]'), h = e.target.closest('[data-chlink],[data-chmove]'), touch = e.pointerType === 'touch'; if (!c || (!h && !touch)) return;
-    const link = h && h.dataset.chlink ? +h.dataset.chlink : 0, d = Chart.d = {c, link, touch, id:e.pointerId, x:e.clientX, y:e.clientY, up:false, to:null}, [t] = Chart.id(c);
-    d.ok = link ? el => Chart.id(el)[0] === t + link : el => el !== Chart.d.c; if (h) e.preventDefault(); else { c.classList.add('held'); d.wait = setTimeout(Chart.lift, Reorder.HOLD); }
+    if (Chart.d) return Chart.stop(); if (e.button || !e.isPrimary) return; const c = e.target.closest('#pages [data-rank]'), h = e.target.closest('[data-chlink]'), touch = e.pointerType === 'touch'; if (!c || (!h && c.contains(document.activeElement) && !touch)) return;
+    const link = h ? +h.dataset.chlink : 0, [t] = Chart.id(c), d = Chart.d = {c, link, touch, id:e.pointerId, x:e.clientX, y:e.clientY, up:false, to:null}; d.ok = el => (Chart.id(el)[0] - t) * link > 0;
+    if (h) e.preventDefault(); else if (touch) { c.classList.add('held'); d.wait = setTimeout(Chart.lift, Reorder.HOLD); }
   },
   lift() {
-    const d = Chart.d; if (!d || !d.c.isConnected) return Chart.stop(); d.up = true; d.k = d.c.getBoundingClientRect().width / d.c.offsetWidth || 1; const a = document.activeElement; if (a && a.closest('#pages')) a.blur(); Writer.close(); if (d.touch && navigator.vibrate) navigator.vibrate(12);
-    if (d.link) { d.line = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); d.line.setAttribute('class', 'chline'); d.line.innerHTML = '<line/>'; document.body.append(d.line); } Chart.dress(); Chart.show(d.x, d.y);
+    const d = Chart.d; if (!d || !Chart.hold()) return Chart.stop(); d.up = true; const r = d.c.getBoundingClientRect(); d.k = r.width / d.c.offsetWidth || 1; const a = document.activeElement; if (a && a.closest('#pages')) a.blur(); getSelection().removeAllRanges(); Writer.close(); if (d.touch && navigator.vibrate) navigator.vibrate(12);
+    if (d.link) { d.line = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); d.line.setAttribute('class', 'chline'); d.line.innerHTML = '<line/>'; document.body.append(d.line); } else { d.off = d.x - r.left - r.width / 2; d.box = document.createElement('div'); d.box.className = 'chbox'; d.box.innerHTML = '<b></b><span></span>'; document.body.append(d.box); }
+    Chart.dress(); Chart.show(d.x, d.y);
   },
-  dress() { const d = Chart.d; $('#pages').classList.add(d.link ? 'joining' : 'swapping'); $$('#pages [data-rank]').forEach(el => el.classList.toggle('chok', d.ok(el))); d.c.classList.toggle('lifted', !d.link); },
+  dress() { const d = Chart.d; $('#pages').classList.add(d.link ? 'joining' : 'moving'); $$('#pages [data-rank]').forEach(el => el.classList.toggle('chok', !!d.link && d.ok(el))); d.c.classList.toggle('lifted', !d.link); },
   /* leaving a name draws the pages again a moment later: take hold of the same entry on the new page */
-  hold() { const d = Chart.d; if (d.c.isConnected) return true; const c = $(`#pages [data-rank="${d.c.dataset.rank}"]`); if (!c) return false; d.c = c; d.to = null; Chart.dress(); return true; },
+  hold() { const d = Chart.d; if (d.c.isConnected) return true; const c = $(`#pages [data-rank="${d.c.dataset.rank}"]`); if (!c) return false; d.c = c; d.to = null; if (d.up) Chart.dress(); return true; },
   show(x, y) {
-    if (!Chart.hold()) return Chart.stop(); const d = Chart.d, to = Chart.under(x, y, d.ok); if (to !== d.to) { if (d.to) d.to.classList.remove('chto', 'chcut'); d.to = to; if (to) { to.classList.add('chto'); if (d.link) { const a = Chart.id(d.c), b = Chart.id(to), [lo, hi] = d.link < 0 ? [a, b] : [b, a]; to.classList.toggle('chcut', Book.linked(App.ix.byId[App.cur].obj, lo[0], lo[1], hi[1])); } } }
-    if (d.link) { const r = d.c.getBoundingClientRect(), L = d.line.firstChild; for (const [k, v] of [['x1', r.left + r.width / 2], ['y1', d.link < 0 ? r.top : r.bottom], ['x2', x], ['y2', y]]) L.setAttribute(k, v); } else d.c.style.transform = `translate(${(x - d.x) / d.k}px,${(y - d.y) / d.k}px)`;
+    if (!Chart.hold()) return Chart.stop(); const d = Chart.d, l = Chart.obj(), id = Chart.id(d.c);
+    if (d.link) {
+      const to = Chart.under(x, y, d.ok); if (to !== d.to) { if (d.to) d.to.classList.remove('chto', 'chcut'); d.to = to; if (to) { const [a, b] = d.link < 0 ? [id, Chart.id(to)] : [Chart.id(to), id]; to.classList.add('chto'); to.classList.toggle('chcut', Book.joined(l, ...a, ...b)); } }
+      const r = d.c.getBoundingClientRect(), L = d.line.firstChild; for (const [k, v] of [['x1', r.left + r.width / 2], ['y1', d.link < 0 ? r.top : r.bottom], ['x2', x], ['y2', y]]) L.setAttribute(k, v); return;
+    }
+    d.c.style.transform = `translate(${(x - d.x) / d.k}px,${(y - d.y) / d.k}px)`;
+    const rows = $$('#pages [data-level]').map(el => ({t:+el.dataset.level, r:el.getBoundingClientRect()})), far = q => Math.max(q.r.top - y, 0, y - q.r.bottom), row = rows.reduce((a, b) => far(b) < far(a) ? b : a), {r} = row, k = TW / r.width; d.to = null;
+    if (far(row) * k < 45 && x > r.left - 40 && x < r.right + 40) {
+      /* into line with an entry on another level or the middle of the page if one is near, else on a grid of 24 */
+      const half = Math.min(100, inkHalf(l.ranks[id[0]].who[id[1]]).need), want = Math.max(half, Math.min(TW - half, (x - d.off - r.left) * k)), lines = [TW / 2, ...l.ranks.slice(0, l.rankCount).flatMap((_, t) => t === row.t ? [] : Book.rankX(l, t).filter((_, j) => t !== id[0] || j !== id[1]))], g = lines.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a);
+      const at = Math.abs(g - want) < 8 ? g : Math.round(want / TW * 24) * TW / 24, to = Book.landing(l, id, row.t, at); d.to = {t:row.t, x:at, to}; const B = d.box, X = to ? to[1][to[0]] : at, snug = to && lines.some(v => Math.abs(v - X) < .1), top = rows[0].r.top, foot = rows[rows.length - 1].r.bottom; B.hidden = false; B.classList.toggle('no', !to);
+      const H = to ? to[2] : half; Chart.aside(row.t, to, k); B.style.cssText = `left:${r.left + (X - H) / k}px;top:${r.top - 3}px;width:${2 * H / k}px;height:${r.height + 6}px`; B.lastChild.textContent = to ? '' : 'This level is full'; B.firstChild.style.cssText = snug ? `top:${top - r.top}px;height:${foot - top}px` : 'display:none';
+    } else { d.box.hidden = true; Chart.aside(-1); }
+  },
+  /* the others on a level give way as they will once it is let go */
+  aside(t, to, k) {
+    const d = Chart.d, l = Chart.obj(); for (const el of $$('#pages [data-rank]')) { if (el === d.c) continue; const [a, j] = Chart.id(el); let by = 0; if (a === t && to) { const me = Chart.id(d.c), i = j - (me[0] === t && me[1] < j), n = i + (i >= to[0]); by = (to[1][n] - Book.rankX(l, t)[j]) / k / d.k; } el.style.transform = by ? `translateX(${by}px)` : ''; }
   },
   over(e) {
     const d = Chart.d; if (!d || e.pointerId !== d.id) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y);
-    if (!d.up) { if (d.wait) { if (far > 9) Chart.stop(); return; } if (far < 4) return; Chart.lift(); if (!Chart.d) return; } e.preventDefault(); Chart.show(e.clientX, e.clientY);
+    if (!d.up) { if (d.wait) { if (far > 9) Chart.stop(); return; } if (far < 5) return; Chart.lift(); if (!Chart.d) return; } e.preventDefault(); Chart.show(e.clientX, e.clientY);
   },
-  drop(e) { const d = Chart.d; if (!d || e.pointerId !== d.id) return; if (d.up) Chart.show(e.clientX, e.clientY); if (!Chart.d) return; const go = d.up && d.to && d.c.isConnected && d.to.isConnected, a = go && Chart.id(d.c), b = go && Chart.id(d.to); if (d.up) Reorder.ended = performance.now(); Chart.stop(); if (go) d.link ? Chart.join(a, b) : Chart.swap(a, b); },
-  stop() { const d = Chart.d; if (!d) return; clearTimeout(d.wait); Chart.d = null; if (d.line) d.line.remove(); d.c.style.transform = ''; $('#pages').classList.remove('joining', 'swapping'); $$('#pages [data-rank]').forEach(el => el.classList.remove('held', 'lifted', 'chok', 'chto', 'chcut')); },
+  drop(e) {
+    const d = Chart.d; if (!d || e.pointerId !== d.id) return; if (d.up) Chart.show(e.clientX, e.clientY); if (!Chart.d) return; const l = Chart.obj(), a = Chart.id(d.c), to = d.up && d.to, b = to && d.link && Chart.id(to); if (d.up) Reorder.ended = performance.now(); Chart.stop(); if (!to) return;
+    const o = d.link ? Book.join(l, a, b) : Book.moveRank(l, a, to.t, to.x); if (o) Chart.put(o); else notice('That level already has four, which is as many as fit.');
+  },
+  stop() { const d = Chart.d; if (!d) return; clearTimeout(d.wait); Chart.d = null; if (d.line) d.line.remove(); if (d.box) d.box.remove(); $$('#pages [data-rank]').forEach(el => { el.style.transform = ''; }); $('#pages').classList.remove('joining', 'moving'); $$('#pages [data-rank]').forEach(el => el.classList.remove('held', 'lifted', 'chok', 'chto', 'chcut')); },
 };
 function wireChart() {
   const P = $('#pages'); P.addEventListener('pointerdown', Chart.down); addEventListener('pointermove', Chart.over); addEventListener('pointerup', Chart.drop); addEventListener('pointercancel', Chart.stop); addEventListener('blur', Chart.stop);
   P.addEventListener('touchmove', e => { if (Chart.d && Chart.d.up && e.cancelable) e.preventDefault(); }, {passive:false}); P.addEventListener('contextmenu', e => { if (Chart.d && Chart.d.touch) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  P.addEventListener('dragstart', e => { if (e.target.closest && Chart.d) e.preventDefault(); }); P.addEventListener('selectstart', e => { if (Chart.d && Chart.d.up) e.preventDefault(); });
+  P.addEventListener('focusin', e => { const c = e.target.closest('[data-rank]'); if (c) Chart.pick(c.dataset.rank); }); $('#panel').addEventListener('change', e => { if (e.target.id === 'chsel') Chart.pick(e.target.value); });
   addEventListener('keydown', e => { if (e.key === 'Escape') Chart.stop(); });
 }
-/* the same lines as buttons in the settings: for each entry, the ones above it */
+/* one entry at a time in the settings, the one last written in: every entry above it is a button */
+Chart.pick = k => { Chart.sel = k; const b = $('#chpanel'); if (b) b.outerHTML = chartPanel(Chart.obj()); };
 function chartPanel(l) {
-  if (l.rankCount < 2) return ''; const name = (t, i) => l.ranks[t].who[i].find(filled) || `Level ${t + 1}, no. ${i + 1}`;
-  return `<p class="hint">${Phone.on ? 'Hold an entry on the page, then move it onto another to swap them.' : 'On the page, drag the ring over or under an entry to another to join them or take the line away. Drag the grip at its left onto another to swap them.'}</p>` + l.ranks.slice(1, l.rankCount).map((r, k) => r.who.slice(0, r.n).map((_, j) =>
-    `<div class="f"><span>${esc(name(k + 1, j))}, joined to</span><div class="joins">${l.ranks[k].who.slice(0, l.ranks[k].n).map((_, i) => `<button type="button" data-link="${k + 1}.${j}.${i}" aria-pressed="${Book.linked(l, k + 1, j, i)}">${esc(name(k, i))}</button>`).join('')}</div></div>`).join('')).join('');
+  const E = l.ranks.slice(0, l.rankCount).flatMap((r, t) => Array.from({length:r.n}, (_, j) => [t, j])), name = ([t, i]) => l.ranks[t].who[i].find(filled) || `Level ${t + 1}, no. ${i + 1}`, low = E.filter(e => e[0]); if (!low.length) return '';
+  const now = low.find(e => e.join('.') === Chart.sel) || low[0];
+  return `<div id="chpanel"><p class="hint">${Phone.on ? 'Hold an entry on the page, then move it along its level or onto another.' : 'Drag an entry along its level or onto another. Drag the ring over or under it to any other entry to join them, or to take the line away.'}</p><label class="f"><span>Lines up from</span><select id="chsel">${low.map(e => `<option value="${e.join('.')}"${e === now ? ' selected' : ''}>${esc(name(e))}</option>`).join('')}</select></label><div class="joins">${E.filter(e => e[0] < now[0]).map(e => `<button type="button" data-link="${[...now, ...e].join('.')}" aria-pressed="${Book.joined(l, ...now, ...e)}">${esc(name(e))}</button>`).join('')}</div>${Object.keys(l.at || {}).length ? '<div class="row"><button type="button" data-evenly>Space every level evenly</button></div>' : ''}</div>`;
 }
 
 start().catch(e => { console.error(e); document.body.classList.add('on'); notice('The editor could not start: ' + e.message, [], 'stop'); });
