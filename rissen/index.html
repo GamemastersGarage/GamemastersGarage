@@ -43,7 +43,7 @@ fieldset{border:0;padding:0;margin:0 0 1.1rem}legend{font-weight:600;padding:0;m
 #list hr{border:0;border-top:1px solid var(--rule);margin:.6rem .5rem}#list button.new{color:var(--mid);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em}.names{list-style:none;margin:0 0 .6rem;padding:0;max-height:20rem;overflow:auto}.names li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid var(--rule)}.names button{border:0;color:var(--mid)}.empty{padding:4rem 1rem;text-align:center}[data-shift]{cursor:move;touch-action:none}
 .ed .sel,.ed .sel:hover,.ed .sel:focus{background:#d5e6ef;box-shadow:0 0 0 3px #d5e6ef;caret-color:transparent}.ed .sel:focus{outline:3px solid #8fb4c9;outline-offset:3px}.ed .cut.sel{-webkit-mask:none!important;mask:none!important}.picking [data-k]{cursor:cell}.picking [data-k]::selection{background:transparent}
 .grip{position:absolute;top:-4px;bottom:-4px;right:0;width:12px;cursor:col-resize;touch-action:none}.grip::after{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:2px solid #c9c9c4;opacity:0}.ed [data-tb]:hover .grip::after{opacity:1}
-#v-map{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;min-width:0}#maptools,#mapitem{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.5rem .9rem}#maptools{border-bottom:1px solid var(--rule)}#mapitem{min-height:3.2rem}#mapitem .hint{margin:0}#mapitem label{display:flex;align-items:center;gap:.4rem}#mapitem input:not([type=checkbox]){width:13rem}#mapitem select,#maptools select,#mapsky select{width:auto}#maptools button{display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem}#maptools i{width:.9rem;height:.9rem;border:1px solid rgba(0,0,0,.25)}#maptools [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#v-map{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;min-width:0}#maptools,#mapitem{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.5rem .9rem}#maptools{border-bottom:1px solid var(--rule)}#mapitem{min-height:3.2rem}#mapitem .hint{margin:0}#mapitem label{display:flex;align-items:center;gap:.4rem}#mapitem .seg{margin:0}#mapitem #mapunder{margin-left:.6rem}#v-map #mapitem .rise input[type=number]{width:5.2rem}#v-map #mapitem .rise input[type=range]{width:min(17rem,42vw);padding:0}#mapitem input:not([type=checkbox]){width:13rem}#mapitem select,#maptools select,#mapsky select{width:auto}#maptools button{display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem}#maptools{gap:.25rem}#maptools button{padding:.35rem .5rem}#maptools i{width:.9rem;height:.9rem;border:1px solid rgba(0,0,0,.25)}#maptools [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #mapbox{position:relative;min-height:0;min-width:0}#mapcanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px}#mapzoom{position:absolute;right:14px;bottom:14px;display:flex;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.16)}#mapzoom button{border-radius:0;margin-left:-1px;min-width:2.3rem}#mapsky{border-top:1px solid var(--rule);padding:.5rem 10px;overflow:hidden}#mapsky label{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem}#mapsky>div,#mapsky .pg{overflow:visible}
 #v-check{overflow:auto;padding:1.5rem clamp(1rem,4vw,3rem)}#checklist{max-width:68rem}#checklist h2:not(:first-child){margin-top:2.2rem}#checklist .what{margin:0 0 .7rem;max-width:44rem;color:var(--mid)}#checklist ul{list-style:none;padding:0;margin:0}#checklist li{display:grid;grid-template-columns:13rem 1fr;gap:1rem;padding:.45rem 0;border-bottom:1px solid var(--rule)}.link{border:0;padding:0;background:none;text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25em}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%}#checklist th,#checklist td{text-align:left;vertical-align:top;padding:.45rem .9rem .45rem 0;border-bottom:1px solid var(--rule)}#checklist th{font-weight:600}
 #notice{position:fixed;z-index:20;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--ink);padding:.8rem 1rem;max-width:min(40rem,94vw);box-shadow:0 6px 24px rgba(0,0,0,.14);display:flex;gap:1rem;align-items:center}#notice p{margin:0}#notice div{display:flex;gap:.4rem;flex-wrap:wrap}#notice.stop{border-color:var(--bad)}
@@ -72,7 +72,7 @@ input,select,textarea,input:not([type]),input[type=search]{font-size:16px}.seg b
 .ed [data-quest] [data-img]{cursor:grab}.held,.held *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}.sorting [data-quest]{transition:transform .14s}.sorting .lifted{transition:none;position:relative;z-index:3;cursor:grabbing;opacity:.8}.sorting *{cursor:grabbing!important}@media(prefers-reduced-motion:reduce){.sorting [data-quest]{transition:none}}
 dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:wrap;gap:.6rem;padding-bottom:.6rem}dialog header h2{flex:1;min-width:0}
 /* dark mode. The pages and the map are turned round only on the screen, colour by colour, so nothing in them or in an export changes; photographs and scans are turned back */
-.dark #pages .pg,.dark #mapsky .pg,.dark #mapcanvas{filter:invert(.89) hue-rotate(180deg)}.dark #pages .pg img{filter:invert(1) hue-rotate(180deg)}.dark #list [aria-current],.dark #list summary.here,.dark #panel .editing>summary{background:#383834!important}.dark #panel .editing>summary{box-shadow:-.9rem 0 0 #383834,.9rem 0 0 #383834}.dark dialog::backdrop{background:rgba(0,0,0,.6)}.dark dialog,.dark #notice{border-color:#77766f}
+.dark #pages .pg,.dark #mapsky .pg,.dark #mapcanvas:not(.high){filter:invert(.89) hue-rotate(180deg)}.dark #pages .pg img{filter:invert(1) hue-rotate(180deg)}.dark #list [aria-current],.dark #list summary.here,.dark #panel .editing>summary{background:#383834!important}.dark #panel .editing>summary{box-shadow:-.9rem 0 0 #383834,.9rem 0 0 #383834}.dark dialog::backdrop{background:rgba(0,0,0,.6)}.dark dialog,.dark #notice{border-color:#77766f}
 #side [data-dark]{display:none;margin:0 .7rem .7rem}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){#bar [data-dark]{display:none}#side [data-dark]{display:block;min-height:44px}}
 /* Alex's own reminder while writing a place's description: in the empty margin beside the frame, not in the page, so it takes no room and is in no export */
@@ -747,7 +747,7 @@ const BLOCKS = (() => {
 /* ---------- the working map: terrain painted on small hexes, rivers and roads, landmarks (V15, Alex 22 Dec 2026) ----------
    A guide for Alex's own map art, never printed. The skylines are read from it.
    BOOK.map = {terrain:[one string per row, one letter per hex], lines:[{id, name, kind, pts:[[column, row]]}],
-   spots:[{id, name, kind, x, y, reach}]}. Positions, place.xy and reach are pixels of Alex's hex map, 2000 across. */
+   spots:[{id, name, kind, x, y, reach}], heights:[one string per row, metres above the sea with a space between]}. Positions, place.xy and reach are pixels of Alex's hex map, 2000 across. */
 const Land = (() => {
   const W = 46, V = W * Math.sqrt(3) / 2, COLS = 44, ROWS = 42, WIDE = W * (COLS + .5), TALL = V * ROWS + 14;
   /* the letter in the data: name, colour on the working map */
@@ -773,12 +773,40 @@ const Land = (() => {
   /* hexes to a smooth line: corners are cut twice, the ends stay */
   const curve = pts => { let P = pts.map(p => centre(...p)); for (let k = 0; k < 2 && P.length > 2; k++) P = [P[0], ...P.slice(1).flatMap((b, i) => { const a = P[i]; return [[a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]]; }), P[P.length - 1]]; return P; };
   const smooth = new Map(), course = l => { const k = JSON.stringify(l.pts); if (!smooth.has(k)) { if (smooth.size > 200) smooth.clear(); smooth.set(k, curve(l.pts)); } return smooth.get(k); };
-  return {W, V, COLS, ROWS, WIDE, TALL, TERRAIN, REACH, blank, has, map, centre, hex, at, joined, course};
+  /* ---------- heights in metres above the sea, one for each hex (V74, Alex 31 Dec 2026) ----------
+     Minus is below it, for chasms and quarries. The sea itself is always 0. A map with no heights is drawn and seen as it was before V74 */
+  const LOW = -500, HIGH = 2000, EYE = 2, read = new WeakMap(), limit = v => Math.max(LOW, Math.min(HIGH, Math.round(+v || 0)));
+  const tall = () => Array.isArray(map().heights);
+  const heights = () => { const H = map().heights; if (!Array.isArray(H)) return Array.from({length:ROWS}, () => Array(COLS).fill(0)); if (!read.has(H)) read.set(H, Array.from({length:ROWS}, (_, r) => { const v = String(H[r] || '').split(' '); return Array.from({length:COLS}, (_, c) => limit(v[c])); })); return read.get(H); };
+  const keep = rows => rows.map(r => r.join(' ')), level = (c, r, H = heights()) => (map().terrain[r] || '')[c] === 's' ? 0 : H[r][c];
+  /* the ground between the middles of the hexes slopes evenly from one to the next. Beyond the edge it carries on level */
+  function ground(x, y, H, T) {
+    const v = Math.max(0, Math.min(ROWS - 1, y / V - .5)), r = Math.min(ROWS - 2, Math.floor(v)), f = v - r;
+    const row = r => { const u = Math.max(0, Math.min(COLS - 1, x / W - .5 - (r & 1) / 2)), c = Math.min(COLS - 2, Math.floor(u)), g = u - c, t = T[r] || ''; return (t[c] === 's' ? 0 : H[r][c]) * (1 - g) + (t[c + 1] === 's' ? 0 : H[r][c + 1]) * g; };
+    return row(r) * (1 - f) + row(r + 1) * f;
+  }
+  const height = (x, y) => level(...hex(x, y));
+  /* where a landmark stands. In a pit it stands on the rim, or nobody would ever see it */
+  function foot(x, y) { const [c, r] = hex(x, y), h = level(c, r); if (h >= 0) return h; const N = []; for (let b = Math.max(0, r - 1); b <= Math.min(ROWS - 1, r + 1); b++) for (let a = Math.max(0, c - 1); a <= Math.min(COLS - 1, c + 1); a++) if (Math.hypot(...centre(a, b).map((v, i) => v - centre(c, r)[i])) < W * 1.1) { const k = level(a, b); if (k >= 0) N.push(k); } N.sort((a, b) => a - b); return N.length ? N[N.length >> 1] : h; }
+  /* is there a clear line from someone standing at xy to a thing this many metres tall, over all the ground between them? */
+  function clear([x, y], X, Y, up) {
+    if (!tall()) return true; const H = heights(), T = map().terrain, d = Math.hypot(X - x, Y - y), eye = height(x, y) + EYE, slope = (foot(X, Y) + up - eye) / d;
+    for (let q = W; q < d - W * .8; q += W / 3) if ((ground(x + (X - x) * q / d, y + (Y - y) * q / d, H, T) - eye) / q > slope) return false;
+    return true;
+  }
+  /* the highest ground in one direction between two distances: how steeply one looks up to it (metres in each pixel of the map) and its terrain */
+  function crest(x, y, eye, deg, from, to, H, T) { const a = deg * Math.PI / 180, s = Math.sin(a), c = Math.cos(a); let best = -1e9, at = from; for (let q = from; q < to; q += Math.max(W / 2, q / 28)) { const k = (ground(x + q * s, y - q * c, H, T) - eye) / q; if (k > best) { best = k; at = q; } } return [best, at]; }
+  /* a hex keeps its hue and gets lighter with height: 20% light at the lowest on the map, 80% at the highest. Low ground, where most of the map
+     lies, gets more of the range than the peaks do */
+  const hsl = Object.fromEntries(Object.entries(TERRAIN).map(([k, [, x]]) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255), a = Math.max(r, g, b), z = Math.min(r, g, b), d = a - z, h = !d ? 0 : a === r ? (g - b) / d + 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4; return [k, [h * 60 % 360, d / (1 - Math.abs(a + z - 1))]]; }));
+  const bend = h => Math.sign(h) * Math.sqrt(Math.abs(h));
+  function shades(H = heights()) { let lo = 0, hi = 0; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const h = level(c, r, H); if (h < lo) lo = h; if (h > hi) hi = h; } lo = bend(Math.min(lo, -50)); hi = bend(Math.max(hi, 200)); return (k, h) => { const [q, s] = hsl[k] || hsl.p; return `hsl(${q.toFixed(0)} ${(s * 100).toFixed(0)}% ${(20 + 60 * (bend(h) - lo) / (hi - lo)).toFixed(1)}%)`; }; }
+  return {W, V, COLS, ROWS, WIDE, TALL, TERRAIN, REACH, LOW, HIGH, EYE, blank, has, map, centre, hex, at, joined, course, tall, limit, heights, keep, level, height, foot, clear, crest, shades};
 })();
 
 /* ---------- the Map tab ---------- */
 const MapTab = {
-  tool:'move', size:0, fill:false, ground:'p', sel:null, view:null, from:'',
+  tool:'move', size:0, fill:false, rise:'set', by:{set:100, add:20, sub:20}, ground:'p', sel:null, view:null, from:'',
   set(list) { if (!Land.has()) BOOK.map = Land.blank(); App.edit(list); MapTab.show(); },
   /* every place on the map; the ones too close together at this zoom become one group */
   pins() {
@@ -788,15 +816,24 @@ const MapTab = {
   },
   fit(x0 = 0, y0 = 0, x1 = Land.WIDE, y1 = Land.TALL) { const c = $('#mapcanvas'), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; const k = Math.min(8, Math.min(w / (x1 - x0), h / (y1 - y0))); MapTab.view = {k, x:w / 2 - (x0 + x1) / 2 * k, y:h / 2 - (y0 + y1) / 2 * k}; },
   zoom(f, cx, cy) { const v = MapTab.view, c = $('#mapcanvas'); if (!v) return; cx = cx ?? c.clientWidth / 2; cy = cy ?? c.clientHeight / 2; const k = Math.max(.12, Math.min(8, v.k * f)); MapTab.view = {k, x:cx - (cx - v.x) * k / v.k, y:cy - (cy - v.y) * k / v.k}; MapTab.paint(); },
-  item() { const s = MapTab.sel, M = Land.map(); return s && (s.t === 'place' ? App.ix.byId[s.id] : M[s.t].find(x => x.id === s.id)) || null; },
+  /* what can be painted: a terrain, or a height */
+  paints:t => !!Land.TERRAIN[t] || t === 'height',
+  item() { const s = MapTab.sel, M = Land.map(); if (s && s.t === 'hex') return s; return s && (s.t === 'place' ? App.ix.byId[s.id] : M[s.t].find(x => x.id === s.id)) || null; },
+
+  /* the hex a chosen thing stands on, and a slider for its height */
+  under() { const s = MapTab.sel, x = MapTab.item(); return !x ? null : s.t === 'hex' ? s.at : s.t === 'place' ? Land.hex(...x.obj.xy) : s.t === 'spots' ? Land.hex(x.x, x.y) : null; },
+  slide:(id, v, lo, hi, name) => `<label class="rise">${name}<input type="range" id="${id}" min="${lo}" max="${hi}" step="5" value="${v}"></label><label class="rise"><input type="number" id="${id}n" aria-label="${name} in metres" min="${lo}" max="${hi}" step="1" value="${v}">m</label>`,
+  slider() { const h = MapTab.under(); if (!h) return ''; return Land.map().terrain[h[1]][h[0]] === 's' ? '<span class="hint">Sea, always 0 m</span>' : MapTab.slide('hexh', Land.level(...h), Land.LOW, Land.HIGH, 'Height'); },
+  raise(rows, c, r, mode = MapTab.rise) { if (Land.map().terrain[r][c] === 's') return; const v = MapTab.by[mode], h = rows[r][c]; rows[r][c] = Land.limit(mode === 'set' ? v : mode === 'add' ? h + v : h - v); },
 
   show() {
     const M = Land.map(), T = Object.entries(Land.TERRAIN), b = (t, name, sw = '') => `<button type="button" data-tool="${t}" aria-pressed="${MapTab.tool === t}">${sw}${name}</button>`;
-    $('#maptools').innerHTML = b('move', 'Move') + T.map(([c, [n, col]]) => b(c, n, `<i style="background:${col}"></i>`)).join('') + `<button type="button" data-fill aria-pressed="${MapTab.fill && !!Land.TERRAIN[MapTab.tool]}" title="Fill every joined hex of the same ground">Fill</button><label><span class="vh">Brush size</span><select id="brush"${MapTab.fill ? ' disabled' : ''}>${['1 hex', '3 across', '5 across'].map((n, i) => `<option value="${i}"${i === MapTab.size ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` + b('river', 'River') + b('road', 'Road') + b('spot', 'Landmark') + '<span class="gap"></span><button type="button" data-mapsave>Save picture</button>';
+    $('#maptools').innerHTML = b('move', 'Move') + T.map(([c, [n, col]]) => b(c, n, `<i style="background:${col}"></i>`)).join('') + b('height', 'Height') + `<button type="button" data-fill aria-pressed="${MapTab.fill && MapTab.paints(MapTab.tool)}" title="Fill every joined hex of the same ground">Fill</button><label><span class="vh">Brush size</span><select id="brush"${MapTab.fill ? ' disabled' : ''}>${['1 hex', '3 across', '5 across'].map((n, i) => `<option value="${i}"${i === MapTab.size ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` + b('river', 'River') + b('road', 'Road') + b('spot', 'Landmark') + '<span class="gap"></span><button type="button" data-mapsave>Save picture</button>';
     const x = MapTab.item(), s = MapTab.sel, opt = (L, v) => L.map(([n, k]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
-    const tip = {move:'Drag a place or a landmark to move it. Drag the ground to look around, and scroll or pinch to zoom. Click a group to open it.', river:'Drag across the hexes to draw a river. Start from the end of the chosen one to carry it on.', road:'Drag across the hexes to draw a road. Start from the end of the chosen one to carry it on.', spot:'Click where the landmark stands.'}[MapTab.tool] || (MapTab.fill ? 'Click to fill every joined hex of the same ground.' : 'Drag to paint.');
-    $('#mapitem').innerHTML = !x ? `<p class="hint">${tip}</p>` : s.t === 'place' ? `<b>${esc(x.obj.name)}</b><button type="button" data-mapopen>Open its pages</button>` :
-      `<label><span class="vh">Name</span><input id="mapname" value="${esc(x.name)}" placeholder="Name"></label>` + (s.t === 'spots' ? `<label><span class="vh">Shape</span><select id="mapkind">${opt(Skyline.kinds(), x.kind)}</select></label><label>Seen from <select id="mapreach">${opt(Land.REACH, x.reach)}</select></label>` : '') + '<button type="button" data-mapgone>Remove</button>';
+    const tip = {move:'Drag a place or a landmark to move it. Drag the ground to look around, and scroll or pinch to zoom. Click a group to open it, or a hex to set its height.', river:'Drag across the hexes to draw a river. Start from the end of the chosen one to carry it on.', road:'Drag across the hexes to draw a road. Start from the end of the chosen one to carry it on.', spot:'Click where the landmark stands.'}[MapTab.tool] || (MapTab.fill ? 'Click to fill every joined hex of the same ground.' : 'Drag to paint.');
+    const [lo, hi] = MapTab.rise === 'set' ? [Land.LOW, Land.HIGH] : [0, 500], verb = {set:'Absolute', add:'Add', sub:'Subtract'};
+    $('#mapitem').innerHTML = MapTab.tool === 'height' ? `<div class="seg" role="group" aria-label="What the brush does">${Object.entries(verb).map(([k, n]) => `<button type="button" data-rise="${k}" aria-pressed="${k === MapTab.rise}">${n}</button>`).join('')}</div>` + MapTab.slide('rise', MapTab.by[MapTab.rise], lo, hi, {set:'Height', add:'Raise by', sub:'Lower by'}[MapTab.rise]) + '<span id="mapunder" class="hint"></span>' : s && s.t === 'hex' && x ? `<b>${Land.TERRAIN[Land.map().terrain[s.at[1]][s.at[0]]][0]}</b>` + MapTab.slider() : !x ? `<p class="hint">${tip}</p>` : s.t === 'place' ? `<b>${esc(x.obj.name)}</b><button type="button" data-mapopen>Open its pages</button>` + MapTab.slider() :
+      `<label><span class="vh">Name</span><input id="mapname" value="${esc(x.name)}" placeholder="Name"></label>` + (s.t === 'spots' ? `<label><span class="vh">Shape</span><select id="mapkind">${opt(Skyline.kinds(), x.kind)}</select></label><label>Seen from <select id="mapreach">${opt(Land.REACH, x.reach)}</select></label>` + MapTab.slider() : '') + '<button type="button" data-mapgone>Remove</button>';
     MapTab.look(); MapTab.paint();
   },
   /* the skyline of one place, so painting shows what it does */
@@ -807,14 +844,17 @@ const MapTab = {
   },
   paint(o = {}) {
     const c = o.canvas || $('#mapcanvas'), g = c.getContext('2d'), dpr = o.dpr || devicePixelRatio || 1, w = o.w || c.clientWidth, h = o.h || c.clientHeight; if (!w || !h) return;
-    if (!MapTab.view) MapTab.fit(); const v = o.view || MapTab.view, M = Land.map(), rows = MapTab.wet || M.terrain, P = (x, y) => [x * v.k + v.x, y * v.k + v.y];
-    if (!o.canvas) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = o.canvas ? '#fff' : '#e4e4e0'; g.fillRect(0, 0, w, h);
-    const R = Land.W / Math.sqrt(3) * v.k, edge = v.k > .3;
+    if (!MapTab.view) MapTab.fit(); const v = o.view || MapTab.view, M = Land.map(), rows = MapTab.wet || M.terrain, H = MapTab.wetH || Land.heights(), high = Land.tall() || !!MapTab.wetH, shade = high && Land.shades(H), dark = high && !o.canvas && document.documentElement.classList.contains('dark'), P = (x, y) => [x * v.k + v.x, y * v.k + v.y];
+    if (!o.canvas) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } g.setTransform(dpr, 0, 0, dpr, 0, 0); if (!o.canvas) c.classList.toggle('high', high); g.fillStyle = o.canvas ? '#fff' : dark ? '#2b2b28' : '#e4e4e0'; g.fillRect(0, 0, w, h);
+    const R = Land.W / Math.sqrt(3) * v.k, edge = v.k > .3, S0 = MapTab.sel && !o.canvas && MapTab.sel.t === 'hex' ? MapTab.sel.at : null, say0 = !o.canvas && R > 15 && (MapTab.tool === 'height' || S0), top = [];
     for (let r = 0; r < Land.ROWS; r++) for (let q = 0; q < Land.COLS; q++) {
       const [x, y] = P(...Land.centre(q, r)); if (x < -R || y < -R || x > w + R || y > h + R) continue;
       g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(x + R * Math.cos(a), y + R * Math.sin(a)); } g.closePath();
-      g.fillStyle = (Land.TERRAIN[rows[r][q]] || Land.TERRAIN.p)[1]; g.fill(); g.strokeStyle = edge ? 'rgba(255,255,255,.55)' : g.fillStyle; g.lineWidth = 1; g.stroke();
+      const m = rows[r][q] === 's' ? 0 : H[r][q]; g.fillStyle = shade ? shade(rows[r][q], m) : (Land.TERRAIN[rows[r][q]] || Land.TERRAIN.p)[1]; g.fill(); g.strokeStyle = edge ? `rgba(255,255,255,${shade ? .22 : .55})` : g.fillStyle; g.lineWidth = 1; g.stroke();
+      if (say0 && rows[r][q] !== 's') top.push([x, y, m]);
     }
+    if (say0) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = `400 ${Math.min(13, R * .6).toFixed(1)}px 'RB Montserrat',sans-serif`; for (const [x, y, h] of top) { const t = String(h).replace('-', '\u2212'); g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeText(t, x, y); g.fillStyle = '#1d1d1b'; g.fillText(t, x, y); } }
+    if (S0) { const [x, y] = P(...Land.centre(...S0)); g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(x + R * Math.cos(a), y + R * Math.sin(a)); } g.closePath(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#c8452c'; g.stroke(); }
     const one = (l, on) => { const C = Land.course(l).map(p => P(...p)); if (C.length < 2) return; g.lineJoin = g.lineCap = 'round'; const go = (s, wd) => { g.beginPath(); C.forEach(p => g.lineTo(...p)); g.strokeStyle = s; g.lineWidth = wd; g.stroke(); }, z = Math.max(2, Math.min(9, 9 * v.k)); if (on) go('#1d1d1b', z + 6); go(l.kind === 'river' ? '#4f8fae' : '#fff', z + (l.kind === 'road' ? 1 : 0)); if (l.kind === 'road') go('#7d6a55', Math.max(1.2, z - 2)); };
     const S = MapTab.sel; for (const l of M.lines) one(l, S && S.t === 'lines' && S.id === l.id && !o.canvas); if (MapTab.wetline) one(MapTab.wetline, true);
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -840,22 +880,26 @@ function wireMap() {
   const spot = e => { const r = C.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, land = (x, y) => { const v = MapTab.view; return [(x - v.x) / v.k, (y - v.y) / v.k]; }, on = ([x, y]) => x >= 0 && y >= 0 && x <= Land.WIDE && y <= Land.TALL;
   const newId = (L, stem) => { let id; do id = `${stem}-${Book.tail()}`; while (L.some(x => x.id === id)); return id; };
   /* paint every hex between the last point and this one, so a quick stroke leaves no gaps */
-  const dab = (a, b) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 20)); for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; if (!on(p)) continue; const [q, r] = Land.hex(...p), [cx, cy] = Land.centre(q, r), far = MapTab.size * Land.W + 2; for (let R = Math.max(0, r - 2); R <= Math.min(Land.ROWS - 1, r + 2); R++) for (let c = Math.max(0, q - 3); c <= Math.min(Land.COLS - 1, q + 3); c++) { const [x, y] = Land.centre(c, R); if (Math.hypot(x - cx, y - cy) <= far) MapTab.wet[R] = MapTab.wet[R].slice(0, c) + MapTab.tool + MapTab.wet[R].slice(c + 1); } } };
+  const dab = (a, b, put = (c, R) => { MapTab.wet[R] = MapTab.wet[R].slice(0, c) + MapTab.tool + MapTab.wet[R].slice(c + 1); }) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 20)); for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; if (!on(p)) continue; const [q, r] = Land.hex(...p), [cx, cy] = Land.centre(q, r), far = MapTab.size * Land.W + 2; for (let R = Math.max(0, r - 2); R <= Math.min(Land.ROWS - 1, r + 2); R++) for (let c = Math.max(0, q - 3); c <= Math.min(Land.COLS - 1, q + 3); c++) { const [x, y] = Land.centre(c, R); if (Math.hypot(x - cx, y - cy) <= far) put(c, R); } } };
+  /* one stroke of the height brush changes each hex it touches once, however often it goes over it */
+  const lift = (c, r) => { const k = r * Land.COLS + c; if (!act.done.has(k)) { act.done.add(k); MapTab.raise(MapTab.wetH, c, r); } };
   const trace = (a, b) => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 15)), T = MapTab.wetline.pts; for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; if (!on(p)) continue; const h = Land.hex(...p), z = T[T.length - 1]; if (z && z[0] === h[0] && z[1] === h[1]) continue; const y = T[T.length - 2]; if (y && y[0] === h[0] && y[1] === h[1]) T.pop(); else T.push(h); } };
-  const stop = () => { act = null; MapTab.wet = MapTab.wetline = null; };
+  const stop = () => { act = null; MapTab.wet = MapTab.wetH = MapTab.wetline = null; };
   C.addEventListener('pointerdown', e => {
     if (e.button > 1) return; const [x, y] = spot(e); C.setPointerCapture(e.pointerId); down.set(e.pointerId, [x, y]); C.focus({preventScroll:true});
     if (down.size === 2) { stop(); const [a, b] = [...down.values()]; pinch = {d:Math.hypot(a[0] - b[0], a[1] - b[1]), x:(a[0] + b[0]) / 2, y:(a[1] + b[1]) / 2}; MapTab.paint(); return; } if (down.size > 1) return;
     const T = MapTab.tool, p = land(x, y), M = Land.map(); act = {x, y, p, T:e.button === 1 ? 'pan' : T, v:MapTab.view};
     if (Land.TERRAIN[T] && act.T !== 'pan') { MapTab.wet = [...M.terrain]; if (!MapTab.fill) dab(p, p); else if (on(p)) { const all = Land.joined(M.terrain, ...Land.hex(...p)); MapTab.wet = M.terrain.map((s, r) => [...s].map((k, c) => all.has(r * Land.COLS + c) ? T : k).join('')); } MapTab.paint(); }
+    else if (T === 'height' && act.T !== 'pan') { act.done = new Set(); MapTab.wetH = Land.heights().map(r => [...r]); if (!MapTab.fill) dab(p, p, lift); else if (on(p)) for (const k of Land.joined(M.terrain, ...Land.hex(...p))) lift(k % Land.COLS, Math.floor(k / Land.COLS)); MapTab.paint(); }
     else if (T === 'river' || T === 'road') { const l = MapTab.sel && MapTab.sel.t === 'lines' && MapTab.item(), h = Land.hex(...p), near = q => Math.hypot(...Land.centre(...q).map((v, i) => v - Land.centre(...h)[i])) < Land.W * 1.6; let pts = []; act.add = null; if (l && l.kind === T) { if (near(l.pts[l.pts.length - 1])) { act.add = l.id; pts = [...l.pts]; } else if (near(l.pts[0])) { act.add = l.id; pts = [...l.pts].reverse(); } } MapTab.wetline = {kind:T, pts}; trace(p, p); MapTab.paint(); }
     else if (T === 'move' && act.T !== 'pan') act.hit = MapTab.hit(x, y);
   });
   C.addEventListener('pointermove', e => {
+    const U = $('#mapunder'); if (U) { const p = land(...spot(e)); if (on(p)) { const [c, r] = Land.hex(...p); U.textContent = `Under the pointer: ${Land.level(c, r, MapTab.wetH || undefined)} m`; } }
     if (!down.has(e.pointerId)) return; const [x, y] = spot(e); down.set(e.pointerId, [x, y]);
     if (pinch && down.size >= 2) { const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; MapTab.view.x += cx - pinch.x; MapTab.view.y += cy - pinch.y; MapTab.zoom(d / (pinch.d || 1), cx, cy); pinch = {d, x:cx, y:cy}; return; }
     if (!act) return; const p = land(x, y); if (Math.hypot(x - act.x, y - act.y) > 4) act.moved = true;
-    if (MapTab.wet && MapTab.fill) return; if (MapTab.wet) { dab(act.p, p); act.p = p; MapTab.paint(); return; } if (MapTab.wetline) { trace(act.p, p); act.p = p; MapTab.paint(); return; } if (!act.moved) return;
+    if ((MapTab.wet || MapTab.wetH) && MapTab.fill) return; if (MapTab.wetH) { dab(act.p, p, lift); act.p = p; MapTab.paint(); return; } if (MapTab.wet) { dab(act.p, p); act.p = p; MapTab.paint(); return; } if (MapTab.wetline) { trace(act.p, p); act.p = p; MapTab.paint(); return; } if (!act.moved) return;
     const h = act.hit; if (h && h.t !== 'lines') {
       /* the move is shown on the book itself and handed back before it is saved as one step */
       if (!act.list) { act.list = h.t === 'spots' ? [Land.map().spots.find(s => s.id === h.id)] : h.pin.of.map(e => e.obj); act.was = act.list.map(o => o.xy ? [...o.xy] : [o.x, o.y]); }
@@ -864,29 +908,37 @@ function wireMap() {
   });
   const up = e => {
     if (!down.delete(e.pointerId)) return; if (pinch) { if (!down.size) pinch = null; return; } const a = act; if (!a) return;
-    const wet = MapTab.wet, line = MapTab.wetline, M = Land.map(); stop(); if (e.type === 'pointercancel') { MapTab.paint(); return; }
-    if (wet) return MapTab.set([['map.terrain', wet]]);
+    const wet = MapTab.wet, wetH = MapTab.wetH, line = MapTab.wetline, M = Land.map(); stop(); if (e.type === 'pointercancel') { MapTab.paint(); return; }
+    if (wet) return MapTab.set([['map.terrain', wet]]); if (wetH) return MapTab.set([['map.heights', Land.keep(wetH)]]);
     if (line) { if (line.pts.length < 2) { MapTab.paint(); return; } const id = a.add || newId(M.lines, line.kind); MapTab.sel = {t:'lines', id}; MapTab.set([['map.lines', a.add ? M.lines.map(l => l.id === id ? {...l, pts:line.pts} : l) : [...M.lines, {id, name:'', kind:line.kind, pts:line.pts}]]]); if (!a.add) $('#mapname').focus(); return; }
     if (a.now) { const list = a.hit.t === 'spots' ? [['map.spots', M.spots.map(s => s.id === a.hit.id ? {...s, x:a.now[0][0], y:a.now[0][1]} : s)]] : a.hit.pin.of.map((e, i) => [App.path(e.id) + '.xy', a.now[i]]); MapTab.sel = a.hit.t === 'spots' || a.hit.pin.of.length === 1 ? {t:a.hit.t, id:a.hit.id} : null; if (a.hit.t === 'place') MapTab.from = a.hit.id; MapTab.set(list); return; }
     if (a.moved || a.T === 'pan') return;
     if (a.T === 'spot') { if (!on(a.p)) return; const id = newId(M.spots, 'landmark'); MapTab.sel = {t:'spots', id}; MapTab.tool = 'move'; MapTab.set([['map.spots', [...M.spots, {id, name:'', kind:'stone', x:Math.round(a.p[0]), y:Math.round(a.p[1]), reach:650}]]]); $('#mapname').focus(); return; }
     const h = a.hit; if (h && h.pin && h.pin.of.length > 1) { const X = h.pin.of.map(e => e.obj.xy[0]), Y = h.pin.of.map(e => e.obj.xy[1]), m = Math.max(12, (Math.max(...X) - Math.min(...X)) * .3); MapTab.fit(Math.min(...X) - m, Math.min(...Y) - m, Math.max(...X) + m, Math.max(...Y) + m); MapTab.sel = null; MapTab.show(); return; }
-    MapTab.sel = h ? {t:h.t, id:h.id} : null; if (h && h.t === 'place') MapTab.from = h.id; MapTab.show();
+    MapTab.sel = h ? {t:h.t, id:h.id} : on(a.p) ? {t:'hex', at:Land.hex(...a.p)} : null; if (h && h.t === 'place') MapTab.from = h.id; MapTab.show();
   };
   C.addEventListener('pointerup', up); C.addEventListener('pointercancel', up);
   C.addEventListener('wheel', e => { e.preventDefault(); const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); MapTab.zoom(Math.exp(-Math.max(-80, Math.min(80, d)) * (e.ctrlKey ? .01 : .003)), ...spot(e)); }, {passive:false});
   /* the arrows move what is chosen, a quarter of a hex at a time */
-  C.addEventListener('keydown', e => { const a = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key], x = MapTab.item(), s = MapTab.sel; if (e.key === 'Escape') { MapTab.sel = null; MapTab.show(); return; } if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); const by = a.map(v => Math.round(v * Land.W / 4)); if (!x) { MapTab.view.x -= a[0] * 60; MapTab.view.y -= a[1] * 60; MapTab.paint(); } else if (s.t === 'spots') MapTab.set([['map.spots', Land.map().spots.map(q => q === x ? {...q, x:q.x + by[0], y:q.y + by[1]} : q)]]); else if (s.t === 'place') MapTab.set([[App.path(s.id) + '.xy', x.obj.xy.map((v, i) => v + by[i])]]); });
+  C.addEventListener('keydown', e => { const a = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key], x = MapTab.item(), s = MapTab.sel; if (e.key === 'Escape') { MapTab.sel = null; MapTab.show(); return; } if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); const by = a.map(v => Math.round(v * Land.W / 4)); if (!x) { MapTab.view.x -= a[0] * 60; MapTab.view.y -= a[1] * 60; MapTab.paint(); } else if (s.t === 'hex') { s.at = [Math.max(0, Math.min(Land.COLS - 1, s.at[0] + a[0])), Math.max(0, Math.min(Land.ROWS - 1, s.at[1] + a[1]))]; MapTab.show(); } else if (s.t === 'spots') MapTab.set([['map.spots', Land.map().spots.map(q => q === x ? {...q, x:q.x + by[0], y:q.y + by[1]} : q)]]); else if (s.t === 'place') MapTab.set([[App.path(s.id) + '.xy', x.obj.xy.map((v, i) => v + by[i])]]); });
   const B = $('#v-map');
   B.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if ('fill' in b.dataset) { const on = MapTab.fill && !!Land.TERRAIN[MapTab.tool]; MapTab.fill = !on; if (!Land.TERRAIN[MapTab.tool]) MapTab.tool = MapTab.ground; MapTab.sel = null; MapTab.show(); $('#maptools [data-fill]').focus(); }
+    if ('fill' in b.dataset) { const on = MapTab.fill && MapTab.paints(MapTab.tool); MapTab.fill = !on; if (!MapTab.paints(MapTab.tool)) MapTab.tool = MapTab.ground; MapTab.sel = null; MapTab.show(); $('#maptools [data-fill]').focus(); }
     if (b.dataset.tool) { MapTab.tool = b.dataset.tool; if (Land.TERRAIN[MapTab.tool]) MapTab.ground = MapTab.tool; if (!['move', 'river', 'road'].includes(MapTab.tool)) MapTab.sel = null; MapTab.show(); $(`#maptools [data-tool="${MapTab.tool}"]`).focus(); }
+    if (b.dataset.rise) { MapTab.rise = b.dataset.rise; MapTab.show(); $(`#mapitem [data-rise="${MapTab.rise}"]`).focus(); }
     if ('mapsave' in b.dataset) MapTab.picture(); if ('mapopen' in b.dataset) App.go(MapTab.sel.id);
     if ('mapgone' in b.dataset) { const {t, id} = MapTab.sel, x = MapTab.item(); MapTab.sel = null; MapTab.set([['map.' + t, Land.map()[t].filter(q => q.id !== id)]]); notice(`${x.name || 'It'} is gone from the map.`, [['Undo', () => App.step('undo', 'redo', 1)]]); }
     if (b.dataset.mapzoom) { const z = +b.dataset.mapzoom; if (z) MapTab.zoom(z); else { MapTab.fit(); MapTab.paint(); } }
   });
+  /* the sliders: the hex follows while one is dragged, and letting go is the one change that is kept */
+  const one = v => { const h = MapTab.under(), H = Land.heights().map(r => [...r]); H[h[1]][h[0]] = Land.limit(v); return H; };
+  B.addEventListener('input', e => {
+    const t = e.target, m = /^(hexh|rise)(n?)$/.exec(t.id); if (!m) return; const o = $('#' + m[1] + (m[2] ? '' : 'n')); if (t.value !== '') o.value = t.value;
+    if (m[1] === 'hexh' && t.value !== '') { MapTab.wetH = one(t.value); MapTab.paint(); MapTab.wetH = null; }
+  });
   B.addEventListener('change', e => {
+    const q = /^(hexh|rise)n?$/.exec(e.target.id); if (q) { const t = e.target, id = t.id; if (q[1] === 'rise') { MapTab.by[MapTab.rise] = Math.max(+t.min, Math.min(+t.max, Math.round(+t.value || 0))); MapTab.show(); } else MapTab.set([['map.heights', Land.keep(one(t.value))]]); const n = $('#' + id); if (n) n.focus(); return; }
     const t = e.target, s = MapTab.sel; if (t.id === 'brush') { MapTab.size = +t.value; return; } if (t.id === 'mapfrom') { MapTab.from = t.value; MapTab.look(); return; }
     const k = {mapname:'name', mapkind:'kind', mapreach:'reach'}[t.id]; if (!k || !s) return; const v = k === 'reach' ? +t.value : t.value.trim();
     MapTab.set([['map.' + s.t, Land.map()[s.t].map(q => q.id === s.id ? {...q, [k]:v} : q)]]); const n = $('#' + t.id); if (n) n.focus();
@@ -1127,11 +1179,18 @@ const Skyline = (() => {
     s:(u, s) => (1.35 * s + .1) * (1 - 2 * Math.abs(Math.sin(u / 7.2 * Math.PI))) + .8 * s,
   };
   const ripple = (u, s) => .9 * s + (1.776 * s - .776) * Math.sin(u / 6 * 2 * Math.PI), stand = k => k === 'river' ? ripple : SHAPE[k];
+  /* how far each landmark reaches above the ground it stands on, in metres. The mountain is the ground */
+  const UP = {peak:10, city:40, temple:30, mill:25, isles:30, lighthouse:35, stone:10};
   /* every landmark a place could show: those on the map, then the ones added here. The ground and each river and road can be switched off too */
+  /* near enough, and with no higher ground between. Someone standing 400 m above a landmark sees it from twice as far */
+  function sight(l, s, d) {
+    if (!l.xy || d < 45) return {off:true}; const over = Land.tall() ? Math.max(0, Land.height(...l.xy) - Land.foot(s.x, s.y)) : 0;
+    return {off:d > s.reach * (1 + over / 400), hidden:!Land.clear(l.xy, s.x, s.y, UP[s.kind] || 20)};
+  }
   function list(l) {
     const set = Object.fromEntries((l.marks || []).map(m => [m.id, m])), out = [], M = Land.map();
-    const one = (id, own, auto, o) => { const m = set[id] || {}, at = m.at ?? auto; out.push({id, name:o.extra ? m.name || '' : own, own, at, auto, off:m.off ?? !!o.off, km:o.d || 0, kind:KIND[o.kind] || SkyArt.have(o.kind) ? o.kind : 'stone', extra:!!o.extra}); };
-    for (const s of M.spots) { const dx = l.xy ? s.x - l.xy[0] : 0, dy = l.xy ? s.y - l.xy[1] : 0, d = Math.hypot(dx, dy); one(s.id, s.name || '', turn(Math.atan2(dx, -dy) * 180 / Math.PI), {d, kind:s.kind, off:!l.xy || d > s.reach || d < 45}); }
+    const one = (id, own, auto, o) => { const m = set[id] || {}, at = m.at ?? auto; out.push({id, name:o.extra ? m.name || '' : own, own, at, auto, off:m.off ?? !!(o.off || o.hidden), hidden:!!o.hidden && !o.off, km:o.d || 0, kind:KIND[o.kind] || SkyArt.have(o.kind) ? o.kind : 'stone', extra:!!o.extra}); };
+    for (const s of M.spots) { const dx = l.xy ? s.x - l.xy[0] : 0, dy = l.xy ? s.y - l.xy[1] : 0, d = Math.hypot(dx, dy); one(s.id, s.name || '', turn(Math.atan2(dx, -dy) * 180 / Math.PI), {d, kind:s.kind, ...sight(l, s, d)}); }
     for (const m of l.marks || []) if (/^mark-/.test(m.id)) one(m.id, 'Unique landmark', 0, {d:m.far || 700, kind:m.kind, extra:true});
     return out;
   }
@@ -1176,8 +1235,19 @@ const Skyline = (() => {
       /* where a river or road crosses the circle of this distance, as places along the strip */
       const cross = (x, D) => { const P = Land.course(x), o = []; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]].map(p => [p[0] - l.xy[0], p[1] - l.xy[1]]), da = Math.hypot(...a), db = Math.hypot(...b); if ((da < D) === (db < D)) continue; const t = (D - da) / (db - da), u = toX(turn(Math.atan2(a[0] + t * (b[0] - a[0]), -(a[1] + t * (b[1] - a[1]))) * 180 / Math.PI)); if (!o.some(q => Math.abs(q - u) < 16)) o.push(u); } return o; };
       const LINES = land ? Land.map().lines.filter(x => !hid.has(x.id)) : [];
+      /* how the land rises and falls (V74). Each line of ground is the highest land in its stretch of distance, seen from where you stand: it climbs
+         where that is above your eye and sinks where it is below. Heights are drawn about three times too tall, and flattened towards the top of the strip.
+         rise is in points, under is the terrain that makes a crest */
+      const REACH = [[Land.W, 330], [330, 850], [850, 2100]], TOP = [13, 10.5, 8], SINK = [2.3, 3, 2.4], hills = land && Land.tall(), rise = RING.map(() => Array(N).fill(0)), under = RING.map(() => Array(N).fill(null));
+      if (hills) { const HH = Land.heights(), TT = Land.map().terrain, eye = Land.height(...l.xy) + Land.EYE; RING.forEach((D, i) => {
+        const raw = Array.from({length:N}, (_, n) => { const [k, q] = Land.crest(...l.xy, eye, n / N * 360 - 22.5, ...REACH[i], HH, TT), v = k * 7400 / 1000 * grown, a = (n / N * 360 - 22.5) * Math.PI / 180; if (v > .8) under[i][n] = Land.at(l.xy[0] + q * Math.sin(a), l.xy[1] - q * Math.cos(a)); return v > 0 ? TOP[i] * grown * Math.tanh(v / TOP[i] / grown) : -SINK[i] * Math.tanh(-v / SINK[i]); });
+        rise[i] = raw.map((_, n) => { let v = 0, z = 0; for (let j = -3; j <= 3; j++) { const w = 4 - Math.abs(j); v += w * raw[(n + j + N) % N]; z += w; } return v / z; });
+      }); }
+      const lift = (i, u) => { const t = Math.max(0, Math.min(N - 1.001, u / TW * N - .5)), n = Math.floor(t); return rise[i][n] * (1 - t + n) + rise[i][n + 1] * (t - n); };
+      /* the ground gives way under a landmark and in front of it, so that what can be seen is seen */
+      const ease = (i, x, w, most) => { for (let n = 0; n < N; n++) rise[i][n] = Math.min(rise[i][n], most + Math.max(0, Math.abs((n + .5) / N * TW - x) - w) * .7); };
       const S = [...all].sort((a, b) => a.km - b.km).map((m, j) => {
-        const mine = SkyArt.shape(m.kind), [w0, h0] = mine ? [mine[1], mine[2]] : SkyInk.G[m.kind] || SkyInk.G.stone, i = Math.max(0, RING.filter(D => D < m.km).length - 1), foot = RING.length ? base - i * step + .6 : G - .7, k = Math.min(size(m) * 1.05, (foot - C - 1.1) / h0), w = w0 * k, x = Math.max(w + .5, Math.min(TW - w - .5, m.x));
+        const mine = SkyArt.shape(m.kind), [w0, h0] = mine ? [mine[1], mine[2]] : SkyInk.G[m.kind] || SkyInk.G.stone, i = Math.max(0, RING.filter(D => D < m.km).length - 1), flat = RING.length ? base - i * step + .6 : G - .7, free = flat - C - 1.1, x0 = Math.max(0, Math.min(TW, m.x)), foot = hills ? flat - Math.min(Math.max(i ? -9 : -1.2, lift(i, x0)), Math.max(0, free - Math.min(size(m) * 1.05, free / h0) * h0 * (m.kind === 'peak' || m.kind === 'city' ? .95 : .8))) : flat, k = Math.min(size(m) * 1.05, (foot - C - 1.1) / h0), w = w0 * k, x = Math.max(w + .5, Math.min(TW - w - .5, m.x)); if (hills) for (let j = 0; j <= i; j++) ease(j, x, w * .8, base - j * step - foot + (j < i ? .25 * h0 * k : .6));
         if (edit) grips.push(at(x - w, foot - h0 * k, w * 2, h0 * k, '', 'cursor:ew-resize;touch-action:none;', `data-land data-mark="${esc(m.id)}" title="${esc(name(m))}. Drag to turn it. Double-click to put it back"`));
         return {m, mine, i, j, k, foot, x, w};
       });
@@ -1189,26 +1259,31 @@ const Skyline = (() => {
         a.svg = `<g data-spot="${esc(m.id)}" fill="rgb(0,0,0)" stroke="none">${pic}</g>`;
       });
       const ON = {w:'pine', g:'grave', r:'rock', i:'isle', p:'tuft', h:'tuft'}, GAP = {w:10.8, g:9.5, r:15, i:21, p:34, h:26};
+      const LINE = [];
       const ring = (D, i) => {
         const s = (1 - .2 * i) * grown, y = base - i * step, w = {}, o = {ink:INK[i], paper:FILL[i], W:WT[i]}, kind = [], q = i * 2;
-        for (let n = 0; n < N; n++) { const a = (n / N * 360 - 22.5) * Math.PI / 180, k = Land.at(l.xy[0] + D * Math.sin(a), l.xy[1] - D * Math.cos(a)); kind.push(k); (w[k] = w[k] || Array(N).fill(0))[n] = 1; }
+        for (let n = 0; n < N; n++) { const a = (n / N * 360 - 22.5) * Math.PI / 180, k = under[i][n] || Land.at(l.xy[0] + D * Math.sin(a), l.xy[1] - D * Math.cos(a)); kind.push(k); (w[k] = w[k] || Array(N).fill(0))[n] = 1; }
         for (const k in w) { const o = w[k]; if (o.every(v => v)) continue; w[k] = o.map((_, n) => { let v = 0; for (let j = -3; j <= 3; j++) v += o[(n + j + N) % N]; return v / 7; }); }
         const water = LINES.filter(x => x.kind === 'river' && D <= 800).flatMap(x => cross(x, D)), roads = LINES.filter(x => x.kind === 'road' && D <= 520).flatMap(x => cross(x, D));
         const near = (R, u, full, m) => R.reduce((z, r) => Math.max(z, Math.min(1, (full + m - Math.abs(u - r)) / m)), 0);
         const roll = (u, k) => (k === 'h' ? 1.6 : .7) * s * (1 + Math.sin(u / (k === 'h' ? 9 : 21) + q)), crest = u => 1.7 * s * (1 - 2 * Math.abs(Math.sin(u / (9.2 * s) * Math.PI))), wave = SkyArt.strip('river'), own = Object.fromEntries(Object.keys(w).map(k => [k, SkyArt.strip(k)]));
-        const up = u => { const n = Math.max(0, Math.min(N - 1, Math.floor(u / TW * N))); let h = 0; for (const k in w) if (w[k][n]) h += w[k][n] * (own[k] ? own[k](u, s, q) : 'si'.includes(k) ? crest(u) : roll(u, k)); const wet = near(water, u, 8 - 2 * i, 3) * (1 - Math.min(1, (w.s ? w.s[n] : 0) + (w.i ? w.i[n] : 0))); if (wet) h = h * (1 - wet) + wet * (wave ? wave(u, s, q) : 1.1 * s * Math.sin(u / 6 * 2 * Math.PI)); return Math.min(C + H - .6, y - h); };
+        const up = u => { const n = Math.max(0, Math.min(N - 1, Math.floor(u / TW * N))); let h = 0; for (const k in w) if (w[k][n]) h += w[k][n] * (own[k] ? own[k](u, s, q) : 'si'.includes(k) ? crest(u) : roll(u, k)); const wet = near(water, u, 8 - 2 * i, 3) * (1 - Math.min(1, (w.s ? w.s[n] : 0) + (w.i ? w.i[n] : 0))); if (wet) h = h * (1 - wet) + wet * (wave ? wave(u, s, q) : 1.1 * s * Math.sin(u / 6 * 2 * Math.PI)); return Math.min(C + H - .6, y - h - lift(i, u)); }; LINE[i] = up;
         const fine = Object.values(own).some(Boolean) || (wave && water.length) ? .25 : .5, P = []; for (let m = 0; m <= Math.round(TW / fine); m++) { const u = m * fine, v = up(u), a = P[P.length - 1], b = P[P.length - 2]; if (b && u - b[0] < 3 && Math.abs((a[1] - b[1]) * (u - a[0]) - (v - a[1]) * (a[0] - b[0])) < .004) P.pop(); P.push([u, v]); }
         /* nothing on the ground stands in front of a landmark, in the river or on a road */
         let things = ''; const clear = (u, r) => S.every(m => m.i < i || Math.abs(m.x - u) > m.w * .82 + r);
         for (let u = 3, j = 0; u < TW - 3; j++) {
           const k = kind[Math.floor(u / TW * N)], a = SkyInk.rnd(j, i * 9 + 3), b = SkyInk.rnd(j, i * 9 + 4), t = own[k] ? '' : k === 'g' ? a > .78 ? 'tomb' : a > .22 ? 'grave' : '' : ON[k] || '', z = !t ? 0 : t === 'tuft' ? 2 : SkyInk.G[t][0] * s;
-          if (t && !(t === 'tuft' && i) && !near(water, u, 9 - 2 * i, .01) && !roads.some(r => Math.abs(r - u) < 4 + z) && u > z + .6 && u < TW - z - .6 && clear(u, z)) things += `<g data-on="${t}">` + SkyInk.glyph(t, u, up(u) + (t === 'tuft' ? -.3 : .5), s * (.86 + .28 * b), {...o, q:j * 7 + i, lean:t === 'grave' ? (a - .5) * .3 : t === 'pine' ? (a - .5) * .08 : 0}) + '</g>';
+          /* smaller where the ground leaves little sky over it, and none on ground that is itself out of sight */
+          const y0 = up(u), room = !hills || !t || t === 'tuft' ? 1 : Math.min(1, (y0 - C - .4) / (SkyInk.G[t][1] * s * 1.14 + .5)), lost = hills && (room < .3 || LINE.slice(0, i).some(f => f(u) < y0 - .3));
+          if (t && !lost && !(t === 'tuft' && i) && !near(water, u, 9 - 2 * i, .01) && !roads.some(r => Math.abs(r - u) < 4 + z) && u > z + .6 && u < TW - z - .6 && clear(u, z)) things += `<g data-on="${t}">` + SkyInk.glyph(t, u, Math.min(y0 + (t === 'tuft' ? -.3 : .5), hills ? C + H - .9 * s : 1e9), s * room * (.86 + .28 * b), {...o, q:j * 7 + i, lean:t === 'grave' ? (a - .5) * .3 : t === 'pine' ? (a - .5) * .08 : 0}) + '</g>';
           u += (GAP[k] || 8) * s * (.88 + .24 * b);
         }
         /* short loose strokes on the nearest ground */
         let loose = ''; if (!i) for (let j = 0; j < 15; j++) { const u = 8 + (j + .7 * SkyInk.rnd(j, 41)) * 21.5, len = 2.5 + 4 * SkyInk.rnd(j, 42), v = Math.min(C + H - .7, up(u) + 2 + .9 * SkyInk.rnd(j, 43)); if (u + len > TW - 2 || roads.some(r => Math.abs(r - u) < 8) || v - up(u) < 1.4 || v - up(u + len) < 1.2) continue; loose += SkyInk.line([0, .25, .5, .75, 1].map(t => [u + len * t, v - .25 * Math.sin(t * 3)]), WT[0] * .7, o.ink, j, .2); }
+        /* rising ground is hatched down its slope, more of it the higher it stands */
+        if (hills && !i) for (let u = 5, j = 0; u < TW - 5; j++, u += 5.5 + 5 * SkyInk.rnd(j, 51)) { const deep = lift(0, u); if (deep < 3.5 || roads.some(r => Math.abs(r - u) < 6)) continue; for (let k = 0; k < Math.min(3, Math.floor(deep / 3.5)); k++) { const v = up(u) + 2 + (k + .8 * SkyInk.rnd(j, 52 + k)) * 4, len = 1.8 + 1.8 * SkyInk.rnd(j, 56 + k), x = u + 3 * SkyInk.rnd(j, 60 + k); if (v + len < C + H - .8) loose += SkyInk.line([0, .5, 1].map(t => [x - .5 * t * len, v + t * len]), WT[0] * .7, o.ink, j + k, .2); } }
         /* a road is a pale track up each stretch of ground */
-        const mine = SkyArt.shape('road'), y0 = Math.min(C + H, y + (i ? step : 4)), sides = [], track = roads.map(r => { const y1 = up(r) + WT[i] / 2, a = 2 - .5 * i, b = 3.4 - i; if (mine) return `<path d="${Path.toD(Path.map(Path.parse(mine[3]), (p, t) => [r + p / mine[1] * b, y0 + (y1 - y0) * -t / mine[2]]))}" fill="#fff"/>`; for (const e of [-1, 1]) sides.push(SkyInk.line([[r + e * a, y1], [r + e * b, y0]], WT[i] * .8, o.ink, 3, .1)); return `<path d="M${f(r - a)} ${f(y1)}H${f(r + a)}L${f(r + b)} ${f(y0)}H${f(r - b)}Z" fill="#fff"/>`; }).join('');
+        const mine = SkyArt.shape('road'), sides = [], track = roads.map(r => { const y0 = Math.min(C + H, i ? y - lift(i, r) + step : C + H), y1 = up(r) + WT[i] / 2, a = 2 - .5 * i, b = 3.4 - i; if (mine) return `<path d="${Path.toD(Path.map(Path.parse(mine[3]), (p, t) => [r + p / mine[1] * b, y0 + (y1 - y0) * -t / mine[2]]))}" fill="#fff"/>`; for (const e of [-1, 1]) sides.push(SkyInk.line([[r + e * a, y1], [r + e * b, y0]], WT[i] * .8, o.ink, 3, .1)); return `<path d="M${f(r - a)} ${f(y1)}H${f(r + a)}L${f(r + b)} ${f(y0)}H${f(r - b)}Z" fill="#fff"/>`; }).join('');
         return `<g fill="${o.ink}" stroke="none">${things}</g><g data-ring="${D}" fill="${o.paper}" stroke="none"><path d="M${P.map(p => f(p[0]) + ' ' + f(p[1])).join('L')}V${f(C + H)}H0Z"/>${track}<g>${SkyInk.line(P, WT[i] * 1.05, o.ink, i + 5, .22)}${loose}${sides.join('')}</g></g>`;
       };
       const R = RING.map(ring), spots = i => S.filter(s => s.i === i).map(s => s.svg).reverse().join('');
@@ -3114,7 +3189,7 @@ App.panel = () => {
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
   const skyPanel = () => { const now = ['burial', 'line', 'none'].includes(l.sky) ? l.sky : 'own', M = Skyline.list(l), G = Skyline.layers(l);
     return picker('Drawing', 'sky', now, [['line', 'Made from the map'], ...(Books.id ? [] : [['burial', 'Burial District skyline']]), ['own', 'My drawing of the whole strip'], ['none', 'No skyline here']]) + `<label class="tog"><input type="checkbox" data-skynames${BOOK.skyNames === false ? '' : ' checked'}> Names, on every skyline in the book</label>${BOOK.skyNames === false ? '' : `<label class="tog"><input type="checkbox" data-skylines${BOOK.skyLines === false ? '' : ' checked'}> Lines from the names to the landmarks</label>`}` + (now === 'own' ? pic(`Skyline, 334 x ${Skyline.high()}pt`, 'sky', l.sky) : '') + (now === 'none' ? '' :
-      `<ul class="marks">${G.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}"${m.off ? '' : ' checked'}><label for="mk-${esc(m.id)}">${esc(m.name)}</label></li>`).join('')}${M.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}" aria-label="Show ${esc(Skyline.name(m))}"${m.off ? '' : ' checked'}>${m.extra ? `<input data-markname="${esc(m.id)}" aria-label="Name" value="${esc(m.name)}" placeholder="Name (optional)">` : `<label for="mk-${esc(m.id)}">${esc(Skyline.name(m))}</label>`}<input type="number" data-markat="${esc(m.id)}" aria-label="Direction in degrees" value="${m.at}"><span>${Skyline.point(m.at)}</span>${m.extra ? `<div class="two"><select data-markkind="${esc(m.id)}" aria-label="Shape">${Skyline.kinds().map(([n, k]) => `<option value="${k}"${k === m.kind ? ' selected' : ''}>${n}</option>`).join('')}</select><select data-markfar="${esc(m.id)}" aria-label="How far away">${Skyline.FAR.map(([n, v]) => `<option value="${v}"${v === m.km ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-markgone="${esc(m.id)}">Remove</button></div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-markadd>Add a unique landmark</button><button type="button" data-markall="${M.some(m => !m.off) ? 1 : ''}">${M.some(m => !m.off) ? 'Hide all' : 'Show all'}</button>${(l.marks || []).length ? '<button type="button" data-markreset>Reset</button>' : ''}</div><p class="hint">Untick one to hide it. Drag a landmark on the page to turn it, or type degrees: N is 0, E is 90. Darker is nearer. The ground and the landmarks come from the Map tab. A unique landmark belongs to this place alone, and | starts the second line of its name.</p>`) + SkyArt.panel(); };
+      `<ul class="marks">${G.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}"${m.off ? '' : ' checked'}><label for="mk-${esc(m.id)}">${esc(m.name)}</label></li>`).join('')}${M.map(m => `<li><input type="checkbox" id="mk-${esc(m.id)}" data-markoff="${esc(m.id)}" aria-label="Show ${esc(Skyline.name(m))}"${m.off ? '' : ' checked'}>${m.extra ? `<input data-markname="${esc(m.id)}" aria-label="Name" value="${esc(m.name)}" placeholder="Name (optional)">` : `<label for="mk-${esc(m.id)}">${esc(Skyline.name(m))}${m.hidden ? ' <small>behind higher ground</small>' : ''}</label>`}<input type="number" data-markat="${esc(m.id)}" aria-label="Direction in degrees" value="${m.at}"><span>${Skyline.point(m.at)}</span>${m.extra ? `<div class="two"><select data-markkind="${esc(m.id)}" aria-label="Shape">${Skyline.kinds().map(([n, k]) => `<option value="${k}"${k === m.kind ? ' selected' : ''}>${n}</option>`).join('')}</select><select data-markfar="${esc(m.id)}" aria-label="How far away">${Skyline.FAR.map(([n, v]) => `<option value="${v}"${v === m.km ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" data-markgone="${esc(m.id)}">Remove</button></div>` : ''}</li>`).join('')}</ul><div class="row"><button type="button" data-markadd>Add a unique landmark</button><button type="button" data-markall="${M.some(m => !m.off) ? 1 : ''}">${M.some(m => !m.off) ? 'Hide all' : 'Show all'}</button>${(l.marks || []).length ? '<button type="button" data-markreset>Reset</button>' : ''}</div><p class="hint">Untick one to hide it. Drag a landmark on the page to turn it, or type degrees: N is 0, E is 90. Darker is nearer. The ground and the landmarks come from the Map tab. A unique landmark belongs to this place alone, and | starts the second line of its name.</p>`) + SkyArt.panel(); };
   P.innerHTML = head + ({
     note:() => sec('place', 'Note', field('Name', 'name', l.name) + '<p class="hint">Notes are for you to read. They are never printed or exported, and are saved with the book.</p>' + move(true)) +
       sec('items', 'Parts', `<ul class="names">${l.items.map((x, i) => `<li><span>${esc(x.name || 'No heading')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the part with no heading')}">Remove</button></li>`).join('')}</ul><div class="row"><button type="button" data-addpart>Add a part</button></div>`),
@@ -3443,7 +3518,7 @@ async function start() {
   let g0 = 0; addEventListener('gesturestart', e => { if (App.view !== 'pages') return; e.preventDefault(); g0 = App.percent(); }); addEventListener('gesturechange', e => { if (App.view !== 'pages' || !g0) return; e.preventDefault(); App.zoomTo(g0 * e.scale, e.clientX, e.clientY); });
   const dark = on => { document.documentElement.classList.toggle('dark', on); $$('[data-dark]').forEach(b => { b.textContent = on ? 'Light mode' : 'Dark mode'; }); }; dark(document.documentElement.classList.contains('dark'));
   { const g = $('#guides'), show = () => document.body.classList.toggle('guides', g.checked); try { g.checked = localStorage.getItem('rissen-guides') === '1'; } catch (e) {} show(); g.onchange = () => { show(); try { localStorage.setItem('rissen-guides', g.checked ? '1' : ''); } catch (e) {} }; }
-  $$('[data-dark]').forEach(b => { b.onclick = () => { const on = !document.documentElement.classList.contains('dark'); dark(on); try { localStorage.setItem('rissen-dark', on ? '1' : ''); } catch (e) {} }; });
+  $$('[data-dark]').forEach(b => { b.onclick = () => { const on = !document.documentElement.classList.contains('dark'); dark(on); if (App.view === 'map') MapTab.paint(); try { localStorage.setItem('rissen-dark', on ? '1' : ''); } catch (e) {} }; });
   $('#dialog').addEventListener('close', () => document.body.append($('#notice'))); $('#prompts').onchange = e => { App.prompts = e.target.checked; App.pages(); }; $('#export').onclick = () => exportDialog(); $('#status').onclick = () => Online.hold ? Online.choose() : saveDialog(); Books.wire(); $('#menu').onclick = () => document.body.classList.toggle('list-open');
   addEventListener('resize', () => { if (App.zoom === 'fit') App.fit(); });
   addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'z' && !$('#dialog').open) { e.preventDefault(); e.shiftKey ? App.step('redo', 'undo', 2) : App.step('undo', 'redo', 1); } else if (k === 'y') { e.preventDefault(); App.step('redo', 'undo', 2); } else if (k === 's') { e.preventDefault(); clearTimeout(App.tSave); App.save().then(() => App.toFolder()); } });
