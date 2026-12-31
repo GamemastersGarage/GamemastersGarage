@@ -99,6 +99,7 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 .chbox{position:fixed;z-index:29;pointer-events:none;border:2px solid #5f8ea6;background:rgba(95,142,166,.16);box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600}.chbox[hidden]{display:none}.chbox.no{border-color:#b3412e;color:#b3412e;background:rgba(255,255,255,.85)}.chbox b{position:absolute;left:calc(50% - 1px);border-left:1px dashed #5f8ea6}
 .joins{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.6rem}.joins button{padding:.25rem .5rem;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}.joins [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){.ch{display:none}.joins button{min-height:40px;font-size:14px}}@media(hover:none){.ch{display:none}}
+#list button>span{flex:1;min-width:0}#list .bar{display:block;height:5px;margin:.35rem 0 .2rem;border-radius:3px;overflow:hidden;background:var(--rule)}#list .bar b{display:block;height:100%;background:linear-gradient(90deg,#a8675e,#b39a66,#6f9474)}
 </style>
 </head>
 <body data-view="pages">
@@ -2856,18 +2857,20 @@ const App = {
   /* redraw, and leave the caret where it was */
   refresh() { const f = document.activeElement && document.activeElement.closest('#pages [data-k]'), k = f && f.dataset.k, was = k && f.textContent, at = k && caretAt(f); App.redraw(); if (k) { const n = $(`#pages [data-k="${k}"]`); if (n) { n.focus({preventScroll:true}); caretTo(n, shifted(was, n.textContent, at)); } } },
   redraw() { App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; App.list(); App.pages(); App.panel(); App.buttons(); Books.titles(); },
+  /* how much is written, as a bar: the red to green runs the whole width and is uncovered from the left. The number is its tooltip */
+  bar(l, kind) { if (l.status === 'Final') return 'Final'; const n = Math.round(Book.progress(l, kind) * 100), t = `${n}% written`; return `<i class="bar" role="img" aria-label="${t}" title="${t}"><b style="clip-path:inset(0 ${100 - n}% 0 0)"></b></i>`; },
   list() {
     const q = slug($('#filter').value || '-').replace('untitled', '');
     const places = BOOK.regions.map(r => {
       const e = App.ix.byId[r.id], here = App.ix.byId[App.cur] && App.ix.byId[App.cur].region === r;
       const L = r.locs.filter(l => !q || slug(l.name).includes(q)); if (q && !L.length && !slug(r.name).includes(q)) return '';
       return `<details data-r="${r.id}"${q || App.openR.has(r.id) ? ' open' : ''}><summary${here ? ' class="here"' : ''}>${esc(r.name)}<small>${e.page}</small></summary><button data-id="${r.id}"${App.cur === r.id ? ' aria-current="page"' : ''}><span>Region introduction</span><small>${e.page}</small></button>` +
-        L.map(l => `<button data-id="${l.id}"${App.cur === l.id ? ' aria-current="page"' : ''}><span>${esc(l.name)}<em>${l.status === 'Final' ? 'Final' : Math.round(Book.progress(l) * 100) + '% written'}</em></span><small>${App.ix.byId[l.id].page}</small></button>`).join('') + `<button type="button" class="new" data-newplace="${esc(r.id)}">Add a place</button></details>`;
+        L.map(l => `<button data-id="${l.id}"${App.cur === l.id ? ' aria-current="page"' : ''}><span>${esc(l.name)}<em>${App.bar(l)}</em></span><small>${App.ix.byId[l.id].page}</small></button>`).join('') + `<button type="button" class="new" data-newplace="${esc(r.id)}">Add a place</button></details>`;
     }).join('') + (q || !BOOK.regions.length ? '' : '<button type="button" class="new" data-newregion>Add a region</button>');
     const fits = x => !q || slug(x || '-').includes(q), row = (id, name, sub, page, at) => `<button data-id="${esc(id)}"${at === undefined ? '' : ` data-at="${at}"`}${App.cur === id && at === undefined ? ' aria-current="page"' : ''}><span>${esc(name)}${sub ? `<em>${sub}</em>` : ''}</span><small>${page || ''}</small></button>`;
     const back = Object.values(BACK).map(g => {
       const X = BOOK[g.id], single = g.id === 'fauna' || g.id === 'flora', here = App.ix.byId[App.cur].region.id === g.id, first = (App.ix.back.find(x => x.id === g.id) || {}).page || '';
-      const rows = single ? Book.sorted(X.items).map(([x, i], k) => fits(x.name) ? row(g.id, x.name || 'No name yet', '', App.ix.byId[g.id].page + Math.floor(k / X.per), i) : '') : X.map(x => { const e = App.ix.byId[x.id]; return fits(x.name) ? row(x.id, e.name, x.status === 'Final' ? 'Final' : Math.round(Book.progress(x, e.kind) * 100) + '% written', e.page) : ''; });
+      const rows = single ? Book.sorted(X.items).map(([x, i], k) => fits(x.name) ? row(g.id, x.name || 'No name yet', '', App.ix.byId[g.id].page + Math.floor(k / X.per), i) : '') : X.map(x => { const e = App.ix.byId[x.id]; return fits(x.name) ? row(x.id, e.name, App.bar(x, e.kind), e.page) : ''; });
       if (q && !rows.join('')) return '';
       return `<details data-r="${g.id}"${q || App.openR.has(g.id) ? ' open' : ''}><summary${here ? ' class="here"' : ''}>${g.name}<small>${first}</small></summary>${rows.join('')}<button type="button" class="new" data-new="${g.id}">New ${g.one}</button></details>`;
     }).join('');
