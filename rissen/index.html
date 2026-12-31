@@ -1140,6 +1140,99 @@ const SkyInk = (() => {
   return {G, glyph, line, rnd};
 })();
 
+/* ---------- the land as it is seen from a place, drawn as a few inked lines (V76, Alex 31 Dec 2026) ----------
+   The hexes and their heights become real ground. From where you stand, the highest ground in each of five stretches of distance is one line, the
+   nearest darkest and heaviest. Woods only shape that line, water makes it ripple, a road is a plain grey track. Nothing else is drawn on the ground.
+   Heights are three times too tall, and a hex counts as 1 km across. Sizes are points in print, y 0 the top of the strip. */
+const Horizon = (() => {
+  const {W, V, COLS, ROWS} = Land, S = 2, UP = W / 1000 * 3, GW = Math.ceil(COLS * W / S) + 14, GH = Math.ceil(ROWS * V / S) + 6, N = 1002, clamp = (v, a, b) => v < a ? a : v > b ? b : v, f = v => +v.toFixed(2), rnd = SkyInk.rnd;
+  const RING = [[26, 90], [90, 210], [210, 420], [420, 780], [780, 1700]], INK = [22, 40, 70, 104, 132].map(v => `rgb(${v},${v},${v})`), WT = [.9, .8, .7, .6, .55], SIZE = [1, .8, .64, .5, .42], STEP = [3.9, 2.9, 1.9, .9, 0], TREE = [6.6, 5.6, 4.7, 4, 3.4], ROAD = [168, 186, 204].map(v => `rgb(${v},${v},${v})`), PAPER = 'rgb(255,255,255)';
+  const ROLL = {p:7, w:16, h:18, g:9, r:26, i:12};
+
+  /* ---- the ground itself: worked out a cell at a time, only where somebody looks, and kept until the map changes ---- */
+  let LAND = null, T, HH, stamp = '';
+  const dice = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return (dice(i, j) * (1 - a) + dice(i + 1, j) * a) * (1 - b) + (dice(i, j + 1) * (1 - a) + dice(i + 1, j + 1) * a) * b; };
+  function fresh() { const M = Land.map(), k = JSON.stringify([M.terrain, M.heights, M.lines]); if (k !== stamp) { stamp = k; LAND = new Float32Array(GW * GH).fill(NaN); T = M.terrain; HH = Land.heights(); kept.clear(); } }
+  /* hexes blended into each other, coasts and borders loosened, then a roughness of its own for every terrain */
+  function make(i, j) {
+    const x0 = i * S, y0 = j * S, x = x0 + 26 * (noise(x0 / 38, y0 / 38) - .5) + 9 * (noise(x0 / 11 + 50, y0 / 11) - .5), y = y0 + 26 * (noise(x0 / 38 + 90, y0 / 38) - .5) + 9 * (noise(x0 / 11, y0 / 11 + 70) - .5), r1 = Math.round(y / V - .5); let sum = 0, h = 0, sea = 0, best = 1e9, kind = 'p';
+    for (let r = r1 - 1; r <= r1 + 1; r++) { const c1 = Math.round(x / W - .5 - (r & 1) / 2); for (let c = c1 - 1; c <= c1 + 1; c++) { const R = clamp(r, 0, ROWS - 1), C = clamp(c, 0, COLS - 1), dx = (c + .5 + (r & 1) / 2) * W - x, dy = (r + .5) * V - y, q = dx * dx + dy * dy, w = Math.max(0, 1 - q / 3249) ** 3, k = (T[R] || '')[C] || 'p'; if (q < best) { best = q; kind = k; } sum += w; if (k === 's') sea += w; else h += w * HH[R][C]; } }
+    if (kind === 's') return 0; h /= Math.max(.05, sum - sea); if (sea > 0) h *= .45 + .55 * (1 - sea / sum);
+    const a = noise(x0 / 62, y0 / 62), b = noise(x0 / 27 + 9, y0 / 27), c = noise(x0 / 12, y0 / 12 + 5), e = noise(x0 / 5.5 + 31, y0 / 5.5), ridge = 1 - Math.abs(2 * b - 1), ridge2 = 1 - Math.abs(2 * c - 1), high = clamp((h - 150) / 350, 0, 1);
+    if (h >= 0) h = h * (1 - high * .3) + high * h * (.34 * ridge + .2 * ridge2 + .1 * e) + (1 - high) * ((ROLL[kind] || 7) * (a + .6 * b + .3 * c - .95)); else h += 26 * (c - .5) + 12 * (e - .5); return (h > -20 && h < 2 ? 2 : h) * UP;
+  }
+  const cell = n => { const v = LAND[n]; return v === v ? v : (LAND[n] = make(n % GW, n / GW | 0)); };
+  /* past the edge of the map the land falls away */
+  function ground(x, y) { const u = clamp(x / S, 0, GW - 1.001), v = clamp(y / S, 0, GH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * GW + i, h = (cell(n) * (1 - a) + cell(n + 1) * a) * (1 - b) + (cell(n + GW) * (1 - a) + cell(n + GW + 1) * a) * b, e = Math.max(0, -x, -y, x - GW * S, y - GH * S); return e ? h * Math.exp(-e / 70) : h; }
+  /* on a mountain one stands on the highest ground close by, or a spur would hide the view */
+  const stand = ([x, y]) => { let b = ground(x, y), p = [x, y]; if (b > 60) for (let r = 4; r <= 12; r += 3) for (let a = 0; a < 6.28; a += .1) { const u = x + r * Math.cos(a), v = y + r * Math.sin(a), g = ground(u, v); if (g > b) { b = g; p = [u, v]; } } return p; };
+
+  /* only the corners a hand would draw */
+  function corners(P, e) { const keep = Array(P.length).fill(false), go = (a, b) => { let m = 0, k = 0; const [x, y] = P[a], dx = P[b][0] - x, dy = P[b][1] - y, l = Math.hypot(dx, dy) || 1; for (let i = a + 1; i < b; i++) { const d = Math.abs((P[i][0] - x) * dy - (P[i][1] - y) * dx) / l; if (d > m) { m = d; k = i; } } if (m > e) { go(a, k); keep[k] = true; go(k, b); } }; keep[0] = keep[P.length - 1] = true; go(0, P.length - 1); return P.filter((_, i) => keep[i]); }
+  const mean = (A, w) => { const n = A.length, o = Array(n); let t = 0; for (let j = -w; j <= w; j++) t += A[(j + n) % n]; for (let i = 0; i < n; i++) { o[i] = t / (2 * w + 1); t += A[(i + w + 1) % n] - A[(i - w + n) % n]; } return o; };
+
+  /* ---- the lines of ground from one place ---- */
+  const kept = new Map();
+  function view(l, H, off) {
+    fresh(); const key = JSON.stringify([l.xy, H, off]); if (kept.has(key)) return kept.get(key); if (kept.size > 80) kept.clear();
+    const F = TW / (Math.PI * 2), [X, Y] = stand(l.xy), E = ground(X, Y) + 20 * UP, slope = RING.map(() => new Float32Array(N).fill(-9)), kind = RING.map(() => Array(N).fill('p'));
+    for (let n = 0; n < N; n++) { const a = (n / N * 360 - 22.5) * Math.PI / 180, sx = Math.sin(a), sy = -Math.cos(a); RING.forEach(([a0, b0], i) => { let at = a0; for (let d = a0; d < b0; d *= 1.02) { const m = (ground(X + sx * d, Y + sy * d) - E) / d; if (m > slope[i][n]) { slope[i][n] = m; at = d; } } kind[i][n] = Land.at(X + sx * at, Y + sy * at); }); }
+    const top = Math.max(.001, ...slope.map(s => s.reduce((a, b) => Math.max(a, b)))), hor = H * .59, Q = Math.min(1.35 * H / 26, (hor - 1) / (top * F)), tall = TREE.map(v => v * (H > 30 ? 1.2 : 1)), is = (i, k) => kind[i].map(q => q === k ? 1 : 0);
+    const L = slope.map((s, i) => { const raw = Array.from(s, m => hor - m * F * Q + STEP[i]), fine = mean(raw, 1), easy = mean(raw, 12), a = mean(raw.map((_, n) => Math.min(H - .9, kind[i][n] === 'r' ? fine[n] : easy[n])), 1), rock = mean(is(i, 'r'), 7);
+      /* crags: a jagged edge on rock, larger the higher it stands over the horizon */
+      return a.map((v, n) => { const up = Math.max(0, hor + STEP[i] - v), c = Math.floor(n / 13), t = n / 13 - c, m = .3 + .4 * rnd(c, i + 80), tooth = t < m ? t / m : (1 - t) / (1 - m); return Math.max(1, v - rock[n] * Math.min(3, up * .24) * ((.35 + .75 * rnd(c, i + 70)) * tooth - .3)); }); });
+    /* open water is three rows of waves, not five */
+    for (const i of [3, 1]) { const wet = mean(mean(is(i, 's'), 22).map(v => Math.min(1, v * 1.5)), 10); for (let n = 0; n < N; n++) L[i][n] += Math.max(0, L[i - 1][n] + 3 - L[i][n]) * wet[n] * clamp((L[i][n] - hor + 7) / 6, 0, 1); }
+    /* where two wooded crests lie close together only the nearer one is planted */
+    for (let i = 4; i > 0; i--) { const push = mean(kind[i].map((k, n) => { if (k !== 'w') return 0; for (let j = i - 1; j >= 0; j--) if (kind[j][n] === 'w' && L[j][n] - L[i][n] < tall[i] * .7) return L[j][n] - L[i][n] + 1; return 0; }), 5); for (let n = 0; n < N; n++) { L[i][n] += push[n]; if (push[n] > .6 && kind[i][n] === 'w') kind[i][n] = 'p'; } }
+    /* where a river or road crosses each distance, as places along the strip */
+    const cross = (what, i) => Land.map().lines.filter(x => x.kind === what && !off.includes(x.id)).flatMap(x => { const P = Land.course(x), D = Math.sqrt(RING[i][0] * RING[i][1]), o = []; for (let q = 1; q < P.length; q++) { const [A, B] = [P[q - 1], P[q]], a = Math.hypot(A[0] - X, A[1] - Y), b = Math.hypot(B[0] - X, B[1] - Y); if ((a < D) === (b < D)) continue; const t = (D - a) / (b - a), u = ((Math.atan2(A[0] + t * (B[0] - A[0]) - X, Y - A[1] - t * (B[1] - A[1])) * 180 / Math.PI + 382.5) % 360) / 360 * TW; if (!o.some(z => Math.abs(z - u) < 16)) o.push(u); } return o; });
+    const v = {H, L, kind, tall, roads:[0, 1, 2].map(i => cross('road', i)), rivers:[0, 1, 2, 3].map(i => cross('river', i))}; kept.set(key, v); return v;
+  }
+  const cn = u => clamp(Math.round(u / TW * N), 0, N - 1);
+
+  /* marks: [{id, x, km, kind}]. Gives each the y of the ground it stands on and which line that is, on */
+  function settle(v, marks) {
+    for (const m of marks) {
+      let i = RING.findIndex(r => m.km < r[1]); if (i < 0) i = 4; if (m.kind === 'peak') i = 4; const top = u => { let y = 1e9; for (let j = 0; j <= i; j++) y = Math.min(y, v.L[j][cn(u)]); return y; };
+      /* a mountain is marked on its summit */
+      if (m.kind === 'peak' && !m.extra) { let b = m.x; for (let u = m.x - 9; u <= m.x + 9; u += .3) if (u > 2 && u < TW - 2 && top(u) < top(b)) b = u; m.x = b; }
+      m.y = top(m.x); m.on = v.L.findIndex(L => L[cn(m.x)] <= m.y + .01);
+    }
+  }
+  /* o.icon draws one mark with its foot at y, w is half its width. Gives the drawing and every line of ground as points */
+  function draw(v, marks, icon) {
+    const {H, L, kind, tall, roads, rivers} = v, half = TW / N, OUT = [], up = (i, u) => L[i][cn(u)], wave = (u, s) => 1.5 * s * (1 - 2 * Math.abs(Math.sin(u / (9.2 * s) * Math.PI))), free = u => marks.every(m => !m.w || Math.abs(m.x - u) > m.w * .9 + .6);
+    /* where the crest is wooded the line itself runs up and down the trees, one unbroken line of one weight */
+    const planted = (C, i) => {
+      const near = u => { const n = cn(u); let z = 0; for (let j = -18; j <= 18; j++) z += kind[i][(n + j + N) % N] === 'w'; return z > 18; }, out = []; let k = 0, u = 0, j = 0, q = 0;
+      const y = u => { while (k < C.length - 2 && C[k + 1][0] <= u) k++; const [a, b] = [C[k], C[k + 1]], t = b[0] > a[0] ? clamp((u - a[0]) / (b[0] - a[0]), 0, 1) : 0; return a[1] + (b[1] - a[1]) * t; };
+      const SHAPE = i < 3 ? [[.24, .36], [.14, .36], [.36, .68], [.27, .68], [.5, 1], [.73, .68], [.64, .68], [.86, .36], [.76, .36]] : [[.3, .48], [.18, .48], [.5, 1], [.82, .48], [.7, .48]];
+      while (u < TW) {
+        const h = tall[i] * (.88 + .28 * rnd(j, i + 61)), w = h * .88 * (.92 + .16 * rnd(j, i + 62)); j++;
+        if (u + w < TW && near(u + w / 2) && free(u) && free(u + w / 2) && free(u + w)) { const a = y(u), b = y(u + w); out.push([u, a]); for (const [x, t] of SHAPE) out.push([u + x * w, Math.max(.95, a + (b - a) * x - t * h)]); out.push([u + w, b]); u += w * (1.06 + .16 * rnd(j, i + 63)); while (q < C.length && C[q][0] <= u) q++; }
+        else { const e = Math.min(TW, u + .8); while (q < C.length && C[q][0] <= e) out.push(C[q++]); u = e; }
+      }
+      if (!out.length || out[out.length - 1][0] < TW - .01) out.push(C[C.length - 1]); return out.filter((p, n) => !n || Math.hypot(p[0] - out[n - 1][0], p[1] - out[n - 1][1]) > .02);
+    };
+    const layer = i => {
+      const s = SIZE[i], sea = mean(kind[i].map(k => k === 's' ? 1 : 0), 4), P = []; let more = '';
+      for (let n = 0; n <= N; n++) { const q = Math.min(N - 1, n), u = n * half, wet = Math.max(sea[q], ...(rivers[i] || []).map(r => clamp((8 - 1.5 * i + 3 - Math.abs(u - r)) / 3, 0, 1))); P.push([u, Math.min(H - .7, L[i][q] - wet * (wave(u, s) + .3 * s))]); }
+      const C = OUT[i] = planted(corners(P, i < 2 ? .196 : .28), i), way = roads[i] || [];
+      for (const r of way) { const y1 = up(i, r) + WT[i] / 2, y0 = i ? Math.min(H, up(i - 1, r) + .6) : H, h = y0 - y1; if (h < 2) continue; const a = 1.9 - .45 * i, b = a + h * .3; more += `<path data-road d="M${f(r - a)} ${f(y1)}H${f(r + a)}L${f(r + b)} ${f(y0)}H${f(r - b)}Z" fill="${ROAD[i]}"/>`; }
+      let loose = ''; const sunk = (u, y) => { for (let j = 0; j < i; j++) if (up(j, u) < y) return true; return false; };
+      if (i < 2) for (let j = 0; j < 12; j++) { const u = 8 + (j + .7 * rnd(j, 41 + i)) * 27, y = up(i, u) + 2 + 1.2 * rnd(j, 43 + i), len = 2.5 + 3 * rnd(j, 42); if (u + len > TW - 2 || y > H - .8 || sunk(u, y + .6) || sunk(u + len, y + .6) || kind[i][cn(u)] === 's' || way.some(r => Math.abs(r - u) < 8) || up(i, u + len) > y - 1) continue; loose += SkyInk.line([[u, y], [u + len / 2, y - .25], [u + len, y]], .5, INK[i], j, .2); }
+      return `<g data-ring="${i}" fill="${INK[i]}" stroke="none"><path d="M${C.map(p => f(p[0]) + ' ' + f(p[1])).join('L')}V${H}H0Z" fill="${PAPER}"/>${more}${SkyInk.line(C, WT[i], INK[i], i + 5, .3)}${loose}</g>`;
+    };
+    let g = ''; for (let i = RING.length - 1; i >= 0; i--) g += layer(i) + marks.filter(m => m.on === i).sort((a, b) => b.km - a.km).map(m => icon(m, INK[i])).join('');
+    return {svg:g, lines:OUT};
+  }
+  /* the first line met on the way down from the sky */
+  const meet = (lines, x) => { let y = 1e9; for (const P of lines) for (let q = 1; q < P.length; q++) { const [a, b] = [P[q - 1], P[q]]; if (Math.min(a[0], b[0]) <= x && Math.max(a[0], b[0]) >= x) y = Math.min(y, Math.abs(b[0] - a[0]) < .01 ? Math.min(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])); } return y; };
+  return {view, settle, draw, meet, INK, PAPER, RING};
+})();
+
 /* ---------- the skyline: what can be seen from a place, all the way round (V09, V15, Alex 22 Dec 2026) ----------
    The strip is the whole horizon with the page's left edge halfway between NW and N, so all eight points sit inside it.
    Two kinds of silhouette, both read from the map (land.js): three lines of ground, each shaped by the terrain that far out in every direction,
@@ -1201,12 +1294,12 @@ const Skyline = (() => {
   const pen = document.createElement('canvas').getContext('2d');
   const wide = t => { pen.font = `300 ${STY.mark.size * 10}px 'RB Montserrat'`; return pen.measureText(t).width / 10; };
   /* names go as near as they can to the middle of their landmark without touching: overlapping neighbours settle around their average */
-  function place(marks) {
+  function place(marks, tight) {
     /* on one line each where that keeps every name near its landmark, otherwise on two */
-    const one = settle(marks, m => [name(m)]); return !one.over && one.M.every(m => Math.abs(m.lx - m.x) <= 12) ? one : settle(marks, m => navLines(m.name));
+    const one = settle(marks, m => [name(m)], tight); return !one.over && one.M.every(m => Math.abs(m.lx - m.x) <= 12) ? one : settle(marks, m => navLines(m.name), tight);
   }
-  function settle(marks, split) {
-    const M = marks.map(m => { const lines = split(m), x = m.x; return {...m, x, lines, w:Math.max(...lines.map(wide)) + 1}; }).sort((a, b) => a.x - b.x || a.km - b.km), sum = M.reduce((s, m) => s + m.w, 0), gap = Math.max(0, Math.min(6, (TW - sum) / Math.max(1, M.length - 1)));
+  function settle(marks, split, tight) {
+    const M = marks.map(m => { const lines = split(m), x = m.x; const w = Math.max(...lines.map(wide)) + 1; return {...m, x, lines, w, w1:w}; }).sort((a, b) => a.x - b.x || a.km - b.km), sum = M.reduce((s, m) => s + m.w, 0), gap = Math.max(0, Math.min(tight ? 3.5 : 6, (TW - sum) / Math.max(1, M.length - 1)));
     const G = [];
     for (const m of M) { G.push({items:[m], w:m.w, c:m.x}); 
       for (;;) { for (const g of G) g.l = Math.max(0, Math.min(TW - g.w, g.c - g.w / 2)); const b = G[G.length - 1], a = G[G.length - 2]; if (!a || a.l + a.w + gap <= b.l + .001) break; G.length -= 2; const items = [...a.items, ...b.items]; let off = 0, c = 0; for (const q of items) { c += q.x - (off + q.w / 2); off += q.w + gap; } G.push({items, w:off - gap, c:c / items.length + (off - gap) / 2}); } }
@@ -1221,8 +1314,32 @@ const Skyline = (() => {
     for (let i = M.length - 2; i >= 0; i--) if (M[i].bend > 0 && M[i + 1].bend > 0 && M[i + 1].x < M[i].lx + 1.5) M[i].lane = M[i + 1].lane + 1;
     return M.reduce((n, m) => m.bend ? Math.max(n, m.lane + 1) : n, 0);
   }
+  /* the strip since V76 (Alex, 31 Dec 2026): the names on top, each as near as it can be to the middle of its landmark, a line from it down to the
+     first line of land it meets, the land in white and inked lines (horizon.js), the landmarks very small in the grey of their ground, and the
+     compass underneath. Alex's own drawings of the ground, once there are any, still use the older strip below */
+  const ICON_H = 6.5, POINTS_H = 9, ground = () => ['p', 'w', 'h', 'g', 'r', 's', 'i', 'river'].some(k => SkyArt.strip(k));
+  const size6 = m => { const o = SkyArt.shape(m.kind), G = o ? [o[1], o[2]] : SkyInk.G[m.kind] || SkyInk.G.stone, z = ICON_H * ({isles:.8, mill:1.1}[m.kind] || 1) / G[1]; return {o, z, w:G[0] * z, h:G[1] * z}; };
   function draw(l, region, art, edit) {
-    if (l.sky === 'none') return '';
+    if (l.sky === 'none') return ''; if (ground()) return older(l, region, art, edit);
+    const H = high(), f = v => +v.toFixed(2), ls = layers(l), land = !art && !!l.xy && Land.has() && !ls[0].off, tied = named() && BOOK.skyLines !== false, base = H * .8;
+    /* a mountain on the map is the land itself, so it has no drawing of its own */
+    const all = seen(l).map(m => { const bare = m.kind === 'peak' && land && !m.extra, i = size6(m), w = art || bare ? 0 : i.w; return {...m, bare, i, w, x:Math.max(w + .4, Math.min(TW - w - .4, toX(m.at)))}; });
+    const v = land ? Horizon.view(l, H, ls.filter(x => x.off).map(x => x.id)) : null; if (v) Horizon.settle(v, all); else for (const m of all) { m.y = base; m.on = 1; }
+    /* on a crest at the very top of the strip a landmark stands a little lower, never in the names */
+    for (const m of all) if (m.w) m.y = Math.max(m.y, m.i.h + .4);
+    const {M, over} = place(named() ? all.filter(m => m.name) : [], true), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0); if (tied) lanes(M);
+    const names = rows * 9, top = rows ? names + (tied ? 2.4 : 1) : 0, foot = top + H + (rows ? 1.6 : 0);
+    const icon = (m, ink) => { if (m.bare) return `<g data-spot="${esc(m.id)}"></g>`; const {o, z} = m.i, x = m.x + (m.kind === 'lighthouse' && !o ? 2 * z : 0), y = m.y + .3, move = d => Path.toD(Path.map(Path.parse(d), (a, b) => [x + a * z, y + b * z])); return `<g data-spot="${esc(m.id)}" fill="${ink}" stroke="none">${o ? `<path d="${move(o[5])}" fill="${Horizon.PAPER}"/><path d="${move(o[3])}"/>` : SkyInk.glyph(SkyInk.G[m.kind] ? m.kind : 'stone', x, y, z, {ink, paper:Horizon.PAPER, W:.48, q:3})}</g>`; };
+    const D = art ? null : v ? Horizon.draw(v, all, icon) : {svg:`<path data-flat d="M0 ${f(base + .3)}H${TW}" stroke="${ICON}" stroke-width=".6"/>` + all.map(m => icon(m, Horizon.INK[1])).join(''), lines:[[[0, base], [TW, base]]]};
+    const svg = (y, h, inner) => `<svg aria-hidden="true" width="${px(TW)}" height="${px(h)}" viewBox="0 0 ${TW} ${h}" style="position:absolute;left:0;top:${px(y)};overflow:visible" fill="none" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
+    const pic = art ? `<div style="position:absolute;left:0;top:${px(top)};width:${px(TW)};height:${px(H)}">${art}</div>` : svg(top, H, D.svg);
+    const grips = art || !edit ? '' : all.map(m => { const w = Math.max(4, m.w), h = Math.max(6, m.i.h); return at(m.x - w, top + m.y - h, w * 2, h + 1, '', 'cursor:ew-resize;touch-action:none;', `data-land data-mark="${esc(m.id)}" title="${esc(name(m))}. Drag to turn it. Double-click to put it back"`); }).join('');
+    const y0 = names + .2, lines = !tied ? '' : M.map(m => { const y1 = art ? top + .8 : top + Math.min(Horizon.meet(D.lines, m.x), m.bare ? 1e9 : m.y - m.i.h + .5), b = y0 + 1.2 + m.lane * 1.8; return `<path d="M${f(m.bend ? m.lx : m.x)} ${f(y0)}${m.bend ? `V${f(b)}H${f(m.x)}` : ''}V${f(Math.max(y1, m.bend ? b + .2 : y0 + .3))}"/>`; }).join('');
+    const label = m => at(m.lx - m.w1 / 2 - 1, names - m.lines.length * 9 - .5, m.w1 + 2, m.lines.length * 9, `<div class="s-mark" data-s="mark" style="white-space:nowrap">${m.lines.map(esc).join('<br>')}</div>`, edit ? 'cursor:ew-resize;touch-action:none;' : '', `data-fr="Landmark"${edit ? ` data-mark="${esc(m.id)}" title="Drag to turn it. Double-click to put it back"` : ''}`);
+    const points = POINTS.map((p, i) => { const s = i % 2 ? 'point2' : 'point'; return at(i * TW / 8, 0, TW / 8, POINTS_H, `<div class="s-${s}" data-s="${s}">${p}</div>`, '', 'data-fr="Compass point"'); }).join('');
+    return `<div data-check="sky"${over ? ' data-over' : ''} style="position:relative;height:${px(foot + POINTS_H)}">${lines ? svg(0, top, `<g stroke="${ICON}" stroke-width=".6">${lines}</g>`) : ''}<div data-slot="sky"${edit ? ` data-img="sky" title="Add a skyline drawing for this place" tabindex="0" role="button"` : ''}>${pic}</div>${M.map(label).join('')}${grips}<div style="position:absolute;left:0;top:${px(foot)};width:${px(TW)};height:${px(POINTS_H)}">${points}</div></div>`;
+  }
+  function older(l, region, art, edit) {
     const H = high(), big = named() ? 1 : 1.35, size = m => Math.max(.55, Math.min(.95, 1.06 - m.km / 2300)) * big, all = seen(l).map(m => { const w = art ? 0 : shape(m.kind)[1] * size(m); return {...m, x:Math.max(w, Math.min(TW - w, toX(m.at)))}; }), {M, over} = place(named() ? all.filter(m => m.name) : []), rows = M.reduce((n, m) => Math.max(n, m.lines.length), 0), C = 9, G = C + H - 1, tied = BOOK.skyLines !== false, deep = tied ? lanes(M) : 0, room = tied ? deep ? 3.5 + deep * 2.4 : 3.5 : 2, top = C + H + room, f = v => +v.toFixed(2);
     const svg = (y, h, inner) => `<svg aria-hidden="true" width="${px(TW)}" height="${px(h)}" viewBox="0 0 ${TW} ${h}" style="position:absolute;left:0;top:${px(y)};overflow:visible" fill="none" stroke="${ICON}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
     let pic = art, grips = [];
