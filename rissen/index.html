@@ -28,7 +28,7 @@ summary{cursor:pointer;padding:.45rem .5rem;font-weight:600;list-style-position:
 .spread{margin:0 auto 28px;position:relative}.sheet{display:flex;transform-origin:0 0;height:var(--h);width:max-content}.spread .pg{flex:none}.spread .pg+.pg{box-shadow:-1px 0 0 #ddd}
 .stage,.pg{color:#1d1d1b;color-scheme:light}.pg{position:relative;background:#fff;overflow:clip}.warn{margin:.5rem 0 0;color:var(--bad);font-weight:600}.warn span{display:block}
 .pg [data-go]{cursor:pointer;pointer-events:auto}.pg a{text-decoration:none}.ed [data-k]{overflow-wrap:normal;line-break:auto;cursor:text;outline:0;border-radius:2px;min-width:1em}.ed [data-k]:hover{box-shadow:0 0 0 2px rgba(0,0,0,.09)}.ed [data-k]:focus{box-shadow:0 0 0 3px #8fb4c9;background:rgba(255,255,255,.85)}
-.pg .t{white-space:pre-line}.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed [data-check=places]{pointer-events:none}.ed [data-check=places] :is([data-k],[data-shift]){pointer-events:auto}.ed .plc.none [data-k]:empty::before{background:#fff;opacity:1}.ed .in:empty{display:inline-block!important}
+.pg .t{white-space:pre-line}.ed [data-k]:empty::before{content:attr(data-ph);color:#8b8b86;opacity:.75}.ed [data-check=places]{pointer-events:none}.ed [data-check=places] :is([data-k],[data-shift]){pointer-events:auto}.ed .plc.none [data-k]:empty::before{background:#fff;opacity:1}.ed .in:empty{display:inline-block!important}.ed .meant:empty:not(:focus,.now)::before{opacity:0!important}.ed .meant:empty:not(:focus,.now):hover::before{opacity:.35!important}
 .ed [data-img],.ed [data-bookimg]{cursor:pointer}.ed [data-img]:hover,.ed [data-bookimg]:hover,.ed .drop,.ed [data-img]:focus-visible,.ed [data-bookimg]:focus-visible{outline:4px dashed #8fb4c9;outline-offset:2px}.ed .room[data-r]{display:flex;align-items:center;justify-content:center}.ed .room[data-r]::after{content:'Add a picture';font:300 17px Montserrat,sans-serif;color:#77776f}.cut{overflow:hidden;text-wrap-style:auto!important}.full{overflow:clip}.ed .cut[data-cut]:not(.opened):not(:hover){-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat,linear-gradient(#000,#000) bottom right/36px 20px no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - var(--last)) no-repeat,linear-gradient(90deg,#000 calc(var(--end) - 40%),rgba(0,0,0,.12) var(--end)) bottom/100% var(--last) no-repeat,linear-gradient(#000,#000) bottom right/36px 20px no-repeat}
 .ed.tight [data-check=column] .t:empty:not([data-tr]:not([data-tr=head]) *){zoom:var(--ask)}.ed.bare [data-check=column] .t:empty:not(:focus,.now,[data-tr]:has(.t:not(:empty)) *){height:0;min-height:0;position:relative;top:-.9lh}.ed.tight [data-check=column] .t:empty:not([data-tr]:not([data-tr=head]) *):is(:focus,.now){zoom:1;margin-bottom:calc((var(--ask) - 1)*1lh)!important;position:relative;z-index:6;background:#fff}.ed.bare [data-check=column] .t:empty:not([data-tr]:not([data-tr=head]) *):is(:focus,.now){margin-bottom:-1lh!important}
 .ed .cut:not(.opened,:empty){position:relative}.ed .cut:not(.opened,:empty)::before,.ed .full:is([data-check=column],[data-check=entry]):not(:has(.opened))::after{content:'\2022\2022\2022';position:absolute;right:0;bottom:0;height:20px;padding:0 2px 0 6px;background:#fff;color:#000;font:700 15px/20px Montserrat,sans-serif;letter-spacing:1px;text-indent:0;text-transform:none;pointer-events:none;z-index:1}
@@ -99,7 +99,13 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 .chbox{position:fixed;z-index:29;pointer-events:none;border:2px solid #5f8ea6;background:rgba(95,142,166,.16);box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600}.chbox[hidden]{display:none}.chbox.no{border-color:#b3412e;color:#b3412e;background:rgba(255,255,255,.85)}.chbox b{position:absolute;left:calc(50% - 1px);border-left:1px dashed #5f8ea6}
 .joins{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.6rem}.joins button{padding:.25rem .5rem;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}.joins [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){.ch{display:none}.joins button{min-height:40px;font-size:14px}}@media(hover:none){.ch{display:none}}
-#list button>span{flex:1;min-width:0}#list .bar{display:block;height:5px;margin:.35rem 0 .2rem;border-radius:3px;overflow:hidden;background:var(--rule)}#list .bar b{display:block;height:100%;background:linear-gradient(90deg,#a8675e,#b39a66,#6f9474)}
+#list button>span{flex:1;min-width:0}#list .bar{display:block;height:5px;margin:.35rem 0 .2rem;border-radius:3px;overflow:hidden;background:var(--rule)}#list .bar b{display:block;height:100%}
+
+/* Leave blank: beside the field being written in, and in an empty picture box or map. In the pages sizes are doubled, as they are drawn at 2px a point */
+.leave{display:flex;align-items:center;gap:.4em;font:400 12.5px/1.2 'RB Montserrat',sans-serif;letter-spacing:0;padding:.3em .55em;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);white-space:nowrap;cursor:pointer}.leave[hidden]{display:none}
+.leave::before{content:'';box-sizing:border-box;width:1em;height:1em;border:1px solid currentColor;border-radius:2px;font-size:1em;line-height:.85em;text-align:center}.leave[aria-checked=true]::before{content:'✓';font-weight:700}
+#leave{position:fixed;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.14)}#pages .leave{pointer-events:auto;font-size:18px;background:#fff;color:#1d1d1b;border-color:#c9c9c4;z-index:4}@media(hover:hover){#pages .leave{opacity:0}#pages :is([data-slot]:hover>.leave,.pg:hover [data-leave=map],.leave:focus-visible){opacity:1}}
+@media(max-width:52rem),(pointer:coarse) and (max-height:32rem){#leave{min-height:40px;font-size:14px}#pages .leave{font-size:26px}}
 </style>
 </head>
 <body data-view="pages">
@@ -115,6 +121,7 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 <button id="status" type="button" title="Saving, opening and earlier versions"></button>
 <button id="export" class="main" type="button">Export</button>
 </header>
+<button id="leave" class="leave" type="button" role="checkbox" aria-checked="false" data-leave="" title="Counts as finished" hidden>Leave blank</button>
 <section id="writer" aria-label="Write this line" hidden><div><span id="wwhere" aria-live="polite"></span><button type="button" data-w="-1">Back</button><button type="button" data-w="1">Next</button><button type="button" class="main" data-w="done">Done</button></div><textarea id="wtext" rows="1" aria-labelledby="wwhere" spellcheck="true"></textarea><p id="wnote" hidden>interactive, powder keg, knife edge</p></section>
 <aside id="side" aria-label="Contents"><button id="bookside" type="button" data-books aria-haspopup="menu" aria-expanded="false">Books</button><label><span class="vh">Find a name or any words</span><input id="filter" type="search" placeholder="Find names or words"></label><div id="list"></div><p id="total"></p><button type="button" data-dark>Dark mode</button></aside>
 <main id="v-pages"><div id="stagebox"><div id="pages"></div><div id="zoombox" role="group" aria-label="Zoom the pages"><button id="two" type="button" aria-pressed="false">Spread</button><button id="zout" type="button" aria-label="Zoom out">−</button><select id="zoom" aria-label="Zoom"><option value="fit">Fit width</option><option data-now hidden value=""></option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select><button id="zin" type="button" aria-label="Zoom in">+</button></div></div><aside id="panel" aria-label="Settings"></aside></main>
@@ -209,13 +216,21 @@ const Book = {
   sorted:items => items.map((x, i) => [x, i]).sort(([a, i], [b, j]) => (filled(b.name) - filled(a.name)) || a.name.localeCompare(b.name, 'en-GB', {sensitivity:'base'}) || i - j),
   get(obj, path) { return path.split('.').reduce((o, k) => o == null ? undefined : o[k], obj); },
   set(obj, path, v) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], obj)[last] = v; },
+  /* ---------- blanks left on purpose ----------
+     blank: {'ranks.3.who.0.1':true} says that field is meant to be empty, so it counts as finished. Entries of a list go by their ID, since they move.
+     'map' is a map with no keys. Writing in a field takes its mark away (App.edit) */
+  blankKey:(l, k) => k.replace(/^items\.(\d+)\./, (_, i) => `items.${(l.items[i] || {}).id}.`),
+  meant:(l, k) => !!(l.blank && l.blank[Book.blankKey(l, k)]),
+  mark(l, keys, on) { const B = {...(l.blank || {})}; for (const k of keys) { if (on) B[Book.blankKey(l, k)] = true; else delete B[Book.blankKey(l, k)]; } return B; },
+  /* the marks go along when fields change places: to gives the new key, or nothing */
+  remark:(l, to) => l.blank ? {blank:Object.fromEntries(Object.keys(l.blank).map(to).filter(Boolean).map(k => [k, true]))} : {},
   /* the written parts of a place, for the counts in the list and the Check tab */
   parts(l, kind = 'loc') {
-    /* at: where the first gap is, for the links in the Check tab. ks holds the key of each value */
-    const t = (n, vals, ks) => ({name:n, done:vals.filter(filled).length, all:vals.length, at:ks[vals.findIndex(v => !filled(v))] || ks[0]}), at = (n, ks) => t(n, ks.map(k => Book.get(l, k)), ks);
+    /* at: where the first gap is, for the links in the Check tab. ks holds the key of each value, gaps the keys still to write */
+    const ok = (v, k) => filled(v) || Book.meant(l, k), t = (n, vals, ks) => { const gaps = ks.filter((k, i) => !ok(vals[i], k)); return {name:n, done:vals.length - gaps.length, all:vals.length, at:gaps[0] || ks[0], gaps}; }, at = (n, ks) => t(n, ks.map(k => Book.get(l, k)), ks);
     if (kind === 'entries') return [['Names', 'name'], ['Descriptions', 'desc'], ['Drawings', 'art']].map(([n, f]) => at(n, Book.sorted(l.items).map(([, i]) => `items.${i}.${f}`))).filter(x => x.all);
     /* only the map keys that have been started count, since a map need not use all ten: none yet is one thing still to do */
-    const keys = (n, pick) => { const on = l.places.map((r, i) => pick.map(j => [r[j], `places.${i}.${j}`])).filter(k => k.some(([v]) => filled(v))), open = on.filter(k => !k.every(([v]) => filled(v))).length, all = on.flat(); return {...(on.length ? t(n, all.map(x => x[0]), all.map(x => x[1])) : t(n, [''], ['map'])), note:on.length ? `${open} unfinished` : 'none yet'}; };
+    const keys = (n, pick) => { const on = l.places.map((r, i) => pick.map(j => [r[j], `places.${i}.${j}`])).filter(k => k.some(([v]) => filled(v))), open = on.filter(k => !k.every(([v, q]) => ok(v, q))).length, all = on.flat(); return {...(on.length ? t(n, all.map(x => x[0]), all.map(x => x[1])) : t(n, [''], ['map'])), note:on.length ? `${open} unfinished` : 'none yet'}; };
     const cells = Book.cells(l), tabs = Book.tabs(l).map(t => ({...t, name:Book.tabName(l, t)}));
     const tabled = (n, x) => { const c = cells.filter(c => c.a === x.a && c.t === x.t); return t(n, c.map(c => c.v), c.map(c => c.k)); }, area = a => tabs.filter(t => t.a === a).map(x => tabled(x.name, x));
     if (kind === 'gen') return tabs.map(x => tabled(l.pages > 1 ? `Page ${x.a + 1}, ${x.name}` : x.name, x));
@@ -259,7 +274,7 @@ const Book = {
     L.forEach((v, a) => v.on.forEach((e, i) => { where[e.old.join('')] = [a, i, e.x]; }));
     const ranks = [...L.map(v => { const who = [...v.on.map(e => e.w), ...v.off]; lost.push(...who.slice(4)); return {n:v.on.length, who:who.slice(0, 4)}; }), ...rest].slice(0, 5).map(r => ({n:r.n, who:Array.from({length:4}, (_, i) => r.who[i] || ['', '', ''])}));
     const at = {}; L.forEach((v, a) => v.on.forEach((e, i) => { if (e.x) at[`${a}${i}`] = Math.round(e.x * 100) / 100; }));
-    const out = {ranks, rankCount:L.length, at, ...(lost.length ? {notes:[l.notes, ...lost.map(w => w.filter(filled).join(', '))].filter(filled).join('\n')} : {})}; if (!l.joins) return out;
+    const out = {ranks, rankCount:L.length, at, ...Book.remark(l, k => { const m = /^ranks\.(\d)\.who\.(\d)\.(\d)$/.exec(k), w = m && where[m[1] + m[2]]; return m ? w && `ranks.${w[0]}.who.${w[1]}.${m[3]}` : k; }), ...(lost.length ? {notes:[l.notes, ...lost.map(w => w.filter(filled).join(', '))].filter(filled).join('\n')} : {})}; if (!l.joins) return out;
     let J = old.map(([a, b, c, d]) => [where[`${a}${b}`], where[`${c}${d}`]]).filter(([a, b]) => a[0] > b[0]); const now = where[`${t}${j}`];
     out.joins = Book.joinSet(J.map(([a, b]) => [a[0], a[1], b[0], b[1]])); if (t !== u) Object.assign(out.joins, Book.nearest({...l, ...out}, now[0], now[1])); return out;
   },
@@ -299,8 +314,10 @@ const Book = {
       const t = (A.tabs || [])[i] || {}, w = Array.isArray(t.w) && t.w.length === (+t.cols || 3) && t.w.every(v => v > 0) ? t.w.map(Number) : null;
       if (t.die === 'd6>d6') t.die = +t.groups === 2 ? 'd12' : 'd20';                                                       /* V05's d6 to d6 */
       return {...(t.roll === false ? {roll:false} : {}), title:str(t.title), die:DICE.includes(t.die) ? t.die : die, cols:Math.max(1, Math.min(4, Math.round(+t.cols) || 3)), heads:row(t.heads, 4), w, rows:rows(t.rows, 20, 4)}; })}; });
+    const blank = o => { const B = Object.entries(o && o.blank && typeof o.blank === 'object' ? o.blank : {}).filter(([, v]) => v).map(([k]) => [k, true]); return B.length ? {blank:Object.fromEntries(B)} : {}; };
     const items = a => (Array.isArray(a) ? a : []).map(x => ({id:str(x.id), name:str(x.name), desc:str(x.desc), art:str(x.art)}));
     const shared = l => {                                               /* what places and factions have in common */
+      const B = blank(l); delete l.blank; Object.assign(l, B);
       for (const k of ['name', 'suffix', 'tagline', 'status', 'desc', 'mapArt', 'splash', 'notes']) l[k] = str(l[k]); l.titleWhite = !!l.titleWhite;
       l.ground = ['city', 'plain', 'art', 'artonly'].includes(l.ground) ? l.ground : 'plain'; l.seed = +l.seed || 1;
       l.town = l.town && typeof l.town === 'object' && !Array.isArray(l.town) ? Object.fromEntries(Object.entries(l.town).filter(([k]) => k in BLOCKS.DEF || k === 'at')) : undefined; if (!l.town) delete l.town;      /* how its streets are drawn; what is not set is BLOCKS.DEF */
@@ -348,8 +365,8 @@ const Book = {
       }
       delete f.items; delete f.itemsTitle; return f;
     });
-    for (const k of ['fauna', 'flora']) { const x = b[k] || {}; b[k] = {id:k, title:str(x.title ?? BACK[k].name), per:Math.max(2, Math.min(6, Math.round(+x.per) || 4)), items:items(x.items)}; }
-    b.generators = (Array.isArray(b.generators) ? b.generators : S.generators || []).map(g => ({id:str(g.id) || slug(g.name || 'generator'), name:str(g.name), status:str(g.status), notes:str(g.notes), pages:Math.max(1, Math.min(4, Math.round(+g.pages) || 1)), areas:areas(g.areas, 4, 'd20', 1)}));
+    for (const k of ['fauna', 'flora']) { const x = b[k] || {}; b[k] = {id:k, title:str(x.title ?? BACK[k].name), per:Math.max(2, Math.min(6, Math.round(+x.per) || 4)), items:items(x.items), ...blank(x)}; }
+    b.generators = (Array.isArray(b.generators) ? b.generators : S.generators || []).map(g => ({id:str(g.id) || slug(g.name || 'generator'), name:str(g.name), status:str(g.status), notes:str(g.notes), pages:Math.max(1, Math.min(4, Math.round(+g.pages) || 1)), areas:areas(g.areas, 4, 'd20', 1), ...blank(g)}));
     b.notes = (Array.isArray(b.notes) ? b.notes : []).map(o => ({id:str(o.id) || 'note', name:str(o.name), items:(Array.isArray(o.items) && o.items.length ? o.items : [{}]).map(x => ({id:str(x.id), name:str(x.name), desc:str(x.desc)}))}));
     /* one ID, one thing */
     const ids = new Set(Object.keys(BACK)); for (const r of b.regions) { ids.add(r.id); r.locs.forEach(l => ids.add(l.id)); }
@@ -1301,13 +1318,15 @@ function Page(ix, entry, n, o = {}) {
   const F = (k, s, ph, extra = '', cls = '', fmt) => {
     const v = Book.get(L, k) || '', st = extra ? ` style="${extra}"` : '';
     if (!edit) return `<div class="t s-${s} ${cls}" data-s="${s}"${st}>${fmt ? fmt(v) : esc(v)}</div>`;
-    return `<div class="t s-${s} ${cls}" data-s="${s}" data-k="${k}" data-ph="${esc(ph)}" contenteditable="${PLAIN}" spellcheck="true" role="textbox" aria-label="${esc(ph)}"${fmt ? ` data-fmt="${fmt === keepItems ? 'items' : 'hyphens'}"` : ''}${st}>${fmt ? fmt(v) : esc(v)}</div>`;
+    return `<div class="t s-${s} ${cls}${Book.meant(L, k) ? ' meant' : ''}" data-s="${s}" data-k="${k}" data-ph="${esc(ph)}" contenteditable="${PLAIN}" spellcheck="true" role="textbox" aria-label="${esc(ph)}"${fmt ? ` data-fmt="${fmt === keepItems ? 'items' : 'hyphens'}"` : ''}${st}>${fmt ? fmt(v) : esc(v)}</div>`;
   };
   /* a note: one sheet as long as its words, each part a heading and its text, in the order they were written */
   if (kind === 'note') return `<section class="pg note${edit ? ' ed' : ''}" data-page="0" data-n="0" data-id="${entry.id}" data-kind="note" lang="en-GB" style="width:${px(PW)};min-height:${px(PH)};box-sizing:border-box;padding:${px(40)} ${px((PW - TW) / 2)}" aria-label="Note">` +
     `<div data-fr="Title">${F('name', 'title2', 'Note', 'line-height:1.2')}</div>` + L.items.map((x, i) => `<div data-item="${i}" style="margin-top:${px(20)}">${edit || filled(x.name) ? `<div data-fr="Heading">${F(`items.${i}.name`, 'place', 'Heading')}</div>` : ''}<div data-fr="Text" style="margin-top:${px(4)}">${F(`items.${i}.desc`, 'loc', 'Write here', `white-space:pre-wrap;line-height:${px(13.5)}`)}</div></div>`).join('') +
     (edit ? `<button type="button" class="addpart" data-addpart>Add a part</button>` : '') + '</section>';
   const has = k => edit || filled(Book.get(L, k));
+  /* a tick box in an empty picture box or map, which says that it is meant to be empty */
+  const leave = (k, css = 'left:0;right:0;bottom:12px;') => edit ? `<button type="button" class="leave" role="checkbox" data-leave="${k}" title="Counts as finished" aria-checked="${Book.meant(L, k)}" style="position:absolute;${css}margin:auto;width:fit-content">Leave blank</button>` : '';
   const slot = (k, label) => edit ? `data-img="${k}" title="${esc(label)}" tabindex="0" role="button"` : '';
   /* a picture: its own vector drawing, or the image itself */
   const picture = (id, w, h, fit) => {                              // no height: as tall as the box it is in
@@ -1438,12 +1457,13 @@ function Page(ix, entry, n, o = {}) {
       }
       s += at(X + (c ? 168.7 : 20.85), 134.6, 136, 397, g, `display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(min-content,1fr));`, 'data-check="places"');
     }
+    if (!L.places.some((P, i) => P.some(filled) || Keys.fresh(L.id, i))) s += at(X, (CT + BOTTOM) / 2 - 10, TW, 20, leave('map', 'left:0;right:0;top:0;'), 'pointer-events:none;');
     return s + exits();
   }
 
   function p4() {
     const cry = (L.cries || []).map((c, i) => [c, i]).filter(([c]) => edit || filled(c));
-    const foot = kind === 'faction' && L.foot !== 'art' ? '' : fillBlock(.5, NAVTEXT) + (L.foot === 'art' ? `<div data-slot="art" ${slot('footArt', 'Add a picture')} style="margin-top:${px(8)};height:${px(L.footH)};overflow:hidden;${IMAGES.has(L.footArt) ? '' : `background:${BOX}`}"${IMAGES.has(L.footArt) ? '' : ' data-r'} class="foot">${picture(L.footArt, TW, L.footH, 'cover')}</div>` : cry.length ? `<div style="display:flex;margin-top:${px(8)}">` + cry.map(([, i], k) => `<div style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 ${px(k === cry.length - 1 ? 0 : 6)} 0 ${px(k ? 6 : 0)}">` +
+    const foot = kind === 'faction' && L.foot !== 'art' ? '' : fillBlock(.5, NAVTEXT) + (L.foot === 'art' ? `<div data-slot="art" ${slot('footArt', 'Add a picture')} style="${edit ? 'position:relative;' : ''}margin-top:${px(8)};height:${px(L.footH)};overflow:hidden;${IMAGES.has(L.footArt) ? '' : `background:${BOX}`}"${IMAGES.has(L.footArt) ? '' : ' data-r'} class="foot">${picture(L.footArt, TW, L.footH, 'cover')}${IMAGES.has(L.footArt) ? '' : leave('footArt')}</div>` : cry.length ? `<div style="display:flex;margin-top:${px(8)}">` + cry.map(([, i], k) => `<div style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 ${px(k === cry.length - 1 ? 0 : 6)} 0 ${px(k ? 6 : 0)}">` +
       (k ? `<div data-r style="position:absolute;left:0;top:0;bottom:0;width:${px(.25)};background:${RULE}"></div>` : '') + `<div data-fr="Cry ${i + 1}" style="width:100%">${F(`cries.${i}`, 'cry', 'Cry', 'text-wrap:balance;', '', keepHyphens)}</div></div>`).join('') + '</div>' : '');
     const T = stack(1);
     return placed(1, NAV_BOTTOM + 14, [T || '<div></div>', foot], T, false);
@@ -1497,7 +1517,7 @@ function Page(ix, entry, n, o = {}) {
   function entries() {
     const y0 = n ? CT + 4 : CT + 38, h = (538 - y0) / L.per, H = h - 12, W = Math.min(120, H * 1.25);
     return (n ? '' : at(X, NAV_BOTTOM + 8, TW, null, heading('title', 'Title'))) + Book.sorted(L.items).slice(n * L.per, (n + 1) * L.per).map(([x, i], k) => { const m = IMAGES.has(x.art);
-      return at(X, y0 + k * h, TW, H, at(0, 0, W, H, picture(x.art, W, H, 'contain'), m ? 'overflow:hidden;' : `background:${BOX};`, (m ? '' : 'data-r ') + 'data-slot="art" ' + slot(`items.${i}.art`, 'Add the drawing')) +
+      return at(X, y0 + k * h, TW, H, at(0, 0, W, H, picture(x.art, W, H, 'contain') + (m ? '' : leave(`items.${i}.art`)), m ? 'overflow:hidden;' : `background:${BOX};`, (m ? '' : 'data-r ') + 'data-slot="art" ' + slot(`items.${i}.art`, 'Add the drawing')) +
         `<div style="position:absolute;left:${px(W + 14)};right:0;top:0"><div data-fr="Name">${F(`items.${i}.name`, 'place', 'Name')}</div><div data-fr="Description" style="margin-top:${px(4)}">${F(`items.${i}.desc`, 'pdesc', 'Description')}</div></div>`, '', `data-item="${i}" data-check="entry"`); }).join('');
   }
   const blank = n >= entry.real, body = blank ? '' : {region:[r1, r2], loc:[p1, p2, p3, p4], faction:[p1, f2, p3, p4]}[kind]?.[n]() ?? (kind === 'gen' ? g1() : entries());
@@ -2683,7 +2703,7 @@ const Merge = {
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
     path = path.replace(/^itemTable/, 'areas.1'); const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators', notes:'Notes'}[top] || 'Settings';
-    const known = {links:'Lines in the hierarchy', joins:'Lines in the hierarchy', at:'Places in the hierarchy', notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
+    const known = {blank:'Left blank on purpose', links:'Lines in the hierarchy', joins:'Lines in the hierarchy', at:'Places in the hierarchy', notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
     const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
   },
   words(v) { if (v === undefined || v === null || v === '') return ''; if (typeof v === 'string') return /^img-\w+$/.test(v) ? 'a picture' : v; if (typeof v === 'number') return String(v); if (typeof v === 'boolean') return v ? 'on' : 'off'; if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.filter(filled).map(Merge.words).join(', '); return ''; },
@@ -2791,6 +2811,8 @@ const App = {
   /* ---------- changing the book: every edit goes through here, so everything can be undone ---------- */
   path:id => Book.where(id),
   edit(list, o = {}) {                                              // list: [[path, value]]
+    /* words in a field that was left blank on purpose take that mark away */
+    const cur = App.path(App.cur), at = cur + '.', l = cur && Book.get(BOOK, cur); if (l && l.blank) { const k = list.filter(([p, v]) => p.startsWith(at) && filled(v)).map(([p]) => p.slice(at.length)).filter(k => Book.meant(l, k)); if (k.length) list = [...list, [at + 'blank', Book.mark(l, k, false)]]; }
     const ch = list.map(([p, v]) => [p, Book.get(BOOK, p), v]).filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b)); if (!ch.length) return false;
     ch.forEach(([p, , v]) => Book.set(BOOK, p, v));
     const last = App.undo[App.undo.length - 1], now = Date.now();
@@ -2853,12 +2875,13 @@ const App = {
   toPart(a) { const P = $('#pages'), S = $$('#pages .sheet'); if (!a || !S.length) { P.scrollTop = 0; return; } const r = S[Math.min(a.i, S.length - 1)].getBoundingClientRect(); P.scrollTop += r.top - P.getBoundingClientRect().top + a.y * r.height; P.scrollLeft = a.x; },
   go(id) { if (!App.ix.byId[id]) return; Writer.close(); const was = App.ix.byId[App.cur], part = App.view === 'pages' && was && was.kind === App.ix.byId[id].kind ? App.part() : null; App.cur = id; try { localStorage.setItem(Books.key('rissen-last'), id); } catch (e) {} if (App.view !== 'pages') App.show('pages'); else App.refresh(); App.toPart(part); document.body.classList.remove('list-open'); const a = $(`#list details [data-id="${id}"]`); if (a) (a.closest('details').open ? a : a.closest('details')).scrollIntoView({block:'nearest'}); },
   settings(on) { document.body.classList.toggle('panel-open', on); $$('.tabs button').forEach(b => b.setAttribute('aria-selected', on ? 'settings' in b.dataset : b.dataset.view === App.view)); },
-  show(v) { Writer.close(); App.view = v; App.settings(false); for (const k of ['pages', 'map', 'check']) $('#v-' + k).hidden = k !== v; document.body.dataset.view = v; if (v === 'pages') App.refresh(); if (v === 'check') App.check(); if (v === 'map') App.map(); },
+  show(v) { Writer.close(); App.view = v; $('#leave').hidden = true; App.settings(false); for (const k of ['pages', 'map', 'check']) $('#v-' + k).hidden = k !== v; document.body.dataset.view = v; if (v === 'pages') App.refresh(); if (v === 'check') App.check(); if (v === 'map') App.map(); },
   /* redraw, and leave the caret where it was */
   refresh() { const f = document.activeElement && document.activeElement.closest('#pages [data-k]'), k = f && f.dataset.k, was = k && f.textContent, at = k && caretAt(f); App.redraw(); if (k) { const n = $(`#pages [data-k="${k}"]`); if (n) { n.focus({preventScroll:true}); caretTo(n, shifted(was, n.textContent, at)); } } },
   redraw() { App.ix = Book.index(); if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id; App.list(); App.pages(); App.panel(); App.buttons(); Books.titles(); },
-  /* how much is written, as a bar: the red to green runs the whole width and is uncovered from the left. The number is its tooltip */
-  bar(l, kind) { if (l.status === 'Final') return 'Final'; const n = Math.round(Book.progress(l, kind) * 100), t = `${n}% written`; return `<i class="bar" role="img" aria-label="${t}" title="${t}"><b style="clip-path:inset(0 ${100 - n}% 0 0)"></b></i>`; },
+  /* how much is written, as a bar in one colour: muted red at 0%, through ochre at 50%, to sage at 100%. The number is its tooltip */
+  tint(n) { const C = [[168, 103, 94], [179, 154, 102], [111, 148, 116]], i = n < 50 ? 0 : 1, f = n / 50 - i; return `rgb(${C[i].map((v, j) => Math.round(v + (C[i + 1][j] - v) * f)).join()})`; },
+  bar(l, kind) { if (l.status === 'Final') return 'Final'; const n = Math.round(Book.progress(l, kind) * 100), t = `${n}% written`; return `<i class="bar" role="img" aria-label="${t}" title="${t}"><b style="background:${App.tint(n)};clip-path:inset(0 ${100 - n}% 0 0)"></b></i>`; },
   list() {
     const q = slug($('#filter').value || '-').replace('untitled', '');
     const places = BOOK.regions.map(r => {
@@ -2922,13 +2945,13 @@ const App = {
     if (Phone.on) $$('#pages [data-k]').forEach(f => f.removeAttribute('contenteditable'));
     App.fit(); App.after(); box.scrollTop = top; Writer.redrawn(); Cells.paint();
   },
-  fit() { const z = App.scale(); $$('#pages .spread').forEach(s => { const n = s.querySelectorAll('.pg').length, sh = s.querySelector('.sheet'); s.style.width = n * PW * U * z + 'px'; sh.style.transform = `scale(${z})`; sh.style.width = n * PW * U + 'px'; const nt = s.querySelector('.pg.note'); s.style.setProperty('--h', (nt ? nt.offsetHeight : PH * U) * z + 'px'); }); App.zoomLabel(); },
+  fit() { const z = App.scale(); $$('#pages .spread').forEach(s => { const n = s.querySelectorAll('.pg').length, sh = s.querySelector('.sheet'); s.style.width = n * PW * U * z + 'px'; sh.style.transform = `scale(${z})`; sh.style.width = n * PW * U + 'px'; const nt = s.querySelector('.pg.note'); s.style.setProperty('--h', (nt ? nt.offsetHeight : PH * U) * z + 'px'); }); App.zoomLabel(); Leave.show(); },
   /* zoom only the pages, keeping whatever is under the pointer (or the middle of the view) where it is */
   zoomTo(z, x, y) {
     const P = $('#pages'), b = P.getBoundingClientRect(); x = x ?? b.left + P.clientWidth / 2; y = y ?? b.top + P.clientHeight / 2;
     const S = $$('#pages .spread'), tall = s => s.querySelector('.pg').getBoundingClientRect().height, gap = s => { const q = s.getBoundingClientRect(); return y < q.top ? q.top - y : y > q.bottom ? y - q.bottom : 0; }, s = S.reduce((a, c) => gap(c) < gap(a) ? c : a, S[0]), q = s.getBoundingClientRect(), fx = (x - q.left) / q.width, fy = (y - q.top) / tall(s);
     App.zoom = z === 'fit' ? z : Math.round(Math.max(25, Math.min(400, z)) * 10) / 10; App.fit();
-    const n = s.getBoundingClientRect(); P.scrollLeft += n.left + fx * n.width - x; P.scrollTop += n.top + fy * tall(s) - y;
+    const n = s.getBoundingClientRect(); P.scrollLeft += n.left + fx * n.width - x; P.scrollTop += n.top + fy * tall(s) - y; Leave.show();
     try { localStorage.setItem('rissen-zoom', App.zoom); } catch (e) {}
   },
   percent:() => App.scale() * U / (96 / 72) * 100,
@@ -2948,13 +2971,13 @@ const multi = k => k === 'desc' || k === 'intro';
 /* Enter puts a line break in these; names, titles, headings and quest types stay on one line */
 const breaks = k => multi(k) || !/^(name|short|suffix|nav)$|title$|^quests\.|\.heads\.|^items\.\d+\.name$/i.test(k);
 function typed(el) {
-  const k = el.dataset.k; let v = readField(el); if (!v) { if (el.firstChild) el.textContent = ''; }
+  const k = el.dataset.k; let v = readField(el); if (!v) { if (el.firstChild) el.textContent = ''; } else el.classList.remove('meant');
   if (!breaks(k)) v = v.replace(/\s*\n\s*/g, ' ');
   App.edit([[App.path(App.cur) + '.' + k, v], ...Shape.follow(k, v)], {typing:true}); if (k === 'name') Shape.fresh.delete(App.cur);
   const p = /^places\.(\d+)\.([12])$/.exec(k); if (p) { const a = App.ix.byId[App.cur].obj.places[p[1]], c = el.parentElement.querySelector('.cm'); if (c) c.textContent = filled(a[1]) && filled(a[2]) ? ', ' : ' '; }
   if (k.startsWith('places.')) { const pl = el.closest('.plc'); const i = +pl.dataset.place, none = !App.ix.byId[App.cur].obj.places[i].some(filled); pl.classList.toggle('none', none); if (none) Keys.add = {id:App.cur, i}; }
   const tb = /^areas\.\d\.tabs\.\d\.rows\./.test(k) && el.closest('[data-tb]'); if (tb) { const {tab, n} = Book.tabAt(App.ix.byId[App.cur].obj, k), line = Book.lines(tab, n); tb.querySelectorAll('[data-tr]:not([data-tr=head])').forEach((r, i) => r.toggleAttribute('data-noline', !line[i])); }
-  if (el === document.activeElement) Cut.open(el);
+  if (el === document.activeElement) Cut.open(el); Leave.show();
   clearTimeout(App.tAfter); App.tAfter = setTimeout(() => { App.after(); App.panelSync(k); }, 160);
   clearTimeout(App.tList); App.tList = setTimeout(() => App.list(), 900);
 }
@@ -3096,18 +3119,39 @@ App.mark = () => {
   const w = App.editing && App.editing.id === App.cur ? App.whereIs(App.editing.k) : null, n = $('#now'); if (!n) return;
   n.innerHTML = w && w[1] ? `<b>Editing</b> ${esc(w[1])}` : ''; $$('#panel details').forEach(d => d.classList.toggle('editing', !!w && d.dataset.s === w[0]));
 };
+/* Leave blank: a small tick box beside the blank field being written in, or the blank cells chosen. Pictures and an empty map have their own on the page (leave in page.js) */
+const Leave = {
+  el:() => Writer.el() || (document.activeElement && document.activeElement.closest('#pages [data-k]')),
+  /* the blanks it is about; none where there are words. A blank line of the hierarchy can be too small to click, so its tick also shows from the other two lines of the entry, once those are written */
+  near(l, k) { const m = /^(ranks\.\d\.who\.\d)\.\d$/.exec(k), g = m && Book.get(l, m[1]), b = g ? [0, 1, 2].filter(i => !filled(g[i])) : []; return b.length === 1 ? [`${m[1]}.${b[0]}`] : [k]; },
+  keys() { const l = App.ix.byId[App.cur].obj, el = Leave.el(); return ['region', 'note'].includes(App.ix.byId[App.cur].kind) || App.view !== 'pages' ? [] : (Cells.sel ? Cells.keys(Cells.box()).flat() : el ? Leave.near(l, el.dataset.k) : []).filter(k => !filled(Book.get(l, k))); },
+  show() {
+    const b = $('#leave'), ks = Leave.keys(), el = Leave.el(), one = !Cells.sel && ks[0] && el && el.dataset.k !== ks[0], R = (one ? [el] : ks.map(k => Cells.el(k))).filter(Boolean).map(e => e.getBoundingClientRect()), P = $('#pages').getBoundingClientRect(); b.hidden = !R.length; if (b.hidden) return; b.textContent = one ? `Leave ${['rank', 'name', 'notes'][ks[0].slice(-1)]} blank` : 'Leave blank';
+    b.setAttribute('aria-checked', ks.every(k => Book.meant(App.ix.byId[App.cur].obj, k))); const right = Math.max(...R.map(r => r.right)), top = Math.min(...R.map(r => r.top)), foot = Math.max(...R.map(r => r.bottom)), w = b.offsetWidth, h = b.offsetHeight, side = right + 6 + w < P.right - 14;
+    b.style.left = Math.max(P.left + 4, side ? right + 6 : Math.min(right, P.right - 14) - w) + 'px'; b.style.top = (side ? (top + foot - h) / 2 : foot + 5) + 'px'; b.style.visibility = foot < P.top || top > P.bottom ? 'hidden' : '';
+  },
+  set(b) {
+    const p = App.path(App.cur) + '.blank', l = App.ix.byId[App.cur].obj, own = b.dataset.leave, s = Cells.sel; App.edit([[p, Book.mark(l, own ? [own] : Leave.keys(), b.getAttribute('aria-checked') !== 'true')]]);
+    App.refresh(); if (s) Cells.choose(s.b, s.from, s.to); if (own) { const n = $(`#pages [data-leave="${own}"]`); if (n) n.focus({preventScroll:true}); } Leave.show();
+  },
+  wire() {
+    addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-leave]')) { e.preventDefault(); e.stopPropagation(); } }, true);          /* the cursor stays in its field */
+    addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-leave]'); if (b) { e.preventDefault(); e.stopPropagation(); Leave.set(b); } }, true);
+    const P = $('#pages'), soon = () => setTimeout(Leave.show); P.addEventListener('scroll', Leave.show, {passive:true}); addEventListener('resize', soon); P.addEventListener('focusin', soon); P.addEventListener('focusout', soon);
+  },
+};
 /* adding and deleting the keys on a map */
 const MapKeys = {
   map() { const g = $('#pages svg.ground'); return App.prompts && g && g.dataset.ground !== 'artonly' ? g.closest('.pg') : null; },
   at(x, y, pad) { const far = pl => { const r = Keys.rect(pl); return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); }; if (!MapKeys.map()) return null; const l = $$('#pages .plc').map(pl => [far(pl), pl]).filter(a => a[0] <= pad).sort((a, b) => a[0] - b[0]); return l.length ? l[0][1] : null; },
   point(x, y) { const pg = MapKeys.map(); if (!pg) return null; const b = pg.getBoundingClientRect(), k = PW / b.width, X = X0(+pg.dataset.page % 2 ? 'R' : 'L'), p = [(x - b.left) * k, (y - b.top) * k]; return p[0] > X && p[0] < X + TW && p[1] > CT && p[1] < BOTTOM ? {p, X, pg, b, k} : null; },
-  blank:(t, x, y) => !!MapKeys.point(x, y) && !t.closest('[data-go]') && !MapKeys.at(x, y, 3),
+  blank:(t, x, y) => !!MapKeys.point(x, y) && !t.closest('[data-go],[data-leave]') && !MapKeys.at(x, y, 3),
   create(x, y) {
     const q = MapKeys.point(x, y), l = App.ix.byId[App.cur].obj, w = App.path(App.cur); if (!q) return;
     /* of the ten, the unwritten one whose own spot is nearest */
     const free = l.places.map((p, i) => i).filter(i => !l.places[i].some(filled)).sort((a, b) => { const d = i => Math.hypot(q.X + (i % 2 ? 168.7 : 20.85) - q.p[0], 134.6 + 79.4 * Math.floor(i / 2) - q.p[1]); return d(a) - d(b); });
     if (!free.length) return notice('This map has ten keys, which is all it can hold. Delete one to make room.');
-    const i = free[0]; Keys.add = {id:App.cur, i}; App.pages();
+    const i = free[0], old = l.blank && Object.keys(l.blank).filter(k => k.startsWith(`places.${i}.`)); if (old && old.length) App.edit([[w + '.blank', Book.mark(l, old, false)]]); Keys.add = {id:App.cur, i}; App.pages();
     const pl = $(`#pages [data-place="${i}"]`), pg = pl.closest('.pg'), b = pg.getBoundingClientRect(), k = PW / b.width, r = Keys.rect(pl), lim = (v, a, z) => Math.max(a, Math.min(z, v)), was = l.pos[i];
     const to = [lim(q.p[0] - 7, q.X + 5, q.X + TW - 141), lim(q.p[1] - 7, CT + 5, BOTTOM - 62)], now = [(r.left - b.left) * k, (r.top - b.top) * k];
     App.edit([[`${w}.pos.${i}`, to.map((v, j) => Math.round((was[j] + v - now[j]) * 10) / 10)]], {typing:true}); App.pages(); if (Phone.on) return App.focus(`places.${i}.0`); const el = $(`#pages [data-k="places.${i}.0"]`); el.focus({preventScroll:true}); caretEnd(el);
@@ -3337,7 +3381,7 @@ App.check = async () => {
   box.innerHTML = `<h2>Does not fit</h2><p class="what">Pages with more in them than there is room for. Shorten the words until they fit.</p>${bad.length ? `<ul>${bad.map(([e, w]) => `<li>${link(e)}<span>${w.map(esc).join('<br>')}</span></li>`).join('')}</ul>` : '<p>Every page holds its words.</p>'}` +
     (dup.length ? `<h2>The same words in two places</h2><p class="what">The same sentence is used in two places, perhaps a copy left in by mistake.</p><ul>${dup.map(([a, b, n, v]) => `<li>${link(a)}<span>${esc(n)} matches ${esc(b.name)}: “${esc(v.slice(0, 90))}${v.length > 90 ? '…' : ''}”</span></li>`).join('')}</ul>` : '') +
     (SkyArt.missing().length ? `<h2>Skyline pieces still to draw</h2><p class="what">Skyline shapes you have not drawn yet. The editor’s own drawings stand in until you load yours.</p><p>${SkyArt.missing().join(', ')}</p>` : '') +
-    `<h2>Still to write</h2><p class="what">Everything in the book, with how much of it is filled in and which parts still have gaps. Click a part to go to its first gap.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Page</th><th>Status</th><th>Written</th><th>Missing</th></tr></thead><tbody>${App.ix.list.filter(e => e.kind !== 'region').map(e => { const miss = Book.parts(e.obj, e.kind).filter(p => p.done < p.all); return `<tr><td>${link(e)}</td><td>${e.page}</td><td>${esc(e.obj.status)}</td><td>${Math.round(Book.progress(e.obj, e.kind) * 100)}%</td><td>${miss.map(p => `<button type="button" class="link miss" data-id="${esc(e.id)}" data-gap="${p.at}">${esc(p.name) + (p.note ? ` (${p.note})` : p.done ? ` (${p.done} of ${p.all})` : '')}</button>`).join(', ')}</td></tr>`; }).join('')}</tbody></table></div>`;
+    `<h2>Still to write</h2><p class="what">Everything in the book, with how much of it is filled in and which parts still have gaps. Blanks ticked as left on purpose count as finished. Click a part to go to its first gap.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Page</th><th>Status</th><th>Written</th><th>Missing</th></tr></thead><tbody>${App.ix.list.filter(e => e.kind !== 'region').map(e => { const miss = Book.parts(e.obj, e.kind).filter(p => p.done < p.all); return `<tr><td>${link(e)}</td><td>${e.page}</td><td>${esc(e.obj.status)}</td><td>${Math.round(Book.progress(e.obj, e.kind) * 100)}%</td><td>${miss.map(p => `<button type="button" class="link miss" data-id="${esc(e.id)}" data-gap="${p.at}">${esc(p.name) + (p.note ? ` (${p.note})` : p.done ? ` (${p.done} of ${p.all})` : '')}</button>`).join(', ')}</td></tr>`; }).join('')}</tbody></table></div>`;
 };
 
 /* ---------- start ---------- */
@@ -3350,7 +3394,7 @@ async function start() {
   if (Books.id) { const t = (await Books.list()).find(b => b.id === Books.id); Books.waiting = !!(t && t.waiting); }
   await Folder.restore(); App.ix = Book.index(); let last = ''; try { last = localStorage.getItem(Books.key('rissen-last')) || ''; } catch (e) {} App.cur = App.ix.byId[last] ? last : SEED.first; if (!App.ix.byId[App.cur]) App.cur = App.ix.list[0].id;
   try { const z = localStorage.getItem('rissen-zoom'); if (+z) App.zoom = +z; } catch (e) {}
-  await fontsReady(); wirePages(); wirePanel(); wireCells(); wireGrips(); wireMap(); wirePhone(); wireReorder(); wireChart(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
+  await fontsReady(); wirePages(); Leave.wire(); wirePanel(); wireCells(); wireGrips(); wireMap(); wirePhone(); wireReorder(); wireChart(); App.refresh(); App.status(); if (fresh) { App.dirty = true; App.save(); }
   $('#list').addEventListener('click', e => { const sm = e.target.closest('summary'); if (sm && !$('#filter').value.trim()) { const d = sm.parentElement; d.open ? App.openR.delete(d.dataset.r) : App.openR.add(d.dataset.r); } const nw = e.target.closest('[data-new]'); if (nw) return App.add(nw.dataset.new); const np = e.target.closest('[data-newplace]'); if (np) return Shape.place(np.dataset.newplace); if (e.target.closest('[data-newregion]')) return Shape.region(); const b = e.target.closest('[data-id]'); if (b) { App.go(b.dataset.id); if (b.dataset.line) App.point(b.dataset.line); if (b.dataset.at) { document.body.classList.remove('list-open'); const x = $(`#pages [data-item="${b.dataset.at}"]`); if (x) x.scrollIntoView({block:'center'}); } } }); $('#filter').addEventListener('input', App.list);
   $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('settings' in b.dataset) { if (App.view !== 'pages') App.show('pages'); Writer.close(); App.settings(true); $('#panel').scrollTop = 0; } else App.show(b.dataset.view); });
   $('#checklist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) b.dataset.gap ? App.gap(b.dataset.id, b.dataset.gap) : App.go(b.dataset.id); });
@@ -3452,7 +3496,7 @@ const Cells = {
   keys({b, r0, r1, c0, c1}) { return Array.from({length:r1 - r0 + 1}, (_, i) => Array.from({length:c1 - c0 + 1}, (_, j) => Cells.key(b, r0 + i, c0 + j))); },
   paint() {
     $$('#pages .sel').forEach(x => x.classList.remove('sel')); if (Cells.sel && (Cells.sel.id !== App.cur || !Cells.tab(Cells.sel.b))) Cells.sel = null;
-    $('#pages').classList.toggle('picking', !!Cells.sel); if (Cells.sel) Cells.keys(Cells.box()).flat().forEach(k => { const e = Cells.el(k); if (e) e.classList.add('sel'); });
+    $('#pages').classList.toggle('picking', !!Cells.sel); if (Cells.sel) Cells.keys(Cells.box()).flat().forEach(k => { const e = Cells.el(k); if (e) e.classList.add('sel'); }); Leave.show();
   },
   choose(b, from, to) { Cells.sel = {id:App.cur, b, from, to}; Cells.paint(); const a = document.activeElement, s = getSelection(), k = Cells.key(b, ...from); if (!a || a.dataset.k !== k) { const e = Cells.el(k); if (e) { e.focus({preventScroll:true}); caretEnd(e); } } else if (!s.isCollapsed) s.collapseToEnd(); },
   clear() { if (Cells.sel) { Cells.sel = null; Cells.paint(); } },
@@ -3541,7 +3585,7 @@ const Writer = {
   open(k) {
     if (Writer.k) Writer.leave(); Writer.k = k; Writer.id = App.cur; if (!Writer.el()) return Writer.close();
     const t = $('#wtext'); $('#writer').hidden = false; document.body.classList.add('writing'); t.value = Writer.value(); t.enterKeyHint = breaks(k) ? 'enter' : 'next';
-    App.editing = {id:App.cur, k}; App.mark(); $('#wwhere').textContent = App.whereIs(k)[1] || Writer.el().dataset.ph; $('#wnote').hidden = k !== 'desc' || App.ix.byId[App.cur].kind !== 'loc'; Writer.grow(); Writer.show(); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length);
+    App.editing = {id:App.cur, k}; App.mark(); $('#wwhere').textContent = App.whereIs(k)[1] || Writer.el().dataset.ph; $('#wnote').hidden = k !== 'desc' || App.ix.byId[App.cur].kind !== 'loc'; Writer.grow(); Writer.show(); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length); Leave.show();
   },
   grow() { const t = $('#wtext'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; },
   show() { const el = Writer.el(); $$('#pages .now').forEach(x => x.classList.remove('now')); if (!el) return; el.classList.add('now'); const P = $('#pages'), a = el.getBoundingClientRect(), b = P.getBoundingClientRect(); P.scrollTop += a.top - b.top - 40; P.scrollLeft += a.left - b.left - Math.max(8, (b.width - a.width) / 2); },
@@ -3550,7 +3594,7 @@ const Writer = {
   type(v) { const el = Writer.el(); if (!el) return Writer.close(); el.textContent = v; typed(el); },
   leave() { const el = Writer.el(); if (el) el.dispatchEvent(new FocusEvent('focusout', {bubbles:true})); },
   step(d) { const all = $$('#pages [data-k]'), n = all[all.indexOf(Writer.el()) + d]; n ? Writer.open(n.dataset.k) : Writer.close(); },
-  close() { if (!Writer.k) return; Writer.leave(); Writer.k = ''; $('#writer').hidden = true; document.body.classList.remove('writing'); $$('#pages .now').forEach(x => x.classList.remove('now')); $('#wtext').blur(); },
+  close() { if (!Writer.k) return; Writer.leave(); Writer.k = ''; $('#writer').hidden = true; document.body.classList.remove('writing'); $$('#pages .now').forEach(x => x.classList.remove('now')); $('#wtext').blur(); Leave.show(); },
 };
 
 /* two quick taps zoom in on that spot, or back out to the whole width. A single tap waits a moment to see whether a second one is coming,
@@ -3611,7 +3655,8 @@ const Reorder = {
   HOLD:280, d:null, ended:0,
   move(from, to) {
     const p = App.path(App.cur) + '.quests', Q = clone(Book.get(BOOK, p)), n = App.ix.byId[App.cur].obj.questCount; if (to < 0 || to >= n || to === from) return false;
-    Q.splice(to, 0, Q.splice(from, 1)[0]); App.edit([[p, Q]]); App.refresh(); return true;
+    Q.splice(to, 0, Q.splice(from, 1)[0]); const l = App.ix.byId[App.cur].obj, o = Book.remark(l, k => { const m = /^quests\.(\d)\.(\d)$/.exec(k), i = m && +m[1]; return m ? `quests.${i === from ? to : i > from && i <= to ? i - 1 : i < from && i >= to ? i + 1 : i}.${m[2]}` : k; });
+    App.edit([[p, Q], ...(o.blank ? [[App.path(App.cur) + '.blank', o.blank]] : [])]); App.refresh(); return true;
   },
   down(e) {
     if (Reorder.d) return Reorder.stop(); if (e.button || !e.isPrimary) return; const c = e.target.closest('#pages [data-quest]'); if (!c) return; const touch = e.pointerType === 'touch'; if (!touch && !e.target.closest('[data-img]')) return;
