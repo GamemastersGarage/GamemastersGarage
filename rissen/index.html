@@ -1253,16 +1253,19 @@ const strokeIcon = (body, s, color, sw) => `<svg aria-hidden="true" width="${px(
 /* The lines between two levels of a hierarchy. up, down: [{x, pass}], the middles of the entries, or of a line that passes a level by; sets: for each one below, those above it is joined to.
    Entries with the same ones above are a family and share a crossbar, and no family's lines ever touch another's, so the chart reads one way only: one above with two families
    has a line for each, side by side; crossbars that would run into each other get heights of their own; where one crosses another's line it leaves a gap.
-   The order of the crossbars that crosses least is taken. Gives the height, the lines as [x, y, w, h, family], and where each one below is reached (to) */
+   The order of the crossbars that crosses least is taken. Gives the height, the lines as [x, y, w, h, family], where each one below is reached (to) and where the lines of each one above leave it (from) */
 function chart(up, down, sets) {
   const fam = [...new Set(sets.filter(s => s.length).map(String))].map(k => ({p:k.split(',').map(Number), c:sets.flatMap((s, j) => String(s) === k ? [j] : [])})), T = .4;
   const mean = f => f.c.reduce((s, j) => s + down[j].x, 0) / f.c.length;
-  fam.forEach(f => { f.up = f.p.map(i => { const of = fam.filter(g => g.p.includes(i)).sort((a, b) => mean(a) - mean(b)); return up[i].x + (of.indexOf(f) - (of.length - 1) / 2) * 5; }); });
+  /* a line to just one below that stands under its entry, or nearly, leaves right above it and runs straight; the entry's other lines keep clear of it */
+  const straight = (f, i) => !up[i].pass && f.p.length === 1 && f.c.length === 1 && Math.abs(down[f.c[0]].x - up[i].x) <= 8;
+  fam.forEach(f => { f.up = f.p.map(i => { const of = fam.filter(g => g.p.includes(i)).sort((a, b) => mean(a) - mean(b)), n = of.indexOf(f), k = of.findIndex(g => straight(g, i)), x = up[i].x; if (k < 0) return x + (n - (of.length - 1) / 2) * 5;
+    const v = down[of[k].c[0]].x; return n === k ? v : n > k ? Math.max(v + 5 * (n - k), x + 5 * (n - k - 1)) : Math.min(v - 5 * (k - n), x - 5 * (k - n - 1)); }); });
   const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(q => [x, ...q])), all = fam.map((_, i) => i); let best = null;
   for (const first of perms(all.slice(0, 6))) {
     const F = fam.map(f => { const x = [...f.up, ...f.c.map(j => down[j].x)]; return {...f, a:Math.min(...x), b:Math.max(...x), l:0}; }), done = [];
     for (const i of [...first, ...all.slice(6)]) { const f = F[i]; f.l = Math.max(-1, ...done.filter(g => g.a - 6 < f.b && f.a - 6 < g.b).map(g => g.l)) + 1; done.push(f); }
-    let cost = Math.max(0, ...F.map(f => f.l)); const K = cost, h = 17 + 3 * Math.max(0, K - 2), S = [], to = [], Y = l => h / 2 - .2 + (l - K / 2) * Math.min(4.6, (h - 9.4) / (K || 1));
+    let cost = Math.max(0, ...F.map(f => f.l)); const K = cost, h = 17 + 3 * Math.max(0, K - 2), S = [], to = [], from = up.map(() => []), Y = l => h / 2 - .2 + (l - K / 2) * Math.min(4.6, (h - 9.4) / (K || 1));
     /* a passing line runs straight on from the one it comes from */
     const start = (f, j) => { const d = down[j], v = d.pass && f.up.find(u => Math.abs(u - d.x) < 6); return v || d.x; };
     /* one below right under another family's line steps aside, so that the two do not read as one */
@@ -1271,12 +1274,12 @@ function chart(up, down, sets) {
       const x = [...f.up, ...f.down], z = Math.max(...x) + T / 2; let a = Math.min(...x) - T / 2;
       const cut = F.flatMap(g => g === f ? [] : [...(g.l > f.l ? g.up : []), ...(g.l < f.l ? g.down : [])]).filter(v => v > a - 1 && v < z + 1).sort((p, q) => p - q); cost += 10 * cut.length;
       /* a passing line runs the whole height; where it has stepped aside a short line joins it to the rest of itself */
-      f.up.forEach((v, i) => { const u = up[f.p[i]], y = u.pass ? 0 : 3; S.push([v - T / 2, y, T, Y(f.l) + T - y, n]); if (u.pass && Math.abs(v - u.x) > .01) S.push([Math.min(v, u.x) - T / 2, 0, Math.abs(v - u.x) + T, T, n, 1]); });
+      f.up.forEach((v, i) => { const u = up[f.p[i]], y = u.pass ? 0 : 3; from[f.p[i]].push(v); S.push([v - T / 2, y, T, Y(f.l) + T - y, n]); if (u.pass && Math.abs(v - u.x) > .01) S.push([Math.min(v, u.x) - T / 2, 0, Math.abs(v - u.x) + T, T, n, 1]); });
       for (const v of [...cut, Infinity]) { const b = Math.min(z, v - 1.6); if (b - a > .1) S.push([a, Y(f.l), b - a, T, n]); a = Math.max(a, v + 1.6); }
       f.down.forEach((v, i) => { const d = down[f.c[i]], e = d.pass ? h : h - 3; to[f.c[i]] = v; S.push([v - T / 2, Y(f.l), T, e - Y(f.l), n]); });
     });
     for (const p of S) for (const q of S) if (p[4] < q[4] && !(p[5] && q[5]) && p[0] < q[0] + q[2] + .9 && q[0] < p[0] + p[2] + .9 && p[1] < q[1] + q[3] + .9 && q[1] < p[1] + p[3] + .9) cost += 1000;
-    if (!best || cost < best.cost) best = {cost, h, S, to}; if (cost < 1) break;
+    if (!best || cost < best.cost) best = {cost, h, S, to, from}; if (cost < 1) break;
   }
   return best;
 }
@@ -1473,12 +1476,15 @@ function Page(ix, entry, n, o = {}) {
     for (const p of all) { const kids = P.filter(q => q[1] === p).map(q => q[0]), end = Math.max(p.y, ...kids.map(k => k.y)); let from = p.x;
       for (let y = p.y + 1; y < end; y++) { const far = kids.filter(k => k.y > y), next = far.filter(k => k.y === Math.min(...far.map(k => k.y))), to = next.reduce((s, k) => s + k.x, 0) / next.length, B = T[y].map(e => [e.x - Math.min(e.half, e.ink) - 3, e.x + Math.min(e.half, e.ink) + 3]);
         const edges = [0, ...B.flat(), TW], can = [from, to, ...next.map(k => k.x), ...B.flat().flatMap(v => [v - 3, v + 3, v - 8, v + 8]), ...Array.from({length:edges.length / 2}, (_, i) => (edges[2 * i] + edges[2 * i + 1]) / 2).flatMap(m => [m, m - 4, m + 4])].filter(v => v >= .2 && v <= TW - .2);
-        const bad = v => 1000 * B.filter(([a, b]) => v > a && v < b).length + 800 * pass[y].filter(q => Math.abs(q.x - v) < 3.9).length, cost = v => bad(v) + Math.abs(v - from) + Math.abs(v - to) + (v === from || next.some(k => k.x === v) ? -6 : 0);
+        const bad = v => 1000 * B.filter(([a, b]) => v > a && v < b).length + 800 * pass[y].filter(q => Math.abs(q.x - v) < 3.9).length, cost = v => bad(v) + Math.abs(v - from) + Math.abs(v - to) + (v === from || next.some(k => k.x === v) ? -6 : 0) - (from === p.x && next.length === 1 && v === next[0].x && Math.abs(v - from) <= 8 ? 2 : 0);
         from = can.reduce((b, v) => cost(v) < cost(b) ? v : b); pass[y].push({x:from, pass:true, p, y}); } }
     const dots = e => !edit ? '' : `${e.t ? '<i class="ch chlink up" data-chlink="-1" title="Drag to any entry above to join them, or to take the line away"></i>' : ''}${e.t < L.rankCount - 1 ? '<i class="ch chlink" data-chlink="1" title="Drag to any entry below to join them, or to take the line away"></i>' : ''}`;
+    /* an entry with fewer words than its neighbours: its lines start under its own words, not under the tallest */
+    const stems = new Map(), gaps = T.map((r, y) => {
+      let gap = ''; if (y) { const up = [...T[y - 1], ...pass[y - 1]], down = [...r, ...pass[y]], at = p => up.findIndex(u => u === p || u.p === p), c = chart(up, down, down.map(d => (d.pass ? [at(d.p)] : P.filter(q => q[0] === d).map(q => at(q[1]))).sort((a, b) => a - b))); pass[y].forEach((q, i) => { q.x = c.to[r.length + i] ?? q.x; }); if (c) T[y - 1].forEach((e, i) => stems.set(e, c.from[i])); gap = `<div style="position:relative;height:${px(c ? c.h : 17)}">${c ? c.S.map(q => line(...q)).join('') : ''}</div>`; }
+      return gap; });
     return T.map((r, y) => {
-      let gap = ''; if (y) { const up = [...T[y - 1], ...pass[y - 1]], down = [...r, ...pass[y]], at = p => up.findIndex(u => u === p || u.p === p), c = chart(up, down, down.map(d => (d.pass ? [at(d.p)] : P.filter(q => q[0] === d).map(q => at(q[1]))).sort((a, b) => a - b))); pass[y].forEach((q, i) => { q.x = c.to[r.length + i] ?? q.x; }); gap = `<div style="position:relative;height:${px(c ? c.h : 17)}">${c ? c.S.map(q => line(...q)).join('') : ''}</div>`; }
-      let end = 0; return gap + `<div${edit ? ` data-level="${r[0].t}"` : ''} style="display:flex;position:relative">${pass[y].map(q => `<div data-r style="position:absolute;left:${px(q.x - .2)};top:0;bottom:0;width:${px(.4)};background:${SOFT}"></div>`).join('')}${r.map(e => { const left = e.x - e.half - end; end = e.x + e.half; const {k, w} = e; return `<div data-fr="Rank ${y + 1}"${edit ? ` data-rank="${e.t}.${e.j}"` : ''} style="width:${px(2 * e.half)};margin-left:${px(left)};flex:none;position:relative">${F(k + '0', 'rank', 'Rank')}${edit || filled(w[1]) ? F(k + '1', 'rname', 'Name') : ''}${edit || filled(w[2]) ? F(k + '2', 'rnote', 'Notes', 'text-wrap:balance;') : ''}${dots(e)}</div>`; }).join('')}</div>`; }).join('');
+      let end = 0; return gaps[y] + `<div${edit ? ` data-level="${r[0].t}"` : ''} style="display:flex;position:relative">${pass[y].map(q => `<div data-r style="position:absolute;left:${px(q.x - .2)};top:0;bottom:0;width:${px(.4)};background:${SOFT}"></div>`).join('')}${r.map(e => { const left = e.x - e.half - end; end = e.x + e.half; const {k, w} = e; return `<div data-fr="Rank ${y + 1}"${edit ? ` data-rank="${e.t}.${e.j}"` : ''} style="width:${px(2 * e.half)};margin-left:${px(left)};flex:none;position:relative;display:flex;flex-direction:column">${F(k + '0', 'rank', 'Rank')}${edit || filled(w[1]) ? F(k + '1', 'rname', 'Name') : ''}${edit || filled(w[2]) ? F(k + '2', 'rnote', 'Notes', 'text-wrap:balance;') : ''}${(stems.get(e) || []).length ? `<div style="flex:1;position:relative">${stems.get(e).map(v => `<div data-r style="position:absolute;left:${px(v - .2 - e.x + e.half)};top:${px(3)};bottom:${px(-3)};width:${px(.4)};background:${SOFT}"></div>`).join('')}</div>` : ''}${dots(e)}</div>`; }).join('')}</div>`; }).join('');
   }
   const f2 = () => { const T = stack(0); return placed(0, NAV_BOTTOM + 14, [hierarchy() || '<div></div>', T], T, false); };
   /* ---------- a generator: its name, then plain tables on one to four pages ---------- */
@@ -1745,7 +1751,7 @@ const Collect = (() => {
       const cs = getComputedStyle(el);
       if (el.dataset.go && el.dataset.link) links.push({...box(el), page:+el.dataset.link});
       if ('grad' in el.dataset) ops.push({k:'grad', ...box(el), from:rgb(ICON), nav:el.dataset.nav});
-      else if ('r' in el.dataset) { const b = box(el); if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ops.push({k:'rect', ...b, color:rgb(cs.backgroundColor), nav:el.dataset.nav, slot:el.dataset.slot}); }
+      else if ('r' in el.dataset) { const b = box(el); if (b.h > .01 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ops.push({k:'rect', ...b, color:rgb(cs.backgroundColor), nav:el.dataset.nav, slot:el.dataset.slot}); }
       if (el.localName === 'img') { const f = getComputedStyle(el).objectFit; ops.push({k:'img', ...box(el), id:el.dataset.image, fit:f}); return; }
       if (el.dataset.s) { ops.push(...seen(words(el, O), O).map(w => ({k:'text', ...w}))); return; }
       for (const c of el.children) walk(c);
