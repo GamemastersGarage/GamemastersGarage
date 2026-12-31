@@ -106,6 +106,9 @@ dialog header{position:sticky;top:0;z-index:2;background:var(--paper);flex-wrap:
 .leave::before{content:'';box-sizing:border-box;width:1em;height:1em;border:1px solid currentColor;border-radius:2px;font-size:1em;line-height:.85em;text-align:center}.leave[aria-checked=true]::before{content:'✓';font-weight:700}
 #leave{position:fixed;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.14)}#pages .leave{pointer-events:auto;font-size:18px;background:#fff;color:#1d1d1b;border-color:#c9c9c4;z-index:4}@media(hover:hover){#pages .leave{opacity:0}#pages :is([data-slot]:hover>.leave,.pg:hover [data-leave=map],.leave:focus-visible){opacity:1}}
 @media(max-width:52rem),(pointer:coarse) and (max-height:32rem){#leave{min-height:40px;font-size:14px}#pages .leave{font-size:26px}}
+
+.hold{flex:1 1 0;min-height:0;position:relative;container-type:size}@container (max-height:47px){.room,.addrow{display:none!important}}
+.addcry,.addrow{position:absolute;z-index:4;font:400 18px/1 'RB Montserrat',sans-serif;border:1px solid #c9c9c4;border-radius:3px;background:#fff;color:#77776f;cursor:pointer;padding:.25em .5em}.addcry{top:50%;transform:translateY(-50%);padding:.15em .4em}.addrow{right:8px;bottom:8px}.addrow[hidden]{display:none}.addcry:hover,.addrow:hover,.addcry:focus-visible,.addrow:focus-visible{color:#1d1d1b;border-color:#1d1d1b}
 </style>
 </head>
 <body data-view="pages">
@@ -224,6 +227,8 @@ const Book = {
   mark(l, keys, on) { const B = {...(l.blank || {})}; for (const k of keys) { if (on) B[Book.blankKey(l, k)] = true; else delete B[Book.blankKey(l, k)]; } return B; },
   /* the marks go along when fields change places: to gives the new key, or nothing */
   remark:(l, to) => l.blank ? {blank:Object.fromEntries(Object.keys(l.blank).map(to).filter(Boolean).map(k => [k, true]))} : {},
+  /* the cries written, by key. A place uses as many as it likes, so one is enough to count as finished */
+  cries:l => ['cries2', 'cries'].flatMap(b => (l[b] || []).flatMap((v, i) => filled(v) ? [`${b}.${i}`] : [])),
   /* the written parts of a place, for the counts in the list and the Check tab */
   parts(l, kind = 'loc') {
     /* at: where the first gap is, for the links in the Check tab. ks holds the key of each value, gaps the keys still to write */
@@ -238,7 +243,7 @@ const Book = {
     if (kind === 'faction') return [at('Description', ['desc']), quests('Goals'), at('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap((r, i) => r.who.slice(0, r.n).flatMap((w, j) => w.map((_, c) => `ranks.${i}.who.${j}.${c}`)))), ...area(0), keys('Headquarters', [0, 3, 4]), ...area(1), ...(l.foot === 'art' ? [{...at('Picture under the table', ['footArt']), pic:true}] : [])];
     return [
       at('Tagline', ['tagline']), at('Description', ['desc']), quests('Types of quest'), at('Senses', l.senses.map((_, i) => `senses.${i}`)),
-      ...area(0), keys('Places on the map', [0, 1, 2, 3, 4]), ...area(1), l.foot === 'art' ? {...at('Picture under the tables', ['footArt']), pic:true} : at('Cries', l.cries.map((_, i) => `cries.${i}`)),
+      ...area(0), keys('Places on the map', [0, 1, 2, 3, 4]), ...area(1), l.foot === 'art' ? {...at('Picture under the tables', ['footArt']), pic:true} : at('Cries', Book.cries(l).length ? Book.cries(l) : ['cries.0']),
     ];
   },
   /* ---------- the hierarchy ----------
@@ -330,10 +335,10 @@ const Book = {
       for (const k of ['name', 'short', 'nav', 'intro', 'art', 'map']) r[k] = str(r[k]);
       r.id = str(r.id) || slug(r.name); r.locs = r.locs || [];
       for (const l of r.locs) {
-        for (const k of ['code', 'nav', 'title', 'oneLine', 'footArt']) l[k] = str(l[k]);
+        for (const k of ['code', 'nav', 'title', 'oneLine', 'footArt', 'footArt2']) l[k] = str(l[k]);
         shared(l); l.id = str(l.id) || slug(l.name); l.sky = str(l.sky) || 'line'; if (l.marks && !Array.isArray(l.marks)) delete l.marks; delete l.placesTitle; delete l.criesTitle;
         l.scales = [0, 1].map(i => Book.step(isFinite(l.scales && l.scales[i]) ? l.scales[i] : .5));
-        l.senses = row(l.senses, 5); l.cries = row(l.cries, 3);
+        l.senses = row(l.senses, 5); l.cries = row(l.cries, 3); l.cries2 = row(l.cries2, 3);       /* the upper row, apart so that an editor from before V73 passes it along */
         if (!l.areas) {                                               /* a book from V01: two d6 tables on the second page, a d20 on the fourth */
           const T = l.tables || [], h = l.happening || {};
           l.areas = [{die:'d6', tabs:T, rows:[0, 1].flatMap(i => rows((T[i] || {}).rows, 6, 4))}, {die:'d20', tabs:[{heads:h.heads}, {}], rows:h.rows}];
@@ -357,7 +362,7 @@ const Book = {
       if (!f.areas) f.areas = [{count:1, tabs:[{die:'d8', heads:S.memberHeads}]}];                       /* a new faction starts with the headings of Meet the Locals */
       /* the items on the fourth page are a table like any other since V64. Entries from before, or from an editor that still has them, go to its empty rows */
       f = unpackFaction(f); if (!f.areas[1]) f.areas = [f.areas[0], {count:1, tabs:[{title:str(f.itemsTitle ?? 'Items'), die:'d20', cols:2, heads:['Item', 'Description'], w:[110, 208]}]}];
-      f.areas = areas(f.areas, 2, 'd8', 1); f.foot = f.foot === 'art' ? 'art' : 'none'; f.footArt = str(f.footArt); f.footH = Math.max(20, Math.min(400, Math.round(+f.footH) || 42));
+      f.areas = areas(f.areas, 2, 'd8', 1); f.foot = f.foot === 'art' ? 'art' : 'none'; f.footArt = str(f.footArt); f.footArt2 = str(f.footArt2); f.footH = Math.max(20, Math.min(400, Math.round(+f.footH) || 42));
       for (const [x] of Book.sorted(items(f.items))) {
         const A = f.areas[1], same = r => r[0] === x.name && r[1] === x.desc; if (!filled(x.name + x.desc) || A.tabs.some(t => t.rows.some(same))) continue;
         const t = [0, 1].find(i => { const T = A.tabs[i]; if (i && A.count === 1) Object.assign(T, {die:'d20', cols:Math.max(2, T.cols), w:T.cols < 2 ? null : T.w}); return T.cols > 1 && T.rows.slice(0, Book.size(T)).some(r => !r.some(filled)); });
@@ -1462,12 +1467,25 @@ function Page(ix, entry, n, o = {}) {
     return s + exits();
   }
 
+  /* up to six cries in two rows of three. The lower row (cries) stands at the foot of the page, the upper (cries2) grows up from it. Those written share the width of their row;
+     a blank one is only for the editor, and only while no cry is written or one of them is being written in (Cries.open) */
+  function cryRows() {
+    const R = ['cries2', 'cries'].map(b => ({b, all:[0, 1, 2].map(i => ({i, k:`${b}.${i}`, on:filled((L[b] || [])[i])}))})), none = !R.some(r => r.all.some(c => c.on));
+    for (const r of R) r.show = r.all.filter(c => c.on || edit && (none && r.b === 'cries' || Cries.shown(L.id, c.k)));
+    return R.filter(r => r.show.length);
+  }
+  const cryRow = ({b, show}) => `<div data-cryrow="${b}" style="display:flex;position:relative">` + show.map(({i, k}, n) => `<div style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 ${px(n === show.length - 1 ? 0 : 6)} 0 ${px(n ? 6 : 0)}">` +
+    (n ? `<div data-r style="position:absolute;left:0;top:0;bottom:0;width:${px(.25)};background:${RULE}"></div>` : '') + `<div data-fr="Cry ${i + (b === 'cries' ? 1 : 4)}" style="width:100%">${F(k, 'cry', 'Cry', 'text-wrap:balance;', '', keepHyphens)}</div></div>`).join('') +
+    (edit && show.length < 3 ? `<button type="button" class="addcry" data-addcry="${b}" title="Add a cry to this row" aria-label="Add a cry to this row" style="left:${px(TW + 5)}">+</button>` : '') + '</div>';
+  /* the tables, the cries at the foot, and a picture that takes whatever room is left: under the tables, over a single one set to Bottom, or both for Middle.
+     A .hold with less than 24pt of room shows nothing (style.css) */
   function p4() {
-    const cry = (L.cries || []).map((c, i) => [c, i]).filter(([c]) => edit || filled(c));
-    const foot = kind === 'faction' && L.foot !== 'art' ? '' : fillBlock(.5, NAVTEXT) + (L.foot === 'art' ? `<div data-slot="art" ${slot('footArt', 'Add a picture')} style="${edit ? 'position:relative;' : ''}margin-top:${px(8)};height:${px(L.footH)};overflow:hidden;${IMAGES.has(L.footArt) ? '' : `background:${BOX}`}"${IMAGES.has(L.footArt) ? '' : ' data-r'} class="foot">${picture(L.footArt, TW, L.footH, 'cover')}${IMAGES.has(L.footArt) ? '' : leave('footArt')}</div>` : cry.length ? `<div style="display:flex;margin-top:${px(8)}">` + cry.map(([, i], k) => `<div style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 ${px(k === cry.length - 1 ? 0 : 6)} 0 ${px(k ? 6 : 0)}">` +
-      (k ? `<div data-r style="position:absolute;left:0;top:0;bottom:0;width:${px(.25)};background:${RULE}"></div>` : '') + `<div data-fr="Cry ${i + 1}" style="width:100%">${F(`cries.${i}`, 'cry', 'Cry', 'text-wrap:balance;', '', keepHyphens)}</div></div>`).join('') + '</div>' : '');
-    const T = stack(1);
-    return placed(1, NAV_BOTTOM + 14, [T || '<div></div>', foot], T, false);
+    const T = stack(1), art = L.foot === 'art'; if (kind === 'faction' && !art) return placed(1, NAV_BOTTOM + 14, [T || '<div></div>', ''], T, false);
+    const rows = art ? [] : cryRows(), A = L.areas[1], P = A.count === 1 && A.at || 'top', gap = `<div style="flex:0 1 ${px(14)}"></div>`;
+    const hold = (k, last) => { const m = IMAGES.has(L[k]), box = edit || m; return `<div class="hold">${box ? `<div data-slot="art" ${slot(k, 'Add a picture')}${m ? '' : ' data-r'} class="room" style="position:relative;height:100%;overflow:hidden;${m ? '' : `background:${BOX}`}">${m ? picture(L[k], TW, null, 'cover') : art && k === 'footArt' ? leave(k) : ''}</div>` : ''}` +
+      (edit && !art && last ? `<button type="button" class="addrow" data-addcry="cries2"${rows.some(r => r.b === 'cries2') ? ' hidden' : ''}>+ Second row of cries</button>` : '') + '</div>'; };
+    return column(NAV_BOTTOM + 14, 538, [(P === 'top' ? '' : hold('footArt', P === 'bottom') + gap) + `<div data-at="${P}">${T}</div>` + (P === 'bottom' ? '' : gap + hold(P === 'middle' ? 'footArt2' : 'footArt', true)) +
+      (rows.length ? gap + `<div data-cries>${fillBlock(.5, NAVTEXT)}<div style="margin-top:${px(8)}">${rows.map(cryRow).join(`<div style="padding:${px(6)} 0">${fillBlock(.25, RULE)}</div>`)}</div></div>` : '')], true, true);
   }
   const fillBlock = (h, c) => `<div data-r style="height:${px(h)};background:${c}"></div>`;
 
@@ -1524,6 +1542,9 @@ function Page(ix, entry, n, o = {}) {
   const blank = n >= entry.real, body = blank ? '' : {region:[r1, r2], loc:[p1, p2, p3, p4], faction:[p1, f2, p3, p4]}[kind]?.[n]() ?? (kind === 'gen' ? g1() : entries());
   return `<section class="pg${edit ? ' ed' : ''}" data-page="${no}" data-n="${n}" data-id="${entry.id}"${edit ? ` data-kind="${kind}"` : ''} style="width:${px(PW)};height:${px(PH)}${edit ? `;--x:${px(X)}` : ''}" aria-label="Page ${no}">${nav()}${body}</section>`;
 }
+
+/* the cries that show although they are blank: those on the page when one of them was clicked, and the one being added */
+const Cries = {open:null, shown:(id, k) => !!Cries.open && Cries.open.id === id && Cries.open.ks.has(k) || Writer.k === k && Writer.id === id};
 
 /* ---------- the keys on a map: only written ones are drawn, and the one being added ---------- */
 const Keys = {
@@ -2085,7 +2106,7 @@ const MD = (() => {
     s += tables(l, 0);
     s += H('Places', 'places') + tbl(['No.', ...BOOK.placeFields], l.places.map((r, k) => [String(k + 1), ...r])) + '\n';
     s += tables(l, 1);
-    s += H('Cries', 'cries') + tbl(['No.', 'Cry'], l.cries.map((c, k) => [String(k + 1), c])) + '\n';
+    s += H('Cries', 'cries') + tbl(['No.', 'Cry'], [...l.cries, ...l.cries2].map((c, k) => [String(k + 1), c])) + '\n';
     s += ways(l, ix);
     s += H('Working notes', 'notes') + (l.notes || '') + '\n';
     return s;
@@ -2122,7 +2143,7 @@ const MD = (() => {
     for (const [k, p] of [['feeling_pleasant_to_grim', 'scales.0'], ['feeling_busy_to_empty', 'scales.1']]) if (meta[k] !== undefined && isFinite(+meta[k])) set[p] = Book.step(meta[k]);
     for (const [k, p] of [['tagline', 'tagline'], ['description', 'desc'], ['notes', 'notes']]) if (secs[k] != null) set[p] = secs[k];
     const fill = (s, n, from, w, at) => { const r = rows(secs[s]); if (r) for (let i = 0; i < n; i++) if (r[i + 1]) for (let j = 0; j < w; j++) set[at(i, j)] = r[i + 1][j + from] ?? ''; return r; };
-    const Q = fill('quests', 6, 0, 2, (i, j) => `quests.${i}.${j}`); if (Q && Q.length > 1) set.questCount = Math.min(6, Q.length - 1); fill('senses', 5, 1, 1, i => `senses.${i}`); fill('places', 10, 1, 5, (i, j) => `places.${i}.${j}`); fill('cries', 3, 1, 1, i => `cries.${i}`); fill('rooms', 10, 1, 3, (i, j) => `places.${i}.${[0, 3, 4][j]}`);
+    const Q = fill('quests', 6, 0, 2, (i, j) => `quests.${i}.${j}`); if (Q && Q.length > 1) set.questCount = Math.min(6, Q.length - 1); fill('senses', 5, 1, 1, i => `senses.${i}`); fill('places', 10, 1, 5, (i, j) => `places.${i}.${j}`); fill('cries', 6, 1, 1, i => i < 3 ? `cries.${i}` : `cries2.${i - 3}`); fill('rooms', 10, 1, 3, (i, j) => `places.${i}.${[0, 3, 4][j]}`);
     const R = rows(secs.hierarchy); if (R) { const at = {}; for (const r of R.slice(1)) { const t = Math.round(+r[0]) - 1; if (!(t >= 0 && t < 5)) continue; const j = at[t] = (at[t] ?? -1) + 1; if (j > 3) continue; for (let c = 0; c < 3; c++) set[`ranks.${t}.who.${j}.${c}`] = r[c + 1] ?? ''; } for (const t in at) set[`ranks.${t}.n`] = Math.min(4, at[t] + 1); const n = Object.keys(at).length; if (n) set.rankCount = Math.max(...Object.keys(at).map(Number)) + 1; }
     /* the note after a table's title says its page and kind; files from V01 leave the page out */
     for (const k in secs) {
@@ -2150,9 +2171,9 @@ const Sheet = (() => {
     const goalHead = [1, 2, 3, 4, 5, 6].flatMap(i => [`Quest ${i} verb`, `Quest ${i} object`]), goals = l => [...l.quests.flatMap((q, i) => i < l.questCount ? q.slice(0, 2) : ['', '']), l.questCount], exits = l => DIRS.map(d => (ix.byId[l.exits[d]] || {}).name || '');
     const entry = k => ({name:BACK[k].name, widths:[26, 30, 90], head:['ID', 'Name', 'Description'], rows:Book.sorted(BOOK[k].items).map(([x]) => [x.id, x.name, x.desc])});
     return [
-      {name:'Places', widths:[20, 18, 7, 24, 22, 16, 18, 10, 40, 30, 70, ...Array(5).fill(34), ...Array(12).fill(14), 12, 10, 10, ...Array(3).fill(34), ...DIRS.map(() => 18), 60],
-        head:['ID', 'Region', 'Page', 'Name', 'Title', 'Suffix', 'Contents bar name', 'Status', 'One line', 'Tagline', 'Description', ...S, ...goalHead, 'Quest types', 'Pleasant to grim', 'Busy to empty', 'Cry 1', 'Cry 2', 'Cry 3', ...DIRS.map(d => 'Exit ' + d), 'Working notes'],
-        rows:locs.map(e => { const l = e.obj; return [l.id, e.region.name, e.page, l.name, l.title, l.suffix, l.nav, l.status, l.oneLine, l.tagline, l.desc, ...l.senses, ...goals(l), l.scales[0], l.scales[1], ...l.cries, ...exits(l), l.notes]; })},
+      {name:'Places', widths:[20, 18, 7, 24, 22, 16, 18, 10, 40, 30, 70, ...Array(5).fill(34), ...Array(12).fill(14), 12, 10, 10, ...Array(6).fill(34), ...DIRS.map(() => 18), 60],
+        head:['ID', 'Region', 'Page', 'Name', 'Title', 'Suffix', 'Contents bar name', 'Status', 'One line', 'Tagline', 'Description', ...S, ...goalHead, 'Quest types', 'Pleasant to grim', 'Busy to empty', 'Cry 1', 'Cry 2', 'Cry 3', 'Cry 4', 'Cry 5', 'Cry 6', ...DIRS.map(d => 'Exit ' + d), 'Working notes'],
+        rows:locs.map(e => { const l = e.obj; return [l.id, e.region.name, e.page, l.name, l.title, l.suffix, l.nav, l.status, l.oneLine, l.tagline, l.desc, ...l.senses, ...goals(l), l.scales[0], l.scales[1], ...l.cries, ...l.cries2, ...exits(l), l.notes]; })},
       {name:'Tables', widths:[20, 18, 22, 7, 7, 26, 7, 9, 6, ...Array(4).fill([18, 30]).flat()], head:['ID', 'Region', 'Place', 'Page', 'Table', 'Table title', 'Die', 'Columns', 'Roll', ...[1, 2, 3, 4].flatMap(i => [`Column ${i} heading`, `Column ${i}`])],
         rows:tabs.flatMap(({e, a, t, tab, n}) => tab.rows.slice(0, n).map((r, k) => [e.id, e.region.name, e.name, Book.areaPage(e.kind, a), t + 1, tab.title, tab.die, tab.cols, k + 1, ...r.flatMap((v, j) => j < tab.cols ? [tab.heads[j], v] : ['', ''])]))},
       {name:'Map places', widths:[20, 18, 22, 6, 26, 26, 26, 26, 56], head:['ID', 'Region', 'Place', 'No.', ...F], rows:locs.flatMap(e => e.obj.places.map((r, k) => [e.id, e.region.name, e.name, k + 1, ...r]))},
@@ -2203,7 +2224,7 @@ const Sheet = (() => {
       for (const h in m) if (g(h) !== undefined) put(id, m[h], g(h));
       const d = head.indexOf('Description'); if (d >= 0 && g('One line') !== undefined) for (let i = 0; i < 5; i++) put(id, `senses.${i}`, at(d + 1 + i) ?? '');
       const qn = +g('Quest types') || 5; if (g('Quest types')) put(id, 'questCount', Math.max(1, Math.min(6, Math.round(qn)))); for (let i = 0; i < Math.min(6, qn); i++) { if (g(`Quest ${i + 1} verb`) !== undefined) put(id, `quests.${i}.0`, g(`Quest ${i + 1} verb`)); if (g(`Quest ${i + 1} object`) !== undefined) put(id, `quests.${i}.1`, g(`Quest ${i + 1} object`)); }
-      for (let i = 0; i < 3; i++) if (g(`Cry ${i + 1}`) !== undefined) put(id, `cries.${i}`, g(`Cry ${i + 1}`));
+      for (let i = 0; i < 6; i++) if (g(`Cry ${i + 1}`) !== undefined) put(id, i < 3 ? `cries.${i}` : `cries2.${i - 3}`, g(`Cry ${i + 1}`));
       ['Pleasant to grim', 'Busy to empty'].forEach((h, i) => { const v = g(h); if (v !== undefined && v !== '' && isFinite(+v)) put(id, `scales.${i}`, Book.step(v)); });
       for (const dd of DIRS) { const v = g('Exit ' + dd); if (v !== undefined && (v === '' || names[v.trim().toLowerCase()])) put(id, `exits.${dd}`, v ? names[v.trim().toLowerCase()] : ''); }
     };
@@ -2372,7 +2393,7 @@ const Images = {
   async hash(buf) { let h1 = 0x811c9dc5, h2 = 5381; for (const b of new Uint8Array(buf)) { h1 = Math.imul(h1 ^ b, 16777619); h2 = Math.imul(h2, 33) ^ b; } return ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)); },
   ext(r) { return /svg/.test(r.type) ? 'svg' : {'image/jpeg':'jpg', 'image/webp':'webp', 'image/gif':'gif'}[r.type] || 'png'; },
   /* the most room a picture's place on the page can take, in points, and whether the picture fills it (true) or stands inside it */
-  room(path) { return /\.splash$|\.art$/.test(path) && !/items\./.test(path) ? [TW, 168, true] : /items\.\d+\.art$/.test(path) ? [120, 300, false] : /\.(footArt|roomArt2?)$/.test(path) ? [TW, 250, true] : /\.sky$/.test(path) ? [TW, 60, true] : /quests\.|senseIcons\./.test(path) ? [22, 22, false] : [TW, BOTTOM - CT, true]; },
+  room(path) { return /\.splash$|\.art$/.test(path) && !/items\./.test(path) ? [TW, 168, true] : /items\.\d+\.art$/.test(path) ? [120, 300, false] : /\.(footArt2?|roomArt2?)$/.test(path) ? [TW, 250, true] : /\.sky$/.test(path) ? [TW, 60, true] : /quests\.|senseIcons\./.test(path) ? [22, 22, false] : [TW, BOTTOM - CT, true]; },
   /* pictures are kept at print size, 300 dots an inch where they stand, as PNG, which leaves black outlines clean. Never enlarged, never made a bigger file,
      and never under 1200 pixels on the long side, so a small drawing can still be given more room later. Answers null when the file is best as it is */
   async printSize(blob, [w, h, fill]) {
@@ -2704,8 +2725,8 @@ const Merge = {
   place(id, sides) { if (id === ROOT) return 'Whole book'; if (id === 'fauna' || id === 'flora') return id === 'fauna' ? 'Fauna' : 'Flora'; for (const s of sides) if (s[id] && (s[id].name || s[id].short)) return s[id].name || s[id].short; return 'No name yet'; },
   field(id, path, sides) {
     path = path.replace(/^itemTable/, 'areas.1'); const k = path.split('.'), top = k[0]; if (id === ROOT) return {map:'Map', regions:'Contents', tallyPics:'Pictures in the tally', skyNames:'Skyline', skyLines:'Skyline', skyArt:'Skyline drawings', senseIcons:'Senses icons', factions:'List of factions', generators:'List of generators', notes:'Notes'}[top] || 'Settings';
-    const known = {blank:'Left blank on purpose', links:'Lines in the hierarchy', joins:'Lines in the hierarchy', at:'Places in the hierarchy', notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
-    const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', items:'Items'}[top] || 'Settings';
+    const known = {blank:'Left blank on purpose', links:'Lines in the hierarchy', joins:'Lines in the hierarchy', at:'Places in the hierarchy', notes:'Working notes', status:'Status', splash:'Splash art', roomArt:'Picture beside the table', roomArt2:'Picture under the table', footArt:'Picture with the cries', footArt2:'Picture with the cries', foot:'Cries and picture', marks:'Skyline', sky:'Skyline', mapArt:'Map', ground:'Map', seed:'Map', town:'Map', lines:'Map', spots:'Map', entries:'Entries', questCount:'How many quest types', nav:'Contents bar name', intro:'Introduction'}[top]; if (known) return known; if (top === 'scales') return k[1] === '1' ? 'Stillness slider' : 'Danger slider';
+    const e = App.ix.byId[id]; if (e && e.obj) try { const w = App.whereIs(path, e)[1]; if (w) return w; } catch (x) {} return {quests:'Types of quest', areas:'Tables', places:'Places on the map', senses:'Senses', cries:'Cries', cries2:'Cries', items:'Items'}[top] || 'Settings';
   },
   words(v) { if (v === undefined || v === null || v === '') return ''; if (typeof v === 'string') return /^img-\w+$/.test(v) ? 'a picture' : v; if (typeof v === 'number') return String(v); if (typeof v === 'boolean') return v ? 'on' : 'off'; if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.filter(filled).map(Merge.words).join(', '); return ''; },
   /* the part of two texts that differs, with a little of what stands before it */
@@ -2908,7 +2929,7 @@ const App = {
   lines(e) {
     const l = e.obj, out = [], put = (k, v) => { if (typeof v === 'string' && filled(v)) out.push([k, v]); };
     if (e.kind === 'note') put('name', l.name); for (const k of ['title', 'suffix', 'tagline', 'desc', 'intro', 'oneLine', 'notes']) put(k, l[k]);
-    (l.quests || []).slice(0, l.questCount).forEach((q, i) => { put(`quests.${i}.0`, q[0]); put(`quests.${i}.1`, q[1]); }); for (const k of ['senses', ...(l.foot === 'art' ? [] : ['cries'])]) (l[k] || []).forEach((v, i) => put(`${k}.${i}`, v));
+    (l.quests || []).slice(0, l.questCount).forEach((q, i) => { put(`quests.${i}.0`, q[0]); put(`quests.${i}.1`, q[1]); }); for (const k of ['senses', ...(l.foot === 'art' ? [] : ['cries2', 'cries'])]) (l[k] || []).forEach((v, i) => put(`${k}.${i}`, v));
     (l.places || []).forEach((r, i) => r.forEach((v, j) => { if (e.kind !== 'faction' || [0, 3, 4].includes(j)) put(`places.${i}.${j}`, v); })); (l.ranks || []).slice(0, l.rankCount).forEach((r, i) => r.who.slice(0, r.n).forEach((w, j) => w.forEach((v, c) => put(`ranks.${i}.who.${j}.${c}`, v))));
     if (l.areas) { for (const t of Book.tabs(l)) { put(t.base + 'title', t.tab.title); t.tab.heads.slice(0, t.tab.cols).forEach((h, i) => put(`${t.base}heads.${i}`, h)); } for (const c of Book.cells(l)) put(c.k, c.v); }
     (l.items || []).forEach((x, i) => { put(`items.${i}.name`, x.name); put(`items.${i}.desc`, x.desc); }); return out;
@@ -3048,6 +3069,8 @@ function wirePages() {
   P.addEventListener('touchend', e => { if (!two || e.touches.length) return; const q = two; two = null; if (e.timeStamp - q.at > 400) return; const pl = MapKeys.at(q.m[0], q.m[1], 24); if (pl) { e.preventDefault(); MapKeys.remove(+pl.dataset.place); } }, {passive:false});
   P.addEventListener('focusout', e => { const pl = e.target.closest && e.target.closest('.plc'); if (pl) setTimeout(MapKeys.tidy); });
   P.addEventListener('dragover', e => { const s = e.target.closest('[data-img],[data-bookimg]'); if (s && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); $$('.drop').forEach(d => d !== s && d.classList.remove('drop')); s.classList.add('drop'); } });
+  P.addEventListener('focusin', e => { if (e.target.closest('[data-cries] [data-k]')) CryRows.keep(); }); P.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('[data-cries]')) setTimeout(CryRows.tidy); });
+  P.addEventListener('click', e => { const b = e.target.closest('[data-addcry]'); if (b) CryRows.add(b.dataset.addcry); });
   P.addEventListener('dragleave', e => { const s = e.target.closest('.drop'); if (s && !s.contains(e.relatedTarget)) s.classList.remove('drop'); });
   P.addEventListener('drop', e => { const s = e.target.closest('[data-img],[data-bookimg]'); if (!s || !e.dataTransfer.files.length) return; e.preventDefault(); s.classList.remove('drop'); placeImage(e.dataTransfer.files[0], slotPath(s)); });
 }
@@ -3083,9 +3106,9 @@ App.panel = () => {
   const seg = (attr, now, opts) => `<div class="seg">${opts.map(([k, n]) => `<button type="button" data-${attr}="${k}" aria-pressed="${now === k}">${n}</button>`).join('')}</div>`, upTo = n => Array.from({length:n}, (_, i) => [i + 1, i + 1]);
   const goals = title => sec('quests', title, `<div class="f"><span>How many</span>${seg('quests', l.questCount, upTo(6))}</div>${l.quests.slice(l.questCount).some(q => q.some(filled)) ? '<p class="hint">The hidden ones are kept, and come back if you raise the number.</p>' : ''}`);
   /* the boxes beside a single table, with their size as it is now */
-  const roomPics = () => { const A = l.areas[0]; if (A.count !== 1 || !A.at) return ''; return [['roomArt', A.at === 'top' ? 'Picture under the table' : 'Picture above the table'], ...(A.at === 'middle' ? [['roomArt2', 'Picture under the table']] : [])].map(([k, n]) => { const b = $(`#pages [data-img="${k}"]`), g = b && b.closest('.pg'); return pic(n + (b ? `, 334 x ${Math.round(b.getBoundingClientRect().height * PW / g.getBoundingClientRect().width)}pt` : ''), k, l[k]); }).join(''); };
+  const beside = (key, at, s = '') => [[key, at === 'top' ? `Picture under the table${s}` : 'Picture above the table'], ...(at === 'middle' ? [[key + '2', 'Picture under the table']] : [])].map(([k, n]) => { const b = $(`#pages [data-img="${k}"]`), g = b && b.closest('.pg'); return pic(n + (b ? !b.offsetHeight ? ', no room now' : `, 334 x ${Math.round(b.getBoundingClientRect().height * PW / g.getBoundingClientRect().width)}pt` : ''), k, l[k]); }).join(''), roomPics = () => { const A = l.areas[0]; return A.count === 1 && A.at ? beside('roomArt', A.at) : ''; };
   /* what stands under the tables of a fourth page */
-  const footPanel = opts => seg('foot', l.foot, opts) + (l.foot === 'art' ? pic(`Picture, 334 x ${l.footH}pt`, 'footArt', l.footArt) + `<label class="f half"><span>Height in points</span><input type="number" min="20" max="400" data-footh value="${l.footH}"></label><div class="row"><button type="button" data-footfill>Fill the space under the tables</button></div>${K === 'loc' && l.cries.some(filled) ? '<p class="hint">The cries are kept, and come back if you switch.</p>' : ''}` : '');
+  const footPanel = opts => seg('foot', l.foot, opts) + (l.foot === 'none' ? '' : beside('footArt', l.areas[1].count === 1 && l.areas[1].at || 'top', l.areas[1].count > 1 ? 's' : '') + `<p class="hint">The picture fills the room that is left, cropped at the edges if its shape is different.${K === 'loc' && l.foot === 'art' && Book.cries(l).length ? ' The cries are kept, and come back if you switch.' : ''}</p>`);
   const map = title => sec('map', title, picker('Ground', 'ground', l.ground, [['city', 'City streets'], ['plain', 'Open ground'], ['art', `My map, with the ${K === 'faction' ? 'rooms' : 'places'} over it`], ['artonly', 'My map, with its own words']]) + (l.ground === 'city' ? townSet(l) : l.ground === 'plain' ? '' : pic('Map, 334 x 424pt', 'mapArt', l.mapArt)) + (l.ground === 'artonly' ? '' : `<p class="hint">Double-click an empty part of the map to add a key. Drag its ${K === 'faction' ? 'ring' : 'building'} to move it, and right-click it to delete it. On a touch screen, double-tap to add and tap with two fingers to delete.</p>`) + `<div class="two">${DIRS.map(exit).join('')}</div>`);
   const white = `<label class="c"><input type="checkbox" data-p="titleWhite"${l.titleWhite ? ' checked' : ''}> White title over the art</label>`, notes = () => sec('notes', 'Working notes' + (filled(l.notes) ? '' : ' (none)'), field('Never printed', 'notes', l.notes, {area:16}));
   const items = one => `<label class="f"><span>Add ${one}, or paste a whole column</span><input data-additem autocomplete="off"></label>${l.items.length ? `<ul class="names">${Book.sorted(l.items).map(([x, i]) => `<li><span>${esc(x.name || 'No name yet')}</span><button type="button" data-rmitem="${i}" aria-label="Remove ${esc(x.name || 'the unnamed one')}">Remove</button></li>`).join('')}</ul>` : ''}<p class="hint">They sort themselves A to Z. With two columns, the second becomes the description.</p>`;
@@ -3102,7 +3125,7 @@ App.panel = () => {
     gen:() => sec('place', 'Generator', status() + field('Name', 'name', l.name) + `<div class="f"><span>Pages</span>${seg('pagecount', l.pages, upTo(4))}</div>${l.areas.slice(l.pages).some(A => A.tabs.some(t => t.rows.flat().some(filled))) ? '<p class="hint">The hidden pages are kept, and come back if you raise the number.</p>' : ''}` + move(true)) + Array.from({length:l.pages}, (_, a) => sec('tables' + a, `Tables on page ${e.page + a}`, areaPanel(a))).join('') + notes(),
     loc:() => sec('place', 'Place', status() + field('Name', 'name', l.name) + `<div class="two">${field('Title', 'title', l.title)}${field('Under the title', 'suffix', l.suffix)}</div>` + field('Contents bar name', 'nav', l.nav, {ph:navLines(l.name).join(' | ')}) + field('One-line description, not printed', 'oneLine', l.oneLine, {area:3}) + `<label class="f"><span>Region</span><select data-toregion>${BOOK.regions.map(r => `<option value="${esc(r.id)}"${r === e.region ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>` + move(true)) + goals('Types of quest') +
       sec('sky', 'Skyline', skyPanel()) + sec('tables', `Tables on page ${e.page + 1}`, areaPanel(0) + roomPics()) + sec('tables2', `Tables on page ${e.page + 3}`, areaPanel(1)) +
-      sec('foot', 'Cries or a picture', footPanel([['cries', 'Cries'], ['art', 'Picture']])) +
+      sec('foot', 'Cries and picture', footPanel([['cries', 'Cries'], ['art', 'Picture only']])) +
       map('Map and ways out') + sec('art', 'Pictures', pic('Splash art', 'splash', l.splash) + white) + notes(),
   })[K](); App.mark();
 };
@@ -3113,7 +3136,7 @@ App.whereIs = (k, e = App.ix.byId[App.cur]) => {
   if (m[0] === 'areas') { const a = +m[1], sec = e.kind === 'gen' ? 'tables' + a : a ? 'tables2' : 'tables', tab = m[2] === 'tabs' ? Book.tabs(l).find(t => t.a === a && t.t === +m[3]) : null; if (!tab) return [sec, '']; const name = Book.tabName(l, tab), row = m[4] === 'rows', c = row ? +m[6] : m[4] === 'heads' ? +m[5] : -1, col = c < 0 ? '' : tab.tab.heads[c] || `Column ${c + 1}`; return [sec, row ? [name, `row ${+m[5] + 1}`, col !== name && col].filter(Boolean).join(', ') : c < 0 ? 'Table title' : `${name}, column ${c + 1} heading`]; }
   if (m[0] === 'places') return ['map', e.kind === 'faction' ? `Room ${+m[1] + 1}, ${ROOM[m[2]]}` : `Place ${+m[1] + 1}, ${BOOK.placeFields[m[2]]}`];
   if (m[0] === 'ranks') return ['ranks', `Hierarchy, level ${+m[1] + 1}, ${['rank', 'name', 'notes'][m[4]]}`]; if (m[0] === 'items') return ['items', `${l.items[m[1]] && l.items[m[1]].name || 'No name yet'}, ${m[2] === 'name' ? (e.kind === 'note' ? 'heading' : 'name') : e.kind === 'note' ? 'text' : 'description'}`];
-  if (m[0] === 'senses') return ['', `Senses, ${BOOK.senseNames[m[1]]}`]; if (m[0] === 'quests') return ['quests', `${e.kind === 'faction' ? 'Goals' : 'Types of quest'}, ${+m[1] + 1}`]; if (m[0] === 'cries') return ['foot', `Cries, ${+m[1] + 1}`];
+  if (m[0] === 'senses') return ['', `Senses, ${BOOK.senseNames[m[1]]}`]; if (m[0] === 'quests') return ['quests', `${e.kind === 'faction' ? 'Goals' : 'Types of quest'}, ${+m[1] + 1}`]; if (m[0] === 'cries' || m[0] === 'cries2') return ['foot', `Cries, ${m[0] === 'cries' ? 'lower' : 'upper'} row, ${+m[1] + 1}`];
   return {name:['place', 'Name'], title:['place', 'Title'], suffix:['place', 'Under the title'], tagline:['', 'Tagline'], desc:['', 'Description']}[k] || ['', ''];
 };
 App.mark = () => {
@@ -3139,6 +3162,20 @@ const Leave = {
     addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-leave]')) { e.preventDefault(); e.stopPropagation(); } }, true);          /* the cursor stays in its field */
     addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-leave]'); if (b) { e.preventDefault(); e.stopPropagation(); Leave.set(b); } }, true);
     const P = $('#pages'), soon = () => setTimeout(Leave.show); P.addEventListener('scroll', Leave.show, {passive:true}); addEventListener('resize', soon); P.addEventListener('focusin', soon); P.addEventListener('focusout', soon);
+  },
+};
+/* the cries on a fourth page: one more in a row, and blank ones gone again once the cursor has left them */
+const CryRows = {
+  keep(...more) { Cries.open = {id:App.cur, ks:new Set([...$$('#pages [data-cries] [data-k]').map(x => x.dataset.k), ...more])}; },
+  add(row) {
+    const l = App.ix.byId[App.cur].obj, on = $$(`#pages [data-cryrow="${row}"] [data-k]`).map(x => x.dataset.k), k = [0, 1, 2].map(i => `${row}.${i}`).find(k => !on.includes(k)); if (!k) return;
+    CryRows.keep(k); if (Book.meant(l, k)) App.edit([[App.path(App.cur) + '.blank', Book.mark(l, [k], false)]]); App.pages(); App.focus(k);
+  },
+  /* only the cries are drawn again, so that a click elsewhere on the page still finds what it was on */
+  tidy() {
+    const box = $('#pages [data-cries]'), a = document.activeElement; if (!box || !Cries.open || box.contains(a) && a.dataset.k || /^cries/.test(Writer.k)) return;
+    const e = App.ix.byId[App.cur], t = document.createElement('template'); Cries.open = null; if (![...box.querySelectorAll('[data-k]')].some(x => !filled(Book.get(e.obj, x.dataset.k)))) return;
+    t.innerHTML = Page(App.ix, e, 3, {edit:true}); box.replaceWith(t.content.querySelector('[data-cries]')); const b = $('#pages .addrow'), n = t.content.querySelector('.addrow'); if (b && n) b.hidden = n.hidden; App.after();
   },
 };
 /* adding and deleting the keys on a map */
@@ -3195,7 +3232,6 @@ function wirePanel() {
     if (t.dataset.roll) { const [a, i] = t.dataset.roll.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.roll`), t.checked ? '' : false]]); App.refresh(); return; }
     if (t.dataset.setup) { const [a, i] = t.dataset.setup.split('.'), src = setups()[t.value]; if (src) { App.edit(Object.entries(Book.setup(src.tab)).map(([k, v]) => [full(`areas.${a}.tabs.${i}.${k}`), v])); App.refresh(); } return; }
     if (t.dataset.townset) { if (t.type === 'range') return; const v = {...(l.town || {}), [t.dataset.townset]:t.type === 'checkbox' ? t.checked : t.value}; if (!v.at && (v.square || v.layout === 'rings')) v.at = Town.free(l.seed); App.edit([[full('town'), v]]); App.pages(); return; }
-    if ('footh' in t.dataset) { App.edit([[full('footH'), Math.max(20, Math.min(400, Math.round(+t.value) || 42))]]); App.refresh(); return; }
     if ('skynames' in t.dataset) { App.edit([['skyNames', t.checked]]); App.refresh(); const n = $('[data-skynames]'); if (n) n.focus(); return; }
     if ('skylines' in t.dataset) { App.edit([['skyLines', t.checked]]); App.refresh(); const n = $('[data-skylines]'); if (n) n.focus(); return; }
     const mk = t.dataset.markoff || t.dataset.markname || t.dataset.markat || t.dataset.markkind || t.dataset.markfar;
@@ -3235,7 +3271,6 @@ function wirePanel() {
     if (b.dataset.tableat) { const [a, k] = b.dataset.tableat.split('.'); App.edit([[full(`areas.${a}.at`), k]]); App.refresh(); }
     if (b.dataset.die) { const [a, i, d] = b.dataset.die.split('.'); App.edit([[full(`areas.${a}.tabs.${i}.die`), d]]); App.refresh(); }
     if (b.dataset.foot) { App.edit([[full('foot'), b.dataset.foot]]); App.refresh(); }
-    if ('footfill' in b.dataset) { const col = $('#pages .pg[data-n="3"] [data-check="column"]'), k = PW / col.closest('.pg').getBoundingClientRect().width, free = (col.getBoundingClientRect().height - (col.querySelector('[data-at]') || col.firstElementChild).getBoundingClientRect().height) * k - 8.5 - 6; if (free < 20) notice('The tables leave no room on this page.'); else { App.edit([[full('footH'), Math.min(400, Math.floor(free))]]); App.refresh(); } }
     if (b.dataset.cols) { const [a, i, n] = b.dataset.cols.split('.'); App.edit([[full(`areas.${a}.tabs.${i}`), {...clone(l.areas[a].tabs[i]), cols:+n, w:l.areas[a].tabs[i].cols === +n ? l.areas[a].tabs[i].w : null}]]); App.refresh(); }
   });
 }
@@ -3377,7 +3412,7 @@ function exportDialog(kind = 'pdf') {
 App.check = async () => {
   const box = $('#checklist'), run = App.checkRun = Symbol(); box.innerHTML = '<p>Looking through every page.</p>'; await fontsReady(); await tick(); App.ix = Book.index();
   const res = []; for (const e of App.ix.list) { const w = (await Collect.set(App.ix, e)).flatMap(checkPage); res.push([e, w]); if (res.length % 8 === 0) { await tick(); if (App.checkRun !== run) return; } } Collect.clear();
-  const seen = new Map(), dup = []; for (const e of App.ix.list) if (e.kind !== 'region') { const l = e.obj, T = l.areas ? Book.cells(l) : []; for (const [n, v] of [['Description', l.desc], ['Tagline', l.tagline], ...(l.senses || []).map((s, i) => [BOOK.senseNames[i], s]), ...(l.items || []).map(x => [x.name || 'Description', x.desc]), ...T.map(c => ['Table', c.v]), ...(l.cries || []).map(c => ['Cry', c])]) { const k = (v || '').trim().toLowerCase(); if (k.length < 18) continue; if (seen.has(k) && seen.get(k)[0].id !== e.id) dup.push([e, seen.get(k)[0], n, v]); else seen.set(k, [e, n]); } }
+  const seen = new Map(), dup = []; for (const e of App.ix.list) if (e.kind !== 'region') { const l = e.obj, T = l.areas ? Book.cells(l) : []; for (const [n, v] of [['Description', l.desc], ['Tagline', l.tagline], ...(l.senses || []).map((s, i) => [BOOK.senseNames[i], s]), ...(l.items || []).map(x => [x.name || 'Description', x.desc]), ...T.map(c => ['Table', c.v]), ...[...(l.cries || []), ...(l.cries2 || [])].map(c => ['Cry', c])]) { const k = (v || '').trim().toLowerCase(); if (k.length < 18) continue; if (seen.has(k) && seen.get(k)[0].id !== e.id) dup.push([e, seen.get(k)[0], n, v]); else seen.set(k, [e, n]); } }
   const bad = res.filter(([, w]) => w.length), link = e => `<button type="button" class="link" data-id="${e.id}">${esc(e.kind === 'region' ? e.name + ' introduction' : e.name)}</button>`;
   box.innerHTML = `<label class="tog"><input type="checkbox" id="tally"> Include pictures in tally</label><h2>Does not fit</h2><p class="what">Pages with more in them than there is room for. Shorten the words until they fit.</p>${bad.length ? `<ul>${bad.map(([e, w]) => `<li>${link(e)}<span>${w.map(esc).join('<br>')}</span></li>`).join('')}</ul>` : '<p>Every page holds its words.</p>'}` +
     (dup.length ? `<h2>The same words in two places</h2><p class="what">The same sentence is used in two places, perhaps a copy left in by mistake.</p><ul>${dup.map(([a, b, n, v]) => `<li>${link(a)}<span>${esc(n)} matches ${esc(b.name)}: “${esc(v.slice(0, 90))}${v.length > 90 ? '…' : ''}”</span></li>`).join('')}</ul>` : '') +
@@ -3606,7 +3641,7 @@ const Writer = {
 const DoubleTap = {
   WAIT:280, wait:0, last:null, replay:false,
   tap(e) {
-    if (DoubleTap.replay || !Phone.on || e.pointerType === 'mouse' || e.target.closest('[data-go],[data-new],[data-shift],[data-track],[data-mark]')) return;
+    if (DoubleTap.replay || !Phone.on || e.pointerType === 'mouse' || e.target.closest('[data-go],[data-new],[data-shift],[data-track],[data-mark],[data-addcry]')) return;
     const was = DoubleTap.last, x = e.clientX, y = e.clientY, two = was && e.timeStamp - was.at < DoubleTap.WAIT + 40 && Math.hypot(x - was.x, y - was.y) < 40;
     /* Safari opens its keyboard only during the tap itself, so there a line opens at once and a second tap closes it again */
     const now = 'ongesturestart' in window && !e.target.closest('[data-img],[data-bookimg]');
@@ -3637,7 +3672,7 @@ function wirePhone() {
   });
   /* lines are only a few pixels high, so a tap finds the nearest one */
   P.addEventListener('click', e => {
-    if (!Phone.on || (e.target.closest('[data-go],[data-new],[data-img],[data-bookimg],[data-shift],[data-track],[data-mark]') && !e.target.closest('[data-k]'))) return;
+    if (!Phone.on || (e.target.closest('[data-go],[data-new],[data-img],[data-bookimg],[data-shift],[data-track],[data-mark],[data-addcry]') && !e.target.closest('[data-k]'))) return;
     let best = null, far = 28; for (const el of $$('#pages [data-k]')) { const r = el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < far) { far = d; best = el; } }
     best ? Writer.open(best.dataset.k) : Writer.close();
   });
