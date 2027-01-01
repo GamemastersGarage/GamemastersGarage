@@ -241,7 +241,9 @@ const Book = {
     const tabled = (n, x) => { const c = cells.filter(c => c.a === x.a && c.t === x.t); return t(n, c.map(c => c.v), c.map(c => c.k)); }, area = a => tabs.filter(t => t.a === a).map(x => tabled(x.name, x));
     if (kind === 'gen') return tabs.map(x => tabled(l.pages > 1 ? `Page ${x.a + 1}, ${x.name}` : x.name, x));
     const quests = n => at(n, l.quests.slice(0, l.questCount).flatMap((_, i) => [`quests.${i}.0`, `quests.${i}.1`]));
-    if (kind === 'faction') return [at('Description', ['desc']), quests('Goals'), at('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap((r, i) => r.who.slice(0, r.n).flatMap((w, j) => w.map((_, c) => `ranks.${i}.who.${j}.${c}`)))), ...area(0), keys('Headquarters', [0, 3, 4]), ...area(1), ...(l.foot === 'art' ? [{...at('Picture under the table', ['footArt']), pic:true}] : [])];
+    /* a headquarters with no keys yet is a map still to draw, so a picture; its keys are words once there is one */
+    const hq = kind === 'faction' && keys('Headquarters', [0, 3, 4]);
+    if (kind === 'faction') return [at('Description', ['desc']), quests('Goals'), at('Hierarchy', l.ranks.slice(0, l.rankCount).flatMap((r, i) => r.who.slice(0, r.n).flatMap((w, j) => w.map((_, c) => `ranks.${i}.who.${j}.${c}`)))), ...area(0), {...hq, pic:hq.note === 'none yet'}, ...area(1), ...(l.foot === 'art' ? [{...at('Picture under the table', ['footArt']), pic:true}] : [])];
     return [
       at('Tagline', ['tagline']), at('Description', ['desc']), quests('Types of quest'), at('Senses', l.senses.map((_, i) => `senses.${i}`)),
       ...area(0), keys('Places on the map', [0, 1, 2, 3, 4]), ...area(1), l.foot === 'art' ? {...at('Picture under the tables', ['footArt']), pic:true} : at('Cries', Book.cries(l).length ? Book.cries(l) : ['cries.0']),
